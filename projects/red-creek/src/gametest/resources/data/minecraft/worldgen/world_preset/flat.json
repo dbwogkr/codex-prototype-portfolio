@@ -1,0 +1,40 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "minecraft:plains",
+          "lakes": false,
+          "features": false,
+          "structure_overrides": [],
+          "layers": [
+            {
+              "block": "minecraft:bedrock",
+              "height": 1
+            },
+            {
+              "block": "minecraft:dirt",
+              "height": 2
+            },
+            {
+              "block": "minecraft:grass_block",
+              "height": 1
+            }
+          ]
+        }
+      }
+    },
+    "redcreek:frontier": {
+      "type": "redcreek:frontier",
+      "generator": {
+        "type": "redcreek:western",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "redcreek:frontier"
+        }
+      }
+    }
+  }
+}

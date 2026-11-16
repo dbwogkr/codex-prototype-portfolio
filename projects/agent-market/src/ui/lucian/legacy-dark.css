@@ -1,0 +1,480 @@
+/* Dark-theme equivalents of the existing product UI. Illustration and fixed dark brand surfaces retain their own palette. */
+:root[data-theme="dark"] input:not(.u025-in):not(.u036-in):not(.u092-in),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] a:focus-visible {
+  outline: 3px solid var(--teal);
+}
+:root[data-theme="dark"] .button.secondary {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .button.secondary:hover:not(:disabled) {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .button.light {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .icon-button:hover {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .count {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .badge {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .badge-pending,
+:root[data-theme="dark"] .badge-reserved {
+  color: var(--amber);
+}
+:root[data-theme="dark"] .badge-failed,
+:root[data-theme="dark"] .badge-rejected {
+  background: var(--paper);
+  color: var(--danger);
+}
+:root[data-theme="dark"] .badge-confirmed,
+:root[data-theme="dark"] .badge-completed,
+:root[data-theme="dark"] .badge-sold {
+  background: var(--paper);
+  color: var(--info);
+}
+:root[data-theme="dark"] .info {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  color: var(--info);
+}
+:root[data-theme="dark"] .info svg {
+  color: var(--info);
+}
+:root[data-theme="dark"] .empty > svg {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .workspace-label {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .sidebar nav button {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .sidebar nav button:hover {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .network-card {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .network-card > span {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .person-avatar {
+  background: var(--surface-2);
+  color: var(--info);
+}
+:root[data-theme="dark"] .person-avatar.amber {
+  background: var(--surface-2);
+  color: var(--amber);
+}
+:root[data-theme="dark"] .topbar {
+  background: var(--glass);
+}
+:root[data-theme="dark"] .breadcrumb {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .breadcrumb strong {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .notification-button i {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .simulation-banner {
+  background: var(--paper);
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme="dark"] .simulation-banner strong {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .page-footer {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .stat {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .stat-top {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .stat-top svg {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .stat > small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .agent-panel {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .agent-avatar {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] .agent-avatar.seller {
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .rule-label {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] .network-stage {
+  background: radial-gradient(var(--surface-2) 0.8px, transparent 0.8px);
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] .network-owner > span:last-child {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .network-connection > span {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .network-connection > small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .network-connection i {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .agent-panel-footer {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .action-footnote {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .session-row {
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme="dark"] .activity-list li > i {
+  background: var(--surface-2);
+  outline: 4px solid var(--border);
+}
+:root[data-theme="dark"] .activity-list li:before {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .activity-list small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .product-card {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .phone-art {
+  background: #ebeff1;
+}
+:root[data-theme="dark"] .phone-mark {
+  color: #6c8e8b;
+}
+:root[data-theme="dark"] .laptop-art {
+  background: #e8eeeb;
+}
+:root[data-theme="dark"] .match-pill {
+  border: 1px solid var(--border);
+  background: var(--glass);
+}
+:root[data-theme="dark"] .product-meta {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .product-specs {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .product-footer {
+  border-top: 1px solid var(--border);
+}
+:root[data-theme="dark"] .seller-label {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .seller-label small {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .buy-composer {
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .buy-composer textarea::placeholder {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .suggestions button {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .request-summary {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .request-summary small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .search-field {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .chips button {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .chips button.selected {
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .detail-dialog {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .dialog-close {
+  background: var(--glass);
+}
+:root[data-theme="dark"] .image-upload {
+  background: var(--paper);
+  border: 1px dashed var(--border);
+}
+:root[data-theme="dark"] .image-upload label {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .private-field input {
+  border-color: var(--border);
+  background: var(--paper);
+}
+:root[data-theme="dark"] .negotiation-workspace {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .negotiation-inbox {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .inbox-title {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .inbox-filters {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .inbox-filters .selected {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .inbox-item {
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme="dark"] .inbox-item:hover {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .inbox-item.active {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .inbox-item > span {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .inbox-item-bottom small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .inbox-foot {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .agent-pair {
+  border-bottom: 1px solid var(--border);
+}
+:root[data-theme="dark"] .agent-pair > svg {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .agent-pair small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .thread {
+  background: linear-gradient(180deg, var(--paper), var(--paper));
+}
+:root[data-theme="dark"] .thread-system {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .message-label {
+  color: var(--info);
+}
+:root[data-theme="dark"] .message-label small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .message-bubble {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] .offer-label {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .message-bubble > strong {
+  color: var(--info);
+}
+:root[data-theme="dark"] .message-bubble p {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .message-time {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .from-seller .message-label {
+  color: var(--danger);
+}
+:root[data-theme="dark"] .from-seller .message-bubble {
+  background: var(--paper);
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .from-seller .message-bubble p,
+:root[data-theme="dark"] .from-seller .offer-label {
+  color: var(--amber);
+}
+:root[data-theme="dark"] .from-seller .message-bubble > strong {
+  color: var(--danger);
+}
+:root[data-theme="dark"] .message-bubble.accepted {
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .agreement-strip {
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--info);
+}
+:root[data-theme="dark"] .end-strip {
+  background: var(--paper);
+  color: var(--danger);
+}
+:root[data-theme="dark"] .conversation-controls > div:first-child > small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .turn-progress small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .negotiation-details {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .chart-legend {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .chart-legend span:last-child i {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .chart-range {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .terms-list dt {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .detail-note {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .protocol-note {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .protocol-note span {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .approval-price small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .saving {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .approval-status-row > div {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .revision-form {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .fulfillment-steps {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .fulfillment-steps > div:after {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .fulfillment-steps > div > span {
+  border: 1px solid var(--border);
+  background: var(--paper);
+}
+:root[data-theme="dark"] .fulfillment-steps strong {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .fulfillment-steps small {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .integration-panel > div {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .auth-layout {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .network-line {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .demo-notice {
+  background: var(--paper);
+  color: var(--muted);
+}
+:root[data-theme="dark"] .profile-button:hover {
+  background: var(--paper);
+  border-color: var(--border);
+}
+:root[data-theme="dark"] .profile-button > svg {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .divider {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .divider > span {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .loading-bar {
+  background: var(--surface-2);
+}
+@media (max-width: 767px) {
+  :root[data-theme="dark"] .sidebar {
+    background: var(--paper);
+  }
+}
+:root[data-theme="dark"] .rule-label {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] .request-summary {
+  color: var(--info);
+}
+:root[data-theme="dark"] .message-bubble p,
+:root[data-theme="dark"] .offer-label {
+  color: var(--info);
+}
+:root[data-theme="dark"] .from-seller .message-bubble p,
+:root[data-theme="dark"] .from-seller .offer-label {
+  color: var(--danger);
+}
+:root[data-theme="dark"] .buy-composer textarea::placeholder {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .tutorial-progress li > span {
+  background: var(--surface-2);
+}
+:root[data-theme="dark"] .tutorial-tip {
+  background: var(--paper);
+  color: var(--info);
+}
+:root[data-theme="dark"] .connection-warning {
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--danger);
+}
+:root[data-theme="dark"] .account-security p {
+  color: var(--info);
+}
+:root[data-theme="dark"] .button.primary,
+:root[data-theme="dark"] .brand-icon,
+:root[data-theme="dark"] .skip-link,
+:root[data-theme="dark"] .sidebar nav button b,
+:root[data-theme="dark"] .fulfillment-steps > div.done > span {
+  color: var(--on-accent);
+}
+:root[data-theme="dark"] .button.primary:hover {
+  background: var(--accent-hover);
+}
+:root[data-theme="dark"] .button.white {
+  color: var(--ink);
+  background: var(--paper);
+}
+:root[data-theme="dark"] .account-security p {
+  color: var(--muted);
+}

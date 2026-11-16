@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="무료·유료 API 32개와 29개 플랜·모델의 가격을 비교하세요. 월 사용량에 따른 비용 구간, 기본료와 초과 사용료를 확인할 수 있습니다.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://api.github.com https://jsonplaceholder.typicode.com https://api.frankfurter.dev https://pokeapi.co https://dog.ceo https://api.artic.edu; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>API Atlas — 시작 가이드와 사용량 계산</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./costs.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script src="./catalog.js" defer></script>
+  <script src="./catalog-extra.js" defer></script>
+  <script src="./catalog-costs.js" defer></script>
+  <script src="./catalog-guides.js" defer></script>
+  <script src="./core.js" defer></script>
+  <script src="./updates.js" defer></script>
+  <script src="./costs.js" defer></script>
+  <script src="./explore.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="m11.5 11.5 9 9M16 16l3-3m-1 5 3-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-10H4v16h16v-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M9 3v18m6-18v18M3 7h18M3 17h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H6v7l-3 2 3 2v7h2m8-18h2v7l3 2-3 2v7h-2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Zm7-1v4m-2-2h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C8 2 3 3 3 3v16s5-1 9 2c4-3 9-2 9-2V3s-5-1-9 2Zm0 0v16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-1-10 6.5 6.5 0 0 1 12-2 6 6 0 0 1 0 12Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m14 2-9 12h6l-1 8 9-12h-6Z"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-40 12 12)"/><path d="m6 4 2 2m8 12 2 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 9c0 6-7 12-7 12S5 15 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2"/></symbol>
+    <symbol id="i-exchange" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M3 12h6m6 0h6"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><path d="M8 7c0-6 9-6 9 0 0 3-5 3-5 7m0 4v1"/><circle cx="12" cy="12" r="10"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="5" cy="8" rx="2" ry="3"/><ellipse cx="10" cy="5" rx="2" ry="3"/><ellipse cx="16" cy="5" rx="2" ry="3"/><ellipse cx="21" cy="9" rx="2" ry="3"/><path d="M7 16c-4 7 5 5 6 4 1 1 9 3 5-4l-3-4c-2-3-5-1-8 4Z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c3 0 1-3 2-4 1-2 7 1 7-5a9 9 0 0 0-9-9Z"/><path d="M7 8h.1M12 6h.1M17 9h.1M6 13h.1"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v12h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 13 8-13 8Z"/></symbol>
+  </svg>
+  <aside class="sidebar" aria-label="카탈로그 탐색">
+    <a class="brand" href="./" aria-label="API Atlas 홈"><span class="brand-symbol">a<span>↗</span></span><span>API Atlas<small>좋은 아이디어의 시작</small></span></a>
+    <span class="nav-label">내 API 탐색</span>
+    <nav class="nav-main">
+      <button class="nav-item active" data-page="all"><svg class="icon"><use href="#i-grid"/></svg>가이드 API<span class="nav-count" id="allCount">32</span></button>
+      <button class="nav-item" data-page="lowcost"><svg class="icon"><use href="#i-bolt"/></svg>저가형 API<span class="nav-count" id="lowCostCount">8</span></button>
+      <button class="nav-item" id="openBudget"><svg class="icon"><use href="#i-exchange"/></svg><span class="budget-nav-label">가격대별 비용</span><span class="nav-count">29</span></button>
+      <button class="nav-item" data-page="keyless"><svg class="icon"><use href="#i-key"/></svg>키 없이 시작<span class="nav-count" id="keylessCount">9</span></button>
+      <button class="nav-item" data-page="favorites"><svg class="icon"><use href="#i-star"/></svg>즐겨찾기<span class="nav-count" id="favoriteCount">0</span></button>
+      <button class="nav-item" id="openCompare"><svg class="icon"><use href="#i-compare"/></svg>비교함<span class="nav-count" id="compareCount">0</span></button>
+      <button class="nav-item" id="openUpdates"><svg class="icon"><use href="#i-check"/></svg>조건 확인 센터</button>
+    </nav>
+    <div class="category-nav"><span class="nav-label">어떤 분야를 찾나요?</span><nav id="categoryNav" aria-label="분야별 탐색"></nav></div>
+    <div class="sidebar-bottom">
+      <div class="edition"><span class="status-dot"></span>공식 출처 기반 카탈로그<small>문서 확인 · 2026.10.08</small></div>
+      <button class="nav-item guide-button" id="guideButton"><svg class="icon"><use href="#i-info"/></svg>카탈로그 안내<svg class="icon small"><use href="#i-external"/></svg></button>
+      <span class="sidebar-version">API ATLAS <span>v3.0</span></span>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="topbar"><div class="breadcrumb">내 API<span>/</span><strong id="breadcrumb">가이드 API</strong></div><div class="header-actions"><button class="button primary" id="headerBudget">비용 계산하기</button><button class="button" id="openCalculator"><svg class="icon"><use href="#i-exchange"/></svg>AI 비용 계산</button><button class="button export-button" id="exportButton"><svg class="icon"><use href="#i-download"/></svg>CSV 내보내기</button></div></header>
+    <div class="content">
+      <section class="intro" aria-labelledby="pageTitle">
+        <div><div class="eyebrow">내 프로젝트를 위한 API 탐색</div><h1 id="pageTitle">어떤 아이디어든,<br>시작은 가볍게.</h1><p id="pageDescription">무료 한도부터 유료 비용까지, 필요한 정보를 한곳에서 확인해요.</p></div>
+        <span class="intro-badge"><svg class="icon"><use href="#i-check"/></svg>공식 문서 기반</span>
+      </section>
+      <div class="stats" aria-label="카탈로그 통계"><div><strong id="totalStat">32</strong><span>등록 API</span></div><div><strong id="noKeyStat">10</strong><span>키 없이 사용</span></div><div><strong id="lowCostStat">8</strong><span>저가형 플랜</span></div><div class="checked-stat"><svg class="icon"><use href="#i-check"/></svg><span>무료 조건·가격 정리<small>2026년 10월 8일 기준</small></span></div></div>
+      <div id="homeExtras">
+        <div class="home-overview">
+          <section class="budget-home" aria-labelledby="budgetHomeTitle">
+            <div class="panel-kicker"><span class="panel-icon blue"><svg class="icon"><use href="#i-exchange"/></svg></span><span>내 API 예산</span><span class="panel-count">29개 플랜·모델</span></div>
+            <h2 id="budgetHomeTitle">한 달에 얼마나 들까요?</h2><p>내 사용량을 넣으면 기본료, 무료 크레딧과<br class="desktop-break"> 초과 사용료까지 함께 계산해요.</p>
+            <div class="home-price-bands" aria-label="예상 월 비용 빠른 선택"><button data-budget-band="zero">$0</button><button data-budget-band="under10">$10 이하</button><button data-budget-band="under50">$10~50</button><button data-budget-band="under100">$50~100</button><button data-budget-band="above100">$100 초과</button></div>
+            <button class="button primary" id="bannerBudget">내 사용량으로 비용 비교<svg class="icon"><use href="#i-arrow"/></svg></button>
+          </section>
+          <section class="quick-start" aria-labelledby="quickStartTitle"><h2 id="quickStartTitle">어디서부터 시작할까요?</h2>
+            <button class="quick-row" data-page="keyless"><span class="panel-icon green"><svg class="icon"><use href="#i-bolt"/></svg></span><span><strong>키 없이 바로 연결해 보기</strong><small>공개 조회 API로 가볍게 연습해요</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button>
+            <button class="quick-row" data-budget-open><span class="panel-icon blue"><svg class="icon"><use href="#i-exchange"/></svg></span><span><strong>예산에 맞는 플랜 찾아보기</strong><small>무료부터 유료까지, 같은 사용량으로</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button>
+            <button class="quick-row" id="bannerUpdates"><span class="panel-icon amber"><svg class="icon"><use href="#i-check"/></svg></span><span><strong>지금도 같은 조건인지 확인하기</strong><small>공식 페이지의 변경을 확인해요</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button>
+          </section>
+        </div>
+        <section class="project-paths" aria-labelledby="projectPathsTitle"><div class="section-heading"><h2 id="projectPathsTitle">만들고 싶은 것부터 골라요</h2><span>목적별 시작 가이드</span></div><div class="project-grid" id="projectPaths"></div></section>
+      </div>
+      <div class="search-panel"><div class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="searchInput" type="search" maxlength="160" aria-label="API 검색" placeholder="어떤 API를 찾고 있나요? 이름, 기능, 태그로 검색"><kbd>/</kbd></div><div class="search-hints">바로 탐색 <button data-query="AI">AI</button><button data-query="날씨">날씨</button><button data-query="한국">한국 공공 API</button><button data-query="테스트">테스트 데이터</button></div></div>
+      <div class="filters"><div class="auth-tabs" role="group" aria-label="인증 방식 필터"><button data-auth="" class="active" aria-pressed="true">전체</button><button data-auth="none" aria-pressed="false">키 없이 사용</button><button data-auth="personal" aria-pressed="false">개인 키 발급</button><button data-auth="demo" aria-pressed="false">공식 데모 키</button></div><label class="sr-only" for="costSelect">요금 유형</label><select id="costSelect"><option value="">모든 요금</option><option value="free">무료 사용 가능</option><option value="low">저가형 플랜</option></select><label class="mobile-category sr-only" for="categorySelect">카테고리</label><select id="categorySelect" class="mobile-category"><option value="">모든 카테고리</option></select><button class="reset-button" id="resetButton" hidden>필터 초기화</button></div>
+      <section class="directory" aria-labelledby="directoryTitle"><div class="directory-toolbar"><h2 id="directoryTitle">모든 API <span id="resultCount">32</span></h2><div class="view-controls"><label for="sortSelect" class="sr-only">정렬 기준</label><select id="sortSelect"><option value="curated">추천 순</option><option value="name">이름 순</option><option value="keyless">키 없는 API 먼저</option></select><div class="view-toggle" role="group" aria-label="목록 보기 방식"><button id="gridView" aria-label="카드 보기" aria-pressed="true" class="active"><svg class="icon"><use href="#i-grid"/></svg></button><button id="listView" aria-label="목록 보기" aria-pressed="false"><svg class="icon"><use href="#i-list"/></svg></button></div></div></div><div id="apiList" class="api-grid"></div></section>
+      <div id="learnContent">
+        <section class="learn-section" aria-labelledby="costExamplesTitle"><div class="section-heading"><div><span class="eyebrow">예산을 잡기 전에</span><h2 id="costExamplesTitle">월 비용, 이렇게 감을 잡아요</h2></div><span>예시 사용량 · USD</span></div><div class="example-grid" id="costExamples"></div><p class="section-note">등록된 공식 단가로 계산한 예시입니다. 실제 비용은 사용량과 선택 기능에 따라 달라지며, 세금과 추가 도구 요금은 제외해요.</p></section>
+        <section class="learn-section setup-section" aria-labelledby="setupTitle"><div class="section-heading"><div><span class="eyebrow">처음이어도 괜찮아요</span><h2 id="setupTitle">API 연결은 이 순서로 시작해요</h2></div></div><ol class="setup-steps"><li><span>1</span><div><h3>사용 조건부터 확인해요</h3><p>상업적 사용, 무료 한도와 필수 표시 조건을 API 상세에서 살펴보세요.</p></div></li><li><span>2</span><div><h3>필요한 키를 직접 발급받아요</h3><p>개인 키는 제공자의 공식 사이트에서 발급받아요. 서버에서 안전하게 사용하세요.</p></div></li><li><span>3</span><div><h3>작게 테스트하고 사용량을 확인해요</h3><p>지원되는 공개 API는 예시 요청으로 확인해요. 운영 전에는 한도와 과금 설정도 살펴보세요.</p></div></li></ol></section>
+        <section class="learn-section faq-section" aria-labelledby="faqTitle"><div class="section-heading"><h2 id="faqTitle">궁금한 점을 모았어요</h2></div><div class="faq-list">
+          <details><summary>무료 API와 무료 API 키는 같은 뜻인가요?</summary><p>API 이용 요금과 인증 방식은 별개예요. 무료 API도 개인 키가 필요할 수 있어요. 여기서는 키 없이 사용, 개인 키 발급, 공식 공개 데모 키를 구분해 표시해요.</p></details>
+          <details><summary>무료 한도를 넘으면 바로 결제되나요?</summary><p>제공자와 플랜에 따라 요청이 차단되거나 추가 요금이 발생해요. 결제 수단과 초과 사용 설정도 영향을 줍니다. 계산기에서 초과료가 없는 플랜은 ‘한도 초과’로 표시하고, 금액을 임의로 추정하지 않아요.</p></details>
+          <details><summary>개인 프로젝트에서 쓰던 무료 API를 서비스에 써도 되나요?</summary><p>개발·시험용 무료 플랜과 운영·상업용 플랜은 다를 수 있어요. 무료라고 상업적 이용까지 허용되는 것은 아니에요. 공식 약관의 이용 목적, 데이터 저장과 재배포 조건을 확인하세요.</p></details>
+          <details><summary>AI 토큰과 API 요청 수는 어떻게 다른가요?</summary><p>요청 수는 호출 횟수이고, 토큰은 AI가 처리한 텍스트의 양을 나타내는 단위예요. 한 번의 호출에서도 입력과 출력 길이에 따라 비용이 달라져요. 계산기에는 입력·출력 각각을 100만 토큰 단위로 넣어주세요.</p></details>
+          <details><summary>조건 확인 센터가 요금표도 자동으로 업데이트하나요?</summary><p>공식 페이지를 조회해 이전 조회와 문서가 달라졌는지 확인해요. 문서 변경은 재확인이 필요한 신호예요. 요금·조건 요약을 자동으로 수정하지는 않으므로, 각 항목의 정리일과 공식 요금표를 함께 확인하세요.</p></details>
+          <details><summary>즐겨찾기를 다른 기기에서도 볼 수 있나요?</summary><p>즐겨찾기는 현재 브라우저에 저장돼요. 기기 간 동기화는 지원하지 않으며, 브라우저 데이터를 삭제하면 목록도 지워져요. 필요한 목록은 CSV로 내보내 보관할 수 있어요.</p></details>
+        </div></section>
+      </div>
+      <div class="catalog-note"><svg class="icon"><use href="#i-info"/></svg><p>무료 조건·가격 요약은 2026.10.08 기준입니다. <strong>조건 확인 센터</strong>에서 공식 페이지를 새로 조회할 수 있어요.<br>문서 변경은 재확인 신호입니다. 사용 전 공식 페이지에서 적용 조건을 확인하세요.</p><button id="noteGuide">등록 기준 보기<svg class="icon small"><use href="#i-arrow"/></svg></button></div>
+      <footer>좋은 아이디어의 시작, API Atlas.<span>32개 API · 29개 가격 플랜 · 공식 문서 기반</span></footer>
+    </div>
+  </main>
+  <nav class="mobile-bottom-nav" aria-label="모바일 주요 탐색"><button data-page="all" class="active"><svg class="icon"><use href="#i-grid"/></svg>탐색</button><button data-budget-open><svg class="icon"><use href="#i-exchange"/></svg>비용</button><button data-page="favorites"><svg class="icon"><use href="#i-star"/></svg>즐겨찾기</button><button data-open-guide><svg class="icon"><use href="#i-book"/></svg>이용 안내</button></nav>
+  <dialog id="projectDialog" aria-labelledby="projectTitle"><div class="dialog-header"><span class="eyebrow">프로젝트 시작 가이드</span><button class="icon-button" data-close="projectDialog" aria-label="프로젝트 가이드 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body" id="projectContent"></div></dialog>
+  <dialog id="budgetDialog" class="wide-dialog budget-dialog" aria-labelledby="budgetTitle">
+    <div class="dialog-header"><span class="eyebrow">PLAN YOUR MONTHLY API BUDGET</span><button class="icon-button" data-close="budgetDialog" aria-label="가격대별 비용 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-body">
+      <h2 id="budgetTitle">가격대별 API 비용</h2><p class="compare-subtitle">월 사용량을 입력하면 29개 플랜·모델의 예상 비용을 가격대별로 볼 수 있어요.<br>금액은 USD이며 분야별 기능·품질과 포함 한도가 다릅니다.</p>
+      <div class="budget-toolbar"><label for="budgetPreset">월 사용량 예시</label><select id="budgetPreset"><option value="light">소규모 테스트</option><option value="standard">운영 시작</option><option value="large">사용량 확대</option><option value="custom">직접 입력</option></select><label for="budgetFamily">비교 분야</label><select id="budgetFamily"><option value="">모든 분야</option><option value="ai">AI 텍스트</option><option value="audio">음성 전사</option><option value="search">웹 검색</option><option value="weather">날씨</option><option value="email">이메일</option><option value="news">뉴스</option></select></div>
+      <div class="budget-inputs">
+        <label>월 입력 토큰<small>100만 토큰 단위</small><input id="budgetInput" type="number" value="1" min="0" max="1000000" step="0.1" inputmode="decimal"></label>
+        <label>월 출력 토큰<small>100만 토큰 단위</small><input id="budgetOutput" type="number" value="0.2" min="0" max="1000000" step="0.1" inputmode="decimal"></label>
+        <label>월 요청 수<small>검색 · 날씨 · 뉴스</small><input id="budgetRequests" type="number" value="1000" min="0" max="1000000000" step="1" inputmode="numeric"></label>
+        <label>월 오디오 길이<small>분 단위 · 음성 전사</small><input id="budgetMinutes" type="number" value="60" min="0" max="1000000000" step="1" inputmode="decimal"></label>
+        <label>월 이메일 수<small>트랜잭션 · 통 단위</small><input id="budgetEmails" type="number" value="3000" min="0" max="1000000000" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="budget-options"><label><input id="budgetCredits" type="checkbox" checked>Brave Search·Tavily PAYG 무료 크레딧 차감</label><label for="budgetDepth">Tavily 검색 깊이</label><select id="budgetDepth"><option value="basic">Basic · 1크레딧/요청</option><option value="advanced">Advanced · 2크레딧/요청</option></select></div>
+      <p id="budgetError" class="calculator-error" role="status" hidden>비어 있지 않은 0 이상의 숫자를 입력하세요. 토큰은 1,000,000 이하, 나머지는 1,000,000,000 이하이며 요청·이메일은 정수입니다.</p>
+      <p class="budget-range-note">아래 구간은 <strong>현재 입력한 월 사용량</strong> 기준입니다. 사용량이 0이면 종량제 비용도 $0이며, 무료 플랜이라는 뜻은 아닙니다.</p>
+      <div id="budgetBands" class="budget-bands" role="group" aria-label="월 예상 비용 구간"></div>
+      <div class="budget-results-title"><p id="budgetCount" role="status"></p><button class="button" id="budgetExport">비용 비교 CSV</button></div><div id="budgetResults" class="budget-results"></div>
+      <div class="calculation-note">공식 요금 확인: 2026.10.08. 세금·환율·연 결제 할인·캐시·Batch·Priority·부가 도구 요금은 제외합니다. AI 무료 할당은 계정별로 달라 차감하지 않습니다. 월정액은 사용량이 0이어도 기본료가 발생합니다. 초과료가 등록된 유료 플랜은 초과 사용을 허용한 경우로 계산하며, 한도만 있는 플랜과 맞춤 계약은 금액을 임의로 추정하지 않습니다. 카탈로그 전체 32개 중 공식 단가를 등록한 플랜·모델만 이 비교에 포함됩니다.</div>
+    </div>
+  </dialog>
+  <div id="compareTray" class="compare-tray" hidden><div><svg class="icon"><use href="#i-compare"/></svg><strong id="trayTitle">API 비교</strong><span id="trayNames"></span></div><div><button id="clearCompare" class="tray-clear">비우기</button><button id="trayCompare" class="button primary">비교하기<svg class="icon"><use href="#i-arrow"/></svg></button></div></div>
+  <dialog id="detailDialog" aria-labelledby="detailTitle"><div id="detailContent"></div></dialog>
+  <dialog id="compareDialog" class="wide-dialog" aria-labelledby="compareTitle"><div id="compareContent"></div></dialog>
+  <dialog id="updatesDialog" class="wide-dialog" aria-labelledby="updatesTitle"><div class="dialog-header"><span class="eyebrow">CHECK THE OFFICIAL SOURCE</span><button class="icon-button" data-close="updatesDialog" aria-label="조건 확인 센터 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><h2 id="updatesTitle">조건 확인 센터</h2><p class="compare-subtitle">공식 페이지를 조회하고 지난 조회와 문서가 달라졌는지 확인하세요.<br>무료 여부와 가격 요약은 문서를 읽고 정리한 날짜 기준이며 자동으로 다시 작성하지 않습니다.</p><div class="check-controls"><label for="checkScope">확인할 목록</label><select id="checkScope"><option value="all">가이드 API</option><option value="favorites">즐겨찾기</option><option value="lowcost">저가형 API</option></select><button class="button primary" id="checkAll">목록 출처 확인</button><button class="button" id="stopChecks" hidden>중지</button></div><p id="checkProgress" class="check-progress" role="status">버튼을 누르면 공식 페이지를 조회합니다. 동일 출처 결과는 최대 15분 동안 재사용됩니다.</p><div id="checkList" class="check-list"></div><section class="provider-notices"><h3>이번 조사에서 확인한 변경·제한</h3><div id="providerNotices"></div></section></div></dialog>
+  <dialog id="calculatorDialog" class="wide-dialog" aria-labelledby="calculatorTitle"><div class="dialog-header"><span class="eyebrow">ESTIMATE YOUR API COST</span><button class="icon-button" data-close="calculatorDialog" aria-label="비용 계산기 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><h2 id="calculatorTitle">이 사용량이면 얼마일까요?</h2><p class="compare-subtitle">공식 단가에 사용량을 곱해 비교합니다. 금액은 USD이며 실제 API를 호출하지 않습니다.</p><div class="calculator-inputs"><label>입력 토큰 <small>100만 토큰 단위</small><input id="inputTokens" type="number" value="1" min="0" max="1000000" step="0.1" inputmode="decimal"></label><label>출력 토큰 <small>100만 토큰 단위</small><input id="outputTokens" type="number" value="1" min="0" max="1000000" step="0.1" inputmode="decimal"></label><label>오디오 길이 <small>분 단위 · 음성 전사</small><input id="audioMinutes" type="number" value="60" min="0" max="1000000" step="1" inputmode="decimal"></label></div><p id="calculatorError" class="calculator-error" role="status" hidden>0 이상 1,000,000 이하의 숫자를 입력해 주세요.</p><div id="calculatorResults" class="calculator-results" aria-live="polite"></div><div class="calculation-note">표준 유료 단가 기준으로 무료 할당·세금·환율·캐시 할인·Batch 할인·검색 도구 요금은 제외합니다. DeepSeek는 피크 시간의 캐시 미적중 단가를 사용합니다. 모델 품질과 기능은 가격만으로 비교할 수 없습니다.</div></div></dialog>
+  <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><span class="eyebrow">ABOUT THE DIRECTORY</span><button class="icon-button" data-close="guideDialog" aria-label="안내 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body guide-body"><h2 id="guideTitle">무료라는 말, 정확하게.</h2><p>API Atlas는 공식 무료 API, 무료 요금제, 공개 데모 키와 소액 유료 플랜을 정리합니다. 개인 키는 제공자 사이트에서 본인이 발급받습니다.</p><div class="guide-rule"><svg class="icon"><use href="#i-key"/></svg><div><h3>인증 방식을 구분해요</h3><p>키 없이 사용 · 개인 키 발급 · 공식 데모 키를 따로 표시합니다. 개인 비밀 키나 유출 키는 수집·저장하지 않습니다.</p></div></div><div class="guide-rule"><svg class="icon"><use href="#i-book"/></svg><div><h3>공식 문서를 기준으로 정리해요</h3><p>요금·조건 요약의 정리일은 2026년 10월 8일입니다. 조건 확인 센터는 공식 페이지를 새로 조회하고 이 브라우저의 지난 조회와 문서 내용을 비교합니다. 요약은 자동으로 다시 작성하지 않으며, 문서 변경은 공식 조건을 재확인할 신호입니다. 사이트 차단이나 동적 페이지는 자동 확인에 실패할 수 있습니다.</p></div></div><div class="guide-rule"><svg class="icon"><use href="#i-star"/></svg><div><h3>즐겨찾기는 이 브라우저에 저장돼요</h3><p>즐겨찾기 API ID와 출처 조회 기록이 기기에 저장됩니다. 브라우저나 기기가 바뀌면 목록은 공유되지 않으며, 브라우저 데이터를 삭제하면 즐겨찾기도 삭제됩니다. CSV로 현재 목록을 내보낼 수 있어요.</p></div></div><div class="guide-rule"><svg class="icon"><use href="#i-play"/></svg><div><h3>요청 테스트는 직접 실행해요</h3><p>지원 API의 예시 GET 요청을 한 번 전송합니다. 키가 필요한 API는 제공자 문서에서 설정하세요. 호출 제한·네트워크·CORS에 따라 요청이 실패할 수 있습니다.</p></div></div><div class="guide-rule"><svg class="icon"><use href="#i-exchange"/></svg><div><h3>가격은 같은 단위로 비교해요</h3><p>저가형 목록은 월 $10 이하 플랜과 소액 종량제를 선택한 목록입니다. 무조건 월 $10 이하를 보장하지 않습니다. AI 계산기는 토큰·오디오 분 단위로 구분하며 무료 할당, 세금, 캐시 할인과 추가 도구 비용은 제외합니다. 가격 표시 통화는 USD입니다.</p></div></div><button class="button primary" data-close="guideDialog">확인했어요</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">API 검색과 즐겨찾기를 사용하려면 JavaScript를 켜 주세요.</div></noscript>
+</body>
+</html>

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8787';
+async function call(id,data,expected=200){const res=await fetch(base+'/api/game',{method:'POST',headers:{'Content-Type':'application/json',...(id?{'oai-authenticated-user-id':id,'oai-authenticated-user-email':id+'@example.test'}:{})},body:JSON.stringify(data)});const v=await res.json();assert.equal(res.status,expected,JSON.stringify(v));return v;}
+await call(null,{op:'lobby'},401);
+await call('test-a',{op:'profile',name:'테스터 A',color:0});
+await call('test-b',{op:'profile',name:'테스터 B',color:1});
+await call('test-c',{op:'profile',name:'테스터 C',color:2});
+const created=await call('test-a',{op:'create',map:2,title:'멀티플레이 검증'});const room=created.room.id;
+await call('test-b',{op:'join',room});
+await call('test-c',{op:'start',room},403);
+await call('test-a',{op:'start',room},409);
+await call('test-b',{op:'ready',room});
+await call('test-b',{op:'chat',room,text:'같은 방에서 만났어요!'});
+let s=(await call('test-a',{op:'start',room})).room;
+assert.equal(s.phase,'playing');assert.equal(s.players.length,2);assert.equal(s.chat.at(-1).text,'같은 방에서 만났어요!');
+await Promise.all([call('test-a',{op:'input',room,dir:1,action:'bomb',seq:100}),call('test-b',{op:'input',room,dir:3,action:'bomb',seq:100})]);
+s=(await call('test-a',{op:'input',room,dir:-1})).room;
+assert.equal(s.bombs.length,2);assert.equal(s.players.find(p=>p.id==='test-a').seq,100);assert.equal(s.players.find(p=>p.id==='test-b').seq,100);
+await call('test-c',{op:'join',room},409);
+await call('test-a',{op:'input',room,action:'bomb',seq:100});
+s=(await call('test-b',{op:'input',room,dir:-1})).room;assert.equal(s.bombs.length,2);
+await call('test-a',{op:'leave',room});s=(await call('test-b',{op:'input',room})).room;assert.equal(s.host,'test-b');assert.equal(s.phase,'finished');
+await call('test-b',{op:'rematch',room});await call('test-b',{op:'bot',room});s=(await call('test-b',{op:'start',room})).room;assert.equal(s.phase,'playing');assert(s.players.some(p=>p.bot));
+await call('test-b',{op:'leave',room});
+console.log('PASS auth enforcement, persistence, 2-player join/ready/chat/start, concurrent input CAS, duplicate-action prevention, spectator exclusion, host transfer, rematch and bot start.');

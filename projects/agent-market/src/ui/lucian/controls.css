@@ -1,0 +1,689 @@
+/* Product-wide controls, redesigned at the user's request to reduce decorative UI.
+   Lucian source styles remain intact. #025/#036/#062 feedback, #031 menu,
+   #039 tabs and #044 accordion retain their real handlers and keyboard behavior. */
+:root[data-theme] {
+  --control-radius: 6px;
+  --control-height: 44px;
+  --field-height: 48px;
+  --radius: 10px;
+}
+
+/* Three weights: primary action, secondary action, inline navigation. */
+:root[data-theme] .button {
+  min-height: var(--control-height);
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  box-shadow: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+:root[data-theme] .button.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-accent);
+}
+:root[data-theme] .button.secondary,
+:root[data-theme] .button.light {
+  background: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+:root[data-theme] .button.danger {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--danger) 65%, var(--paper));
+  color: var(--danger);
+}
+:root[data-theme] .button:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--border);
+  opacity: 1;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+:root[data-theme] .text-button {
+  min-height: 36px;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-underline-offset: 4px;
+}
+:root[data-theme] .icon-button {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: var(--control-radius);
+  transition:
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .button.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  :root[data-theme] :is(.button.secondary, .button.light):hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--muted);
+  }
+  :root[data-theme] .button.danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 8%, var(--paper));
+    border-color: var(--danger);
+  }
+  :root[data-theme] .icon-button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+}
+:root[data-theme] :is(.button, .icon-button):active:not(:disabled) {
+  transform: translateY(1px);
+}
+:root[data-theme] :is(button, a):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+.control-spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: control-spin 700ms linear infinite;
+}
+@keyframes control-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Input labels stay visible; focus, invalid and disabled states are explicit. */
+:root[data-theme]
+  :is(input, select, textarea):not([type="checkbox"]):not([type="file"]) {
+  border-radius: var(--control-radius);
+  border-color: var(--line-strong);
+  background-color: var(--paper);
+  font-size: 14px;
+  font-weight: 450;
+}
+:root[data-theme] :is(input, select):not([type="checkbox"]):not([type="file"]) {
+  min-height: var(--field-height);
+}
+:root[data-theme] :is(input, textarea, select):disabled {
+  background-color: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+:root[data-theme] :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+:root[data-theme] :is(input, textarea, select):focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.form-grid > label,
+.form-stack > label,
+.control-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.u025.field-port {
+  gap: 8px;
+}
+.u025.field-port .control-label {
+  display: block;
+}
+.u025.field-port .u025-box {
+  height: var(--field-height);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+:root[data-theme] .u025.field-port .u025-in {
+  padding: 0 40px 0 12px;
+  min-height: 0;
+  font-size: 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.u025.field-port .is-focus .u025-box {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.u025.field-port .is-bad .u025-box {
+  border-color: var(--danger);
+}
+.u025.field-port .u025-ok {
+  width: 18px;
+  height: 18px;
+  right: 12px;
+  margin-top: -9px;
+}
+.u025.field-port .u025-ok svg {
+  width: 12px;
+  height: 12px;
+}
+.u036.field-port .u036-lab {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.u036.field-port .u036-box {
+  height: var(--field-height);
+  padding: 0 2px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  box-shadow: none;
+}
+.u036.field-port .u036-box:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:root[data-theme] .u036.field-port .u036-in {
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 450;
+  box-shadow: none;
+}
+.u036.field-port .u036-eye {
+  border-radius: 4px;
+}
+.u036.field-port .u036-rules {
+  background: transparent;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 12px 0 0;
+}
+.u036.field-port .u036-meter i {
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Menus and filters use the same visual grammar as inputs. */
+:root[data-theme] .u031.select-port .u031-btn {
+  height: var(--field-height);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  box-shadow: none;
+  padding: 0 12px;
+}
+.u031.select-port .u031-v b {
+  font-size: 14px;
+  font-weight: 550;
+}
+.u031.select-port .u031-v small {
+  display: none;
+}
+.u031.select-port .u031-flag {
+  display: none;
+}
+.u031.select-port .u031-list {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 8px 24px var(--shadow-soft);
+}
+.u031.select-port :is(.u031-hl, .u031-o) {
+  border-radius: 4px;
+}
+:root[data-theme] .u031.select-port .u031-btn:focus-visible,
+:root[data-theme] .u031.select-port .u031-btn[aria-expanded="true"] {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:root[data-theme] .market-search {
+  height: var(--field-height);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  box-shadow: none;
+  background: var(--paper);
+}
+:root[data-theme] .market-search:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+:root[data-theme] .market-search input.u092-in {
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:root[data-theme] .chips button {
+  min-height: 36px;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: transparent;
+}
+:root[data-theme] .chips button.selected {
+  color: var(--teal);
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  font-weight: 650;
+}
+:root[data-theme] .suggestions button {
+  border: 0;
+  border-radius: 4px;
+  padding: 8px;
+  min-height: 36px;
+  font-size: 12px;
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.suggestions button:hover {
+  background: var(--surface-2);
+}
+.u039.tabs-port .u039-tabs {
+  border-radius: 6px;
+  background: var(--surface-2);
+  box-shadow: none;
+  padding: 4px;
+}
+.u039.tabs-port .u039-tab {
+  height: 40px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.u039.tabs-port .u039-pill {
+  top: 4px;
+  bottom: 4px;
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+.u039.tabs-port .u039-tab[aria-selected="true"] {
+  color: var(--ink);
+}
+.u044.accordion-port {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.u044.accordion-port .u044-it {
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+}
+.u044.accordion-port .u044-q {
+  padding-inline: 0;
+  font-size: 14px;
+}
+.u044.accordion-port .u044-a {
+  padding-inline: 0;
+}
+.theme-popover {
+  border-radius: 10px;
+}
+.u042.tutorial-port .u042-b,
+.u090.connection-port .u090-go,
+.u092.filter-empty-port .u092-rs {
+  min-height: 44px;
+  border-radius: var(--control-radius);
+  font-size: 14px;
+}
+.u042.tutorial-port .u042-next {
+  background: var(--teal);
+  color: var(--on-accent);
+}
+.u042.tutorial-port .u042-prev {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+}
+.u008.copy-port .u008-box {
+  height: 52px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.u008.copy-port .u008-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+}
+.u070.toast-port .u070-t {
+  border-radius: 8px;
+}
+.u070.toast-port .u070-x,
+.market-search .u092-x {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+/* Less chrome around content; no generic badges or repeated micro-headlines. */
+.page-heading .eyebrow {
+  display: none;
+}
+.page-heading h1 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  letter-spacing: -0.8px;
+}
+.page-heading > div > p:last-child {
+  font-size: 14px;
+}
+.section-heading h2 {
+  font-size: 17px;
+}
+:root[data-theme]
+  :is(.panel, .product-card, .approval-card, .transaction-card) {
+  box-shadow: none;
+  border-radius: 10px;
+}
+.context-empty {
+  border-style: solid;
+  border-radius: 8px;
+  background: transparent;
+  padding: 24px;
+}
+.context-empty-icon {
+  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  color: var(--muted);
+}
+.agent-brief dt {
+  font-size: 12px;
+}
+.quick-actions .button {
+  font-size: 14px;
+}
+.buy-composer textarea {
+  font-size: 16px !important;
+  line-height: 1.7;
+  padding: 16px;
+}
+.buy-composer .composer-label {
+  margin-bottom: 16px;
+}
+.rule-label {
+  border: 0;
+  padding: 0;
+}
+.composer-bottom {
+  align-items: center;
+}
+.composer-bottom > .button {
+  min-width: 168px;
+}
+.privacy-label {
+  font-size: 12px;
+}
+.product-footer .text-button {
+  font-size: 13px;
+}
+.product-price,
+.stat > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Authentication is a compact account form, with a restrained desktop introduction. */
+:root[data-theme] main#main-content.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(320px, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 0 80px;
+  max-width: 1120px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 40px;
+  background: transparent;
+}
+.auth-header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+.auth-header .brand {
+  color: var(--ink);
+  font-size: 19px;
+}
+.auth-intro {
+  align-self: center;
+  padding: 48px 0;
+  max-width: 400px;
+}
+.auth-kicker {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 20px;
+}
+.auth-intro h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -1.2px;
+  margin-bottom: 24px;
+}
+.auth-intro p:not(.auth-kicker) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+.auth-intro .auth-assurance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  padding-top: 20px;
+  font-size: 12px;
+}
+:root[data-theme] .auth-panel {
+  width: 100%;
+  max-width: 400px;
+  padding: 48px 0;
+  margin: 0;
+  justify-self: end;
+  align-self: center;
+}
+.auth-heading {
+  margin-bottom: 28px;
+}
+.auth-heading h1 {
+  font-size: 26px;
+  letter-spacing: -0.6px;
+  margin-bottom: 8px;
+}
+.auth-heading p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.u062.auth-card-port {
+  width: 100%;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.u062.auth-card-port .u062-pane {
+  min-height: 0;
+  padding: 0;
+  gap: 20px;
+}
+:root[data-theme] .u062.auth-card-port .u062-go {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--control-radius);
+  transition:
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+.u062.auth-card-port .u062-go.busy span {
+  opacity: 1;
+}
+.u062.auth-card-port .u062-go i {
+  position: static;
+  display: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-width: 2px;
+}
+.u062.auth-card-port .u062-go.busy i {
+  display: block;
+  opacity: 1;
+}
+.auth-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.auth-switch-row .auth-toggle {
+  margin: 0;
+  font-size: 13px;
+}
+.auth-guide-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.auth-footer {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.auth-footer > span {
+  font-weight: 650;
+}
+.auth-panel .divider > span {
+  color: var(--muted);
+  background: var(--bg);
+}
+.auth-panel .divider {
+  margin-top: 28px;
+}
+
+@media (max-width: 767px) {
+  :root[data-theme] main#main-content.auth-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    max-width: 480px;
+    padding: 0 24px;
+    gap: 0;
+  }
+  .auth-header {
+    padding: 20px 0;
+  }
+  .auth-intro {
+    display: none;
+  }
+  :root[data-theme] .auth-panel {
+    max-width: none;
+    padding: 36px 0;
+  }
+  .auth-footer {
+    margin-top: auto;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px 0;
+  }
+  .auth-heading {
+    margin-bottom: 24px;
+  }
+  :root[data-theme]
+    :is(input, textarea, select):not([type="checkbox"]):not([type="file"]) {
+    font-size: 16px;
+  }
+  :root[data-theme]
+    :is(
+      .button,
+      .icon-button,
+      .text-button,
+      .chips button,
+      .suggestions button
+    ) {
+    min-height: 44px;
+  }
+  :root[data-theme] .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .context-empty {
+    flex-direction: row;
+    gap: 12px;
+    padding: 20px 16px;
+  }
+  .context-empty-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .composer-bottom {
+    gap: 16px;
+  }
+  .composer-bottom > .button {
+    width: 100%;
+  }
+  .suggestions {
+    gap: 4px;
+  }
+  .quick-actions .button {
+    font-size: 13px;
+  }
+  .u039.tabs-port .u039-tab {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] :is(.button, .icon-button),
+  .control-spinner {
+    animation: none;
+    transition: none;
+  }
+  :root[data-theme] :is(.button, .icon-button):active {
+    transform: none;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "redcreek",
+  "version": "0.3.0-alpha",
+  "name": "Red Creek: The Last Rail / 마지막 철길",
+  "description": "Western frontier: distant mining towns, river crossings, farmlands, canyons and combat.",
+  "authors": [
+    "Red Creek Project"
+  ],
+  "environment": "*",
+  "license": "MIT",
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.92.2+1.20.1"
+  },
+  "entrypoints": {
+    "main": [
+      "kr.redcreek.RedCreek"
+    ],
+    "client": [
+      "kr.redcreek.RedCreekClient"
+    ]
+  }
+}

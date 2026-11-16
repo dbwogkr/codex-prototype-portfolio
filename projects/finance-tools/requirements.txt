@@ -1,0 +1,7 @@
+xlwings==0.37.5
+openbb-cli==2.0.1
+openbb-cboe==2.0.0
+openbb-oecd==2.0.0
+openbb-sec==2.0.0
+openbb-platform-api==2.0.1
+tabula-py==2.10.0

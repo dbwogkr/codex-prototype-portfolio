@@ -1,0 +1,7 @@
+{
+  "item.redcreek.revolver": "Red Creek Revolver",
+  "item.redcreek.cartridge": "Revolver Cartridge",
+  "entity.redcreek.gunman": "Frontier Gunman",
+  "death.attack.redcreek.bullet": "%1$s was shot by %2$s",
+  "death.attack.redcreek.bullet.player": "%1$s was shot by %2$s"
+}

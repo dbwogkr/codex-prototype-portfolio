@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env
+prisma/*.db*
+test-results/
+playwright-report/
+*.tsbuildinfo
+logs/
+data/
+.runtime/
+backups/
+.cache/

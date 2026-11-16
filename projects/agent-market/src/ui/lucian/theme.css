@@ -1,0 +1,88 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --paper: #fff;
+  --nav: #fff;
+  --ink: #17243b;
+  --muted: #53627a;
+  --border: #dfe6f0;
+  --teal: #1557df;
+  --teal-dark: #1046bd;
+  --teal-soft: #eaf1ff;
+  --cyan: #057e99;
+  --radius: 12px;
+  --shadow: 0 3px 16px #122f610a;
+  --surface-2: #f0f4fa;
+  --surface-3: #e4ebf5;
+  --line-strong: #8395b2;
+  --on-accent: #fff;
+  --accent-hover: #1046bd;
+  --accent-soft: rgba(21, 87, 239, 0.1);
+  --mint: #087748;
+  --warning: #965515;
+  --info: #245eaa;
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --shadow-soft: rgba(18, 47, 97, 0.1);
+  --shadow-strong: rgba(23, 45, 57, 0.3);
+  --gradient: linear-gradient(120deg, #1557ef, #087eab);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cyan: #67e8f9;
+  --bg: #0b1220;
+  --paper: #141f33;
+  --nav: #0f192b;
+  --ink: #f3f7ff;
+  --muted: #b5c3db;
+  --border: #30415c;
+  --teal: #75c7ff;
+  --teal-dark: #a5ddff;
+  --teal-soft: #193558;
+  --amber: #f1c378;
+  --amber-soft: #3b3020;
+  --danger: #ff9da5;
+  --surface-2: #1c2c46;
+  --surface-3: #304361;
+  --line-strong: #6e85a8;
+  --on-accent: #09233b;
+  --accent-hover: #a5ddff;
+  --accent-soft: rgba(117, 199, 255, 0.14);
+  --mint: #7ce4b0;
+  --warning: #f5c58b;
+  --info: #a1caff;
+  --glass: rgba(20, 31, 51, 0.94);
+  --glass-line: rgba(255, 255, 255, 0.18);
+  --shadow-soft: rgba(0, 0, 0, 0.45);
+  --shadow-strong: rgba(0, 0, 0, 0.72);
+  --gradient: linear-gradient(120deg, #75c7ff, #67e8f9);
+  --shadow: 0 4px 22px rgba(0, 0, 0, 0.2);
+}
+:root,
+:root[data-theme] {
+  --ux-page: var(--bg);
+  --ux-surface: var(--paper);
+  --ux-surface-2: var(--surface-2);
+  --ux-surface-3: var(--surface-3);
+  --ux-ink: var(--ink);
+  --ux-ink-2: var(--muted);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--border);
+  --ux-line-2: var(--line-strong);
+  --ux-accent: var(--teal);
+  --ux-accent-2: var(--info);
+  --ux-accent-soft: var(--accent-soft);
+  --ux-accent-ink: var(--on-accent);
+  --ux-mint: var(--mint);
+  --ux-warn: var(--warning);
+  --ux-danger: var(--danger);
+  --ux-glass: var(--glass);
+  --ux-glass-line: var(--glass-line);
+  --ux-shadow: var(--shadow-soft);
+  --ux-shadow-strong: var(--shadow-strong);
+  --ux-grad: var(--gradient);
+}
+.ux {
+  font-family: inherit;
+}

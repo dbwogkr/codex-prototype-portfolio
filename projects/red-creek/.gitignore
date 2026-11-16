@@ -1,0 +1,6 @@
+.gradle/
+build/
+run/
+legacy/src/
+legacy/dist/
+**/__pycache__/

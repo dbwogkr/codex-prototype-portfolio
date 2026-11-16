@@ -1,0 +1,53 @@
+plugins {
+    id 'fabric-loom' version '1.6.12'
+    id 'maven-publish'
+}
+
+version = '0.3.0-alpha'
+group = 'kr.redcreek'
+base { archivesName = 'redcreek' }
+
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    mappings 'net.fabricmc:yarn:1.20.1+build.10:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.15.11'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+}
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        redcreek {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+java { withSourcesJar() }
+test { useJUnitPlatform() }
+// LICENSE is already included in the generated main resources.
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+loom {
+    mods { redcreek_tests { sourceSet sourceSets.gametest } }
+    runs {
+        gametest {
+            server()
+            name = 'Red Creek headless integration tests'
+            source sourceSets.gametest
+            runDir 'build/gametest-03-run'
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=../gametest-results.xml'
+        }
+    }
+}

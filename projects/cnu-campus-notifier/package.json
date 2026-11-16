@@ -1,0 +1,12 @@
+{
+  "name": "cnu-campus-notifier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "ical.js": "^2.2.1", "jose": "^6.1.0" }
+}

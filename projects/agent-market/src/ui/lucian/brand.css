@@ -1,0 +1,512 @@
+/* Agent Market: orbital identity, clear surfaces and purposeful empty states. */
+:root[data-theme]
+  :where(
+    .workspace-label,
+    .breadcrumb,
+    .stat-top,
+    .stat > small,
+    .agent-panel-footer,
+    .activity-list small,
+    .product-meta,
+    .product-specs,
+    .seller-label,
+    .seller-label small,
+    .page-footer,
+    .suggestions button,
+    .request-summary small,
+    .chips button,
+    .inbox-item > span,
+    .inbox-item-bottom small,
+    .inbox-foot,
+    .agent-pair small,
+    .thread-system,
+    .message-label small,
+    .message-time,
+    .turn-progress small,
+    .conversation-controls > div:first-child > small,
+    .chart-legend,
+    .chart-range,
+    .terms-list dt,
+    .detail-note,
+    .protocol-note,
+    .protocol-note span,
+    .approval-price small,
+    .approval-status-row > div,
+    .fulfillment-steps strong,
+    .fulfillment-steps small,
+    .integration-panel > div
+  ) {
+  color: var(--muted);
+}
+:root[data-theme] .product-art small {
+  color: #46566b;
+  font-size: 10px;
+}
+:root[data-theme] .chips button.selected {
+  color: var(--on-accent);
+  background: var(--teal);
+  border-color: var(--teal);
+}
+:root[data-theme] .rule-label {
+  color: var(--muted) !important;
+  font-size: 10px !important;
+  letter-spacing: 0;
+}
+.empty-conversation .context-empty {
+  max-width: 540px;
+  margin: 24px;
+}
+.context-empty-copy .button {
+  margin-top: 16px;
+  display: flex;
+}
+.product-meta,
+.product-specs,
+.seller-label {
+  font-size: 12px;
+}
+.workspace-label {
+  font-size: 11px;
+}
+:root[data-theme] .brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #1557ef;
+  color: #fff;
+}
+.orbit-mark {
+  width: 30px;
+  height: 30px;
+}
+.orbit-satellite {
+  fill: #67e8f9;
+}
+.brand {
+  gap: 8px;
+  letter-spacing: -0.7px;
+}
+.brand > span:not(.brand-icon) {
+  margin-left: -7px;
+}
+.brand i {
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-style: normal;
+}
+.workspace-label,
+.eyebrow {
+  letter-spacing: 0.06em;
+}
+.sidebar nav button {
+  min-height: 46px;
+}
+:root[data-theme] .sidebar nav button.active {
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+.sidebar nav button.active::before {
+  content: "";
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--teal);
+  position: absolute;
+  left: 0;
+}
+.sidebar nav button {
+  position: relative;
+}
+.sidebar-profile {
+  margin-top: 16px;
+}
+:root[data-theme] .simulation-banner {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--border);
+}
+:root[data-theme] .simulation-banner strong {
+  color: var(--ink);
+}
+.simulation-dot {
+  background: var(--cyan);
+}
+.page-heading {
+  margin-bottom: 26px;
+}
+.page-heading h1 {
+  font-size: clamp(25px, 2.3vw, 32px);
+  letter-spacing: -1px;
+}
+.page-heading .eyebrow {
+  color: var(--teal);
+  margin-bottom: 9px;
+}
+.button {
+  min-height: 44px;
+}
+:root[data-theme] .button.primary {
+  color: var(--on-accent);
+}
+:root[data-theme] :is(button, a):focus-visible {
+  outline-color: var(--teal);
+}
+:root[data-theme] :is(input, textarea, select):focus {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--teal);
+}
+.stats-grid {
+  gap: 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+}
+:root[data-theme] .stat {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: 18px 20px;
+}
+:root[data-theme] .stat:last-child {
+  border-right: 0;
+}
+.stat > strong {
+  font-size: 30px;
+  margin: 14px 0 7px;
+}
+:root[data-theme] .stat-top svg {
+  color: var(--teal);
+}
+.stat-top {
+  font-size: 12px;
+}
+.stat > small {
+  font-size: 11px;
+}
+.home-grid,
+.home-bottom {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.agent-panel .agent-identity {
+  margin: 22px 0 18px;
+}
+.agent-brief {
+  display: flex;
+  gap: 28px;
+  margin: 0 0 18px;
+}
+.agent-brief > div {
+  min-width: 0;
+}
+.agent-brief dt {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.agent-brief dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+:root[data-theme] .agent-avatar:not(.seller) {
+  background: var(--teal-soft);
+  border-color: var(--border);
+}
+:root[data-theme] .next-action {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 24px;
+}
+.next-action::after {
+  display: none;
+}
+:root[data-theme] .next-action .eyebrow {
+  color: var(--teal);
+  font-size: 11px;
+}
+.next-action h2 {
+  font-size: 21px;
+  margin: 12px 0 8px;
+}
+:root[data-theme] .next-action p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quick-actions .button {
+  font-size: 12px;
+}
+.u088.empty-folder-port {
+  height: 280px;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  margin: 4px auto;
+}
+.u088.empty-folder-port .u088-art {
+  transform: scale(0.8);
+  margin-bottom: -10px;
+}
+.catalog-empty {
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.context-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 22px 0;
+  padding: 30px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+}
+.context-empty-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  border-radius: 14px;
+}
+.context-empty h3 {
+  font-size: 16px;
+  margin: 2px 0 8px;
+}
+.context-empty-copy {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.context-empty-copy .text-button {
+  display: flex;
+  margin-top: 12px;
+}
+.context-empty-action {
+  margin-top: 18px;
+}
+.negotiation-inbox .context-empty {
+  border: 0;
+  flex-direction: column;
+  padding: 24px 18px;
+  margin: 0;
+  background: transparent;
+}
+.negotiation-inbox .context-empty h3 {
+  font-size: 14px;
+}
+.conversation > .context-empty {
+  align-self: center;
+}
+.settings-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 26px;
+}
+.settings-tabs [role="tab"] {
+  min-height: 48px;
+  padding: 0 4px;
+  font-weight: 650;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.settings-tabs [aria-selected="true"] {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+.settings-tabs + [role="tabpanel"] {
+  min-width: 0;
+}
+.market-help {
+  max-width: 860px;
+  margin: 0;
+}
+.u044.accordion-port {
+  border-radius: 12px;
+}
+.u044 .u044-it {
+  border-radius: 10px;
+}
+.u044 .u044-q {
+  min-height: 64px;
+}
+:root[data-theme] .auth-story {
+  background: #0d2046;
+  color: #fff;
+}
+:root[data-theme] .auth-story :is(.eyebrow, p),
+:root[data-theme] .auth-caption {
+  color: #c0d5f4 !important;
+}
+:root[data-theme] .auth-story .brand i {
+  color: #9cddff;
+  background: #20395e;
+}
+.auth-story .brand-icon {
+  background: #1557ef;
+  color: #fff;
+}
+.auth-network > div {
+  border-color: #4f6b96;
+  background: #142c54;
+}
+.auth-network > div:first-child,
+.auth-story .network-line {
+  color: #76d8ff !important;
+}
+.auth-story .trust-line {
+  color: #c0d5f4;
+}
+.auth-panel > h2 {
+  font-size: 25px;
+}
+.u062.auth-card-port {
+  box-shadow: none;
+  border-radius: 16px;
+}
+.page-footer {
+  font-size: 11px;
+}
+
+/* Lucian UX/UI Prompt #050 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#050
+   Surface-only port. Original coordinates and easing; amplitude lowered per user request.
+   No continuous animation, fake news state, replacement card dimensions or hidden actions. */
+.motion-surface {
+  position: relative;
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 30%;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.6s var(--ux-ease),
+    box-shadow 0.5s;
+}
+.motion-surface.is-live {
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.5s;
+}
+.motion-surface::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: 1.5px;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+  background: radial-gradient(
+    200px circle at var(--mx) var(--my),
+    var(--teal),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  z-index: 3;
+}
+.motion-surface.is-live::after {
+  opacity: 0.7;
+}
+.product-card.motion-surface:hover {
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .motion-surface,
+  .product-card:hover {
+    transform: none !important;
+  }
+  .motion-surface::after {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .home-grid,
+  .home-bottom {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-theme] .stat:nth-child(2) {
+    border-right: 0;
+  }
+  :root[data-theme] .stat:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
+@media (max-width: 767px) {
+  .sidebar nav button.active::before {
+    display: none;
+  }
+  .stats-grid {
+    padding: 3px;
+  }
+  :root[data-theme] .stat {
+    padding: 16px 12px;
+  }
+  .stat-top {
+    font-size: 11px;
+  }
+  .stat > strong {
+    font-size: 27px;
+  }
+  .stat > small {
+    font-size: 10px;
+    line-height: 1.5;
+    display: block;
+  }
+  .context-empty {
+    padding: 24px 18px;
+    gap: 14px;
+    flex-direction: column;
+  }
+  .context-empty h3 {
+    font-size: 15px;
+  }
+  .context-empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .agent-brief {
+    gap: 22px;
+  }
+  .agent-brief dd {
+    font-size: 14px;
+  }
+  .quick-actions .button {
+    flex: 1;
+    padding-inline: 10px;
+  }
+  .next-action h2 {
+    font-size: 20px;
+  }
+  .settings-tabs {
+    gap: 20px;
+  }
+}

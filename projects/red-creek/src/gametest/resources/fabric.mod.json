@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "redcreek_tests",
+  "version": "1.0.0",
+  "name": "Red Creek development tests",
+  "environment": "server",
+  "entrypoints": {"fabric-gametest": ["kr.redcreek.FrontierGameTests"]},
+  "depends": {"redcreek": "*", "fabric-gametest-api-v1": "*"}
+}

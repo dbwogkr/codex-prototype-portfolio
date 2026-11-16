@@ -1,0 +1,62 @@
+[
+  {
+    "id": "TradingAgents",
+    "description": "주식 분석",
+    "status": "실행·로컬 AI 응답 확인",
+    "source": "https://github.com/TauricResearch/TradingAgents"
+  },
+  {
+    "id": "LibreChat",
+    "description": "로컬 AI 채팅",
+    "status": "설정 완료 · Windows 재부팅 후 검사 필요",
+    "source": "https://github.com/LibreChat-AI/LibreChat"
+  },
+  {
+    "id": "HyperFrames",
+    "description": "HTML 영상 제작",
+    "status": "미리보기·MP4 생성 확인",
+    "source": "https://github.com/heygen-com/hyperframes"
+  },
+  {
+    "id": "GenOffice",
+    "description": "문서·시트·슬라이드",
+    "status": "로컬 AI 연결·Word 생성 확인",
+    "source": "https://github.com/genspark-ai/genoffice"
+  },
+  {
+    "id": "MoneyPrinterTurbo",
+    "description": "짧은 영상 제작",
+    "status": "웹 화면·로컬 AI 응답 확인",
+    "source": "https://github.com/harry0703/MoneyPrinterTurbo"
+  },
+  {
+    "id": "opencodex",
+    "description": "모델 연결 프록시",
+    "status": "프록시·로컬 AI 응답 확인",
+    "source": "https://github.com/lidge-jun/opencodex"
+  },
+  {
+    "id": "VoxCPM",
+    "description": "로컬 음성 합성",
+    "status": "CPU 음성 파일 생성 확인",
+    "source": "https://github.com/OpenBMB/VoxCPM"
+  },
+  {
+    "id": "OpenHands",
+    "description": "코딩 에이전트",
+    "status": "웹 화면·로컬 AI 프로필 검사 통과",
+    "source": "https://github.com/OpenHands/OpenHands"
+  },
+  {
+    "id": "agent-skills",
+    "description": "Codex 스킬 라이브러리",
+    "status": "공식 플러그인 설치 완료",
+    "source": "https://github.com/addyosmani/agent-skills"
+  },
+  {
+    "id": "OpenBot",
+    "description": "AI 작업 동료",
+    "status": "빌드 완료 · 재부팅·무료 계정 연결 필요",
+    "source": "https://github.com/CopilotKit/OpenBot"
+  }
+]

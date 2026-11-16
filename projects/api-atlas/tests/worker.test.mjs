@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {readConditions,documentText,excerptOf} from '../worker/conditions.mjs';
+import {createWorker} from '../worker/index.mjs';
+const html='<html><script>alert(1)</script><nav>noise</nav><main>Free API service. Pricing is $5 per 1000 requests. Usage is subject to the provider account limits, attribution and terms. This document contains the standard published plan information.</main></html>';
+const text=documentText(html);
+assert(!text.includes('alert')&&!text.includes('noise'));
+assert(excerptOf(text).split(/\s+/).length<=20);
+assert.equal(documentText('<main>A &#xD800; B &#128512; &amp; &nbsp; C</main>'),'A B 😀 & C');
+let calls=0;
+const fetchImpl=async ()=>{calls++;return new Response(html,{headers:{'Content-Type':'text/html'}});};
+const source={id:'test',url:'https://official.example/pricing'};
+const success=await readConditions(source,fetchImpl);
+assert.equal(success.status,'ok');assert.match(success.hash,/^[a-f0-9]{64}$/);
+assert.equal((await readConditions(source,fetchImpl)).hash,success.hash);
+assert.notEqual((await readConditions(source,async()=>new Response(html.replace('$5','$7'),{headers:{'Content-Type':'text/html'}}))).hash,success.hash);
+const error=await readConditions(source,async()=>new Response('Denied',{status:403}));
+assert.equal(error.status,'error');assert(error.message.includes('403'));
+const redirect=await readConditions(source,async()=>new Response(null,{status:302,headers:{location:'http://127.0.0.1/private'}}));
+assert.equal(redirect.status,'error');assert(redirect.message.includes('도메인'));
+assert.equal((await readConditions(source,async()=>new Response('binary',{headers:{'Content-Type':'application/pdf'}}))).status,'error');
+assert.equal((await readConditions(source,async()=>new Response('x'.repeat(2*1024*1024+1),{headers:{'Content-Type':'text/html'}}))).status,'error');
+const cached=new Map();
+const cache={match:async request=>cached.get(request.url)?.clone(),put:async(request,response)=>cached.set(request.url,response.clone())};
+const worker=createWorker({'/index.html':{body:'hello',type:'text/html'}},[source],{fetchImpl,cache});
+assert.equal((await worker.fetch(new Request('https://atlas.example/'),{},{})).status,200);
+assert.equal((await worker.fetch(new Request('https://atlas.example/api/conditions/missing'),{},{})).status,404);
+assert.equal((await worker.fetch(new Request('https://atlas.example/api/conditions/test?url=http://localhost'),{},{})).status,404);
+assert.equal((await worker.fetch(new Request('https://atlas.example/api/conditions/test',{method:'POST'}),{},{})).status,405);
+calls=0;
+let response=await worker.fetch(new Request('https://atlas.example/api/conditions/test'),{},{});
+assert.equal((await response.json()).cached,false);
+response=await worker.fetch(new Request('https://atlas.example/api/conditions/test'),{},{});
+assert.equal((await response.json()).cached,true);assert.equal(calls,1);
+// Sites production prohibits accessing caches.default. Retrieval must still work.
+const cacheDescriptor=Object.getOwnPropertyDescriptor(globalThis,'caches');
+let defaultCacheReads=0, clock=1000;
+Object.defineProperty(globalThis,'caches',{configurable:true,get(){defaultCacheReads++;throw new Error('This Worker is not permitted to access the default cache.');}});
+try {
+  calls=0;
+  const restrictedWorker=createWorker({},[source],{fetchImpl,now:()=>clock});
+  const query=()=>restrictedWorker.fetch(new Request('https://atlas.example/api/conditions/test'),{},{});
+  assert.equal((await (await query()).json()).status,'ok');
+  assert.equal((await (await query()).json()).cached,true);
+  assert.equal(calls,1);assert.equal(defaultCacheReads,0);
+  clock+=900001;
+  assert.equal((await (await query()).json()).cached,false);assert.equal(calls,2);
+} finally {
+  if(cacheDescriptor) Object.defineProperty(globalThis,'caches',cacheDescriptor); else delete globalThis.caches;
+}
+const unavailableCache={match:async()=>{throw new Error('unavailable');},put:async()=>{throw new Error('unavailable');}};
+const degradedWorker=createWorker({},[source],{fetchImpl,cache:unavailableCache});
+assert.equal((await (await degradedWorker.fetch(new Request('https://atlas.example/api/conditions/test'),{},{})).json()).status,'ok');
+console.log('PASS: text-only extraction, short quotes, consistent/change hashes, error handling, bounded bodies, redirect restrictions, allowlisted routes and shared metadata cache.');

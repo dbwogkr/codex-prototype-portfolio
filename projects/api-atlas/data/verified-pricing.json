@@ -1,0 +1,1299 @@
+[
+  {
+    "id": "openai-api",
+    "name": "OpenAI API",
+    "provider": "OpenAI",
+    "category": "AI",
+    "description": "텍스트·이미지·음성 모델을 앱에 연결하는 생성형 AI API",
+    "docs": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+    "hosts": [
+      "developers.openai.com",
+      "platform.openai.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "GPT-5.6 Luna: 입력 $0.20 · 출력 $1.20 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "표준 텍스트 요금의 대표 모델. 캐시 입력 $0.02/100만 토큰. 입력 272K 토큰 초과 요청은 전체 요청에 입력 2배·출력 1.5배 요금. 도구·이미지·음성 요금 별도. ChatGPT 구독과 별도 과금.",
+      "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "anthropic-claude-api",
+    "name": "Claude API",
+    "provider": "Anthropic",
+    "category": "AI",
+    "description": "대화·문서 처리·코딩·에이전트용 Claude 모델 API",
+    "docs": "https://claude.com/pricing#api",
+    "hosts": [
+      "claude.com",
+      "platform.claude.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Haiku 5.5: 입력 $0.10 · 출력 $0.50 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "프롬프트 100K 토큰 이하 표준 요금. 100K 초과는 입력 $0.50·출력 $2.50/100만 토큰. Sonnet 5.5는 $2/$10, Opus 5.5는 $4/$20. 캐싱·미국 전용 추론·도구 요금 별도.",
+      "source": "https://claude.com/pricing#api",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "google-gemini-api",
+    "name": "Gemini API",
+    "provider": "Google",
+    "category": "AI",
+    "description": "텍스트·이미지·음성·영상 입력을 처리하는 멀티모달 AI API",
+    "docs": "https://ai.google.dev/gemini-api/docs/pricing",
+    "hosts": [
+      "ai.google.dev"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Gemini 3.5 Flash-Lite: 입력 $0.30 · 출력 $2.50 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "해당 모델에 무료 티어 제공. 프로젝트·모델별 속도 및 일일 한도 적용",
+      "note": "Standard 유료 티어 기준이며 출력에는 thinking 토큰 포함. 무료 티어 데이터는 제품 개선에 사용될 수 있음. 검색·지도 grounding, 캐시 저장은 별도 요금. 모든 Gemini 모델이 무료인 것은 아님.",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "groq-cloud",
+    "name": "GroqCloud API",
+    "provider": "Groq",
+    "category": "AI",
+    "description": "오픈 모델의 빠른 텍스트 추론과 음성 전사 API",
+    "docs": "https://console.groq.com/docs/models",
+    "hosts": [
+      "console.groq.com",
+      "groq.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "GPT-OSS 20B: 입력 $0.075 · 출력 $0.30 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "무료 플랜 제공. 모델별 RPM·TPM·일일 한도 적용",
+      "note": "Developer 플랜의 openai/gpt-oss-20b 대표 요금. Whisper Large V3 Turbo는 $0.04/시간. Llama 3.1 8B·Llama 3.3 70B 등 일부 모델은 현재 Enterprise 견적 대상. 무료 플랜 설명: https://console.groq.com/docs/billing-faqs",
+      "source": "https://console.groq.com/docs/models",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "mistral-api",
+    "name": "Mistral API",
+    "provider": "Mistral AI",
+    "category": "AI",
+    "description": "언어 모델·OCR·음성 모델을 제공하는 AI 플랫폼 API",
+    "docs": "https://mistral.ai/pricing/",
+    "hosts": [
+      "mistral.ai",
+      "docs.mistral.ai"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Mistral Large: 입력 $0.50 · 출력 $1.50 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "공식 가격 페이지 FAQ의 Large 대표 API 요금. Batch는 50% 할인, 반복 프롬프트 캐시 입력은 최대 90% 할인. OCR은 페이지·음성은 분·도구는 호출 단위로 별도 과금. Vibe 구독 가격을 API 가격으로 사용하지 않음.",
+      "source": "https://mistral.ai/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "deepseek-api",
+    "name": "DeepSeek API",
+    "provider": "DeepSeek",
+    "category": "AI",
+    "description": "추론·코딩·대화를 위한 DeepSeek 모델 API",
+    "docs": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "hosts": [
+      "api-docs.deepseek.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "V4.1 Flash 피크: 입력 $0.30 · 출력 $1.20 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "deepseek-flash 캐시 미적중·피크 시간 기준. 비피크에는 입력 $0.15·출력 $0.60. 피크는 중국 공휴일을 제외한 평일 UTC 01~04시 및 06~10시. 캐시 적중 입력은 더 낮은 별도 요금. 선충전 잔액에서 차감.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "together-ai",
+    "name": "Together AI API",
+    "provider": "Together AI",
+    "category": "AI",
+    "description": "다양한 오픈 모델·음성·이미지의 서버리스 추론 API",
+    "docs": "https://www.together.ai/pricing",
+    "hosts": [
+      "www.together.ai",
+      "together.ai"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "MiniMax M3: 입력 $0.30 · 출력 $1.20 / 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "Serverless Inference 대표 채팅 모델의 일반 토큰 요금. 캐시 입력 $0.06/100만 토큰. 모델·미디어·전용 배포·훈련 요금은 각각 다름. 기간 한정 Kimi 프로모션은 대표 가격에서 제외.",
+      "source": "https://www.together.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "fireworks-ai",
+    "name": "Fireworks AI API",
+    "provider": "Fireworks AI",
+    "category": "AI",
+    "description": "오픈 모델 추론·임베딩·파인튜닝 API",
+    "docs": "https://fireworks.ai/pricing",
+    "hosts": [
+      "fireworks.ai",
+      "docs.fireworks.ai"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Qwen3 8B 임베딩: $0.10 / 입력 100만 토큰",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "임베딩 API 대표 가격이며 채팅 모델 가격과 다름. Serverless는 선불 크레딧에서 입력·출력·캐시 토큰을 차감. On-demand H100은 $8/시간으로 별도 과금. 지역 제한 배포는 추가 요금 적용.",
+      "source": "https://fireworks.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "openrouter-api",
+    "name": "OpenRouter API",
+    "provider": "OpenRouter",
+    "category": "AI",
+    "description": "여러 AI 제공사의 모델을 하나의 API로 호출하는 라우터",
+    "docs": "https://openrouter.ai/pricing",
+    "hosts": [
+      "openrouter.ai"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Standard: 모델별 종량제 + 플랫폼 수수료 5.5%",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "무료 모델 25개 이상 및 무료 API 접근. 무료 플랜 50요청/일",
+      "note": "5.5%는 플랫폼 수수료이며 모델 추론 요금이 아님. 유료 모델은 모델별 가격 확인 필요. Business 수수료 8%. Standard BYOK는 월 정가 추론 $25,000까지 수수료 없이 제공 후 5% 수수료.",
+      "source": "https://openrouter.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "cohere-api",
+    "name": "Cohere API",
+    "provider": "Cohere",
+    "category": "AI",
+    "description": "기업용 언어 모델·임베딩·재정렬·문서 파싱 API",
+    "docs": "https://cohere.com/pricing",
+    "hosts": [
+      "cohere.com",
+      "docs.cohere.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Model Vault Embed 5 Fast Small: $3 / 인스턴스 시간",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Trial API 호출 무료. 속도 제한 적용, 상용·프로덕션 사용 불가",
+      "note": "대표 가격은 전용 Model Vault 인스턴스의 시간제 요금. 월 약정 옵션은 $2,000/인스턴스이며 일반 서버리스 API 토큰 요금과 다름. Production API 키는 별도 종량제, North·Compass 기업 플랜은 견적.",
+      "source": "https://cohere.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "hugging-face-inference",
+    "name": "Hugging Face Inference Providers",
+    "provider": "Hugging Face",
+    "category": "AI",
+    "description": "여러 추론 제공사와 모델의 호출·결제를 통합하는 API",
+    "docs": "https://huggingface.co/docs/inference-providers/pricing",
+    "hosts": [
+      "huggingface.co"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "제공사별 종량제 · Hugging Face 추가 수수료 없음",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "무료 계정에는 현재 월 추론 크레딧이 없음. 크레딧 구매 또는 PRO 업그레이드 필요. PRO에는 월 $2 컴퓨트 크레딧 포함. 모델·제공사별 단가가 달라 단일 토큰 가격 없음. 자체 제공사 키 사용 시 제공사가 직접 청구.",
+      "source": "https://huggingface.co/docs/inference-providers/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "replicate-api",
+    "name": "Replicate API",
+    "provider": "Replicate",
+    "category": "AI",
+    "description": "이미지·영상·음성 등 공개 및 사용자 모델을 실행하는 API",
+    "docs": "https://replicate.com/pricing",
+    "hosts": [
+      "replicate.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "FLUX Schnell: $3 / 출력 이미지 1,000장",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "black-forest-labs/flux-schnell 대표 출력 단가. FLUX 1.1 Pro는 $0.04/장. 다른 모델은 하드웨어 실행 시간 또는 입력·출력 기준. 대부분의 비공개 전용 모델은 대기·초기화 시간도 과금.",
+      "source": "https://replicate.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "fal-ai-api",
+    "name": "fal Model APIs",
+    "provider": "fal",
+    "category": "AI",
+    "description": "이미지·영상·음성·3D 생성 모델을 제공하는 API",
+    "docs": "https://fal.ai/pricing",
+    "hosts": [
+      "fal.ai"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Nano Banana: $0.0398 / 이미지",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "fal-ai/nano-banana 대표 엔드포인트 가격. Z Image Turbo는 $0.005/메가픽셀. 해상도·길이·품질 설정과 선택 모델에 따라 과금 단위 및 최종 비용이 달라짐. 커스텀 GPU 배포 요금 별도.",
+      "source": "https://fal.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "elevenlabs-api",
+    "name": "ElevenLabs API",
+    "provider": "ElevenLabs",
+    "category": "AI",
+    "description": "음성 합성·전사·음성 변환·더빙 API",
+    "docs": "https://elevenlabs.io/pricing/api",
+    "hosts": [
+      "elevenlabs.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Flash/Turbo TTS: $0.04 / 1,000자 · Starter $6/월",
+      "currency": "USD",
+      "monthlyMinimum": 6,
+      "freeSummary": "Free/PAYG 티어의 Flash/Turbo 포함량 20,000자",
+      "note": "Starter 정상 월 구독료 기준으로 첫 달 $1 프로모션 제외. PAYG 선택도 가능. v4 기간 한정 할인은 대표 가격에 사용하지 않음. Scribe v2 전사는 $0.22/시간. 세금·다른 상품·상용 이용 조건은 별도 확인.",
+      "source": "https://elevenlabs.io/pricing/api",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "deepgram-api",
+    "name": "Deepgram API",
+    "provider": "Deepgram",
+    "category": "AI",
+    "description": "실시간·녹음 음성 전사와 음성 합성 API",
+    "docs": "https://deepgram.com/pricing",
+    "hosts": [
+      "deepgram.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Nova-3 단일 언어 녹음 전사: $0.0043 / 분",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Pay As You Go 시작용 $200 무료 크레딧",
+      "note": "PAYG Pre-Recorded Monolingual 대표 요금. 다국어 녹음 전사는 $0.0052/분. 스트리밍·음성 합성·에이전트·개인정보 삭제 등 부가 기능 별도 요금. 무료 크레딧을 매월 제공량으로 해석하지 않음.",
+      "source": "https://deepgram.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "assemblyai-api",
+    "name": "AssemblyAI API",
+    "provider": "AssemblyAI",
+    "category": "AI",
+    "description": "음성·영상 전사와 오디오 이해 API",
+    "docs": "https://www.assemblyai.com/pricing",
+    "hosts": [
+      "www.assemblyai.com",
+      "assemblyai.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "Universal-2 녹음 전사: $0.15 / 시간",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "비동기 Speech-to-Text 대표 모델. Universal-3.5 Pro는 $0.21/시간. 화자 분리·의료 모드 등 부가 기능과 실시간 모델 가격은 별도. 오디오 시간 요금이며 LLM 토큰 요금과 직접 비교 불가.",
+      "source": "https://www.assemblyai.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "cartesia-api",
+    "name": "Cartesia API",
+    "provider": "Cartesia",
+    "category": "AI",
+    "description": "실시간 음성 합성·전사·음성 에이전트 API",
+    "docs": "https://www.cartesia.ai/pricing",
+    "hosts": [
+      "www.cartesia.ai",
+      "cartesia.ai"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Pro: $5 / 월 · 100,000 크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 5,
+      "freeSummary": "Free 월 20,000크레딧 및 에이전트 선불 $1",
+      "note": "Pro에 상업적 이용 라이선스 포함. TTS·STT 모델별 크레딧 소모가 다름. 에이전트 통화 $0.06/분, Cartesia 전화번호 통신 $0.014/분 등 별도 요금. 무료·기간 한정 혜택은 전체 상품 무료를 뜻하지 않음.",
+      "source": "https://www.cartesia.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "pinecone-api",
+    "name": "Pinecone API",
+    "provider": "Pinecone",
+    "category": "개발·인프라",
+    "description": "RAG·추천·시맨틱 검색을 위한 관리형 벡터 데이터베이스 API",
+    "docs": "https://www.pinecone.io/pricing/",
+    "hosts": [
+      "www.pinecone.io",
+      "docs.pinecone.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Builder: $20 / 월 · Standard: 월 최소 $50",
+      "currency": "USD",
+      "monthlyMinimum": 20,
+      "freeSummary": "Starter 저장공간 최대 2GB, 월 200만 Write Units·100만 Read Units",
+      "note": "월 최소 금액은 대표 Builder 플랜의 고정료. Standard는 월 $50 사용료 최소 청구 후 초과 종량제, Enterprise는 월 최소 $500. 무료 Starter는 리전·인덱스·기능 제한. 임베딩·재정렬·Assistant는 별도 포함량 및 요금.",
+      "source": "https://www.pinecone.io/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "qdrant-cloud",
+    "name": "Qdrant Cloud API",
+    "provider": "Qdrant",
+    "category": "개발·인프라",
+    "description": "벡터 검색·하이브리드 검색용 관리형 데이터베이스 API",
+    "docs": "https://qdrant.tech/pricing/",
+    "hosts": [
+      "qdrant.tech"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Free Tier 무료 · Standard 리소스별 시간제",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "단일 노드 0.5 vCPU·1GB RAM·4GB 디스크 무료",
+      "note": "무료 티어는 테스트·프로토타입 용도와 고가용성 제한. 유료 금액은 클라우드·리전·CPU·메모리·디스크·백업·추론 사용량에 따라 계산. Premium은 최소 사용 계약이 필요하나 고정 금액 미명시.",
+      "source": "https://qdrant.tech/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "supabase-api",
+    "name": "Supabase API",
+    "provider": "Supabase",
+    "category": "개발·인프라",
+    "description": "Postgres 데이터·인증·파일 저장·실시간 기능의 백엔드 API",
+    "docs": "https://supabase.com/pricing",
+    "hosts": [
+      "supabase.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Pro: $25 / 월부터",
+      "currency": "USD",
+      "monthlyMinimum": 25,
+      "freeSummary": "Free 2개 활성 프로젝트, DB 500MB·파일 1GB·월 활성 사용자 50,000명",
+      "note": "Pro 첫 프로젝트 포함, 추가 프로젝트 $10/월부터. Free는 1주 비활성 시 일시 중지. API 요청 수 외 저장·전송·컴퓨트·인증 한도가 적용되므로 전체 사용량 무제한 아님. 초과량·애드온 별도 청구.",
+      "source": "https://supabase.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "turso-api",
+    "name": "Turso Database API",
+    "provider": "Turso",
+    "category": "개발·인프라",
+    "description": "가벼운 SQL 데이터베이스·복제본·관리 API",
+    "docs": "https://turso.tech/pricing?frequency=monthly",
+    "hosts": [
+      "turso.tech",
+      "docs.turso.tech"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Developer: $5.99 / 월 · Scaler $29 / 월",
+      "currency": "USD",
+      "monthlyMinimum": 5.99,
+      "freeSummary": "Free DB 100개·저장 5GB·월 5억 행 읽기·1천만 행 쓰기",
+      "note": "월 결제 기준. 연 결제 환산 $4.99/월을 월 구독료로 혼동하지 않음. Developer 저장 9GB·25억 읽기·2,500만 쓰기 포함. 활성화한 초과량은 저장·읽기·쓰기·동기화별 과금.",
+      "source": "https://turso.tech/pricing?frequency=monthly",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "vercel-platform-api",
+    "name": "Vercel Platform API",
+    "provider": "Vercel",
+    "category": "개발·인프라",
+    "description": "웹 배포·서버리스·프로젝트 운영을 관리하는 플랫폼 API",
+    "docs": "https://vercel.com/pricing",
+    "hosts": [
+      "vercel.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Pro: $20 / 월 · 사용량 크레딧 $20 포함",
+      "currency": "USD",
+      "monthlyMinimum": 20,
+      "freeSummary": "Hobby 무료 플랜 제공. 개인 프로젝트용 포함량 및 공정 사용 제한 적용",
+      "note": "플랫폼 Pro 플랜 가격이며 REST API 호출 하나당 $20가 아님. 컴퓨트·스토리지·트래픽·팀 개발자 좌석·애드온 등 별도 요금 가능. API Gateway의 모델 추론 비용은 선택 모델 기준.",
+      "source": "https://vercel.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "cloudflare-workers-api",
+    "name": "Cloudflare Workers",
+    "provider": "Cloudflare",
+    "category": "개발·인프라",
+    "description": "서버리스 API·엣지 함수·백엔드를 배포하는 실행 플랫폼",
+    "docs": "https://developers.cloudflare.com/workers/platform/pricing/",
+    "hosts": [
+      "developers.cloudflare.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Workers Paid: 월 최소 $5",
+      "currency": "USD",
+      "monthlyMinimum": 5,
+      "freeSummary": "Free 동적 요청 100,000건/일, 호출당 CPU 10ms",
+      "note": "Standard 월 1천만 요청·3천만 CPU ms 포함. 초과 요청 $0.30/100만건, CPU $0.02/100만ms. 정적 자산 요청 규칙과 캐시 요청 과금 규칙이 다름. R2·D1·AI 등 별도 제품 요금은 포함되지 않음.",
+      "source": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "railway-platform",
+    "name": "Railway Platform",
+    "provider": "Railway",
+    "category": "개발·인프라",
+    "description": "API 서버·데이터베이스·작업을 배포하는 클라우드 플랫폼",
+    "docs": "https://railway.com/pricing",
+    "hosts": [
+      "railway.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Hobby: 월 최소 $5 · Pro: 월 최소 $20",
+      "currency": "USD",
+      "monthlyMinimum": 5,
+      "freeSummary": "시작 30일 $5 체험 크레딧, 이후 Free 플랜 월 $1 리소스 크레딧",
+      "note": "Hobby 월 $5 사용량 크레딧 포함. 실제 사용량 $5 이하면 추가 청구 없음, 초과 시 전체 사용량 청구. CPU·메모리·볼륨·전송 등 리소스별 과금이며 API 호출 단가가 아님. 체험 기간·리소스 제한 적용.",
+      "source": "https://railway.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "algolia-search-api",
+    "name": "Algolia Search API",
+    "provider": "Algolia",
+    "category": "검색",
+    "description": "앱·쇼핑몰의 검색·추천·색인을 제공하는 검색 API",
+    "docs": "https://www.algolia.com/pricing",
+    "hosts": [
+      "www.algolia.com",
+      "algolia.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Grow: 초과 검색 $0.50 / 1,000요청",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Free 월 검색 10,000요청·50,000레코드·추천 5,000요청",
+      "note": "Grow 키워드 검색은 월 10,000검색·100,000레코드 포함 후 검색 $0.50/1천건·레코드 $0.40/1천개. AI 검색·추천·크롤링 등 다른 상품은 별도 플랜과 단가. Free와 Grow의 레코드 포함량이 다름.",
+      "source": "https://www.algolia.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "meilisearch-cloud-api",
+    "name": "Meilisearch Cloud API",
+    "provider": "Meilisearch",
+    "category": "검색",
+    "description": "앱·상품·문서의 검색 색인과 검색 API",
+    "docs": "https://www.meilisearch.com/pricing",
+    "hosts": [
+      "www.meilisearch.com",
+      "meilisearch.com"
+    ],
+    "pricing": {
+      "kind": "subscription",
+      "label": "Cloud $20 / 월부터 · 사용량형 기본 플랜 $30 / 월",
+      "currency": "USD",
+      "monthlyMinimum": 30,
+      "freeSummary": "Cloud 14일 체험, 카드 불필요. 셀프 호스팅 소프트웨어 무료",
+      "note": "월 최소 금액은 대표 사용량형 기본 플랜(100,000문서·50,000검색 포함)의 $30. 더 작은 리소스형 Cloud는 $20부터 별도 산정. 셀프 호스팅 무료는 서버·운영 비용 무료를 뜻하지 않음.",
+      "source": "https://www.meilisearch.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "tavily-search-api",
+    "name": "Tavily API",
+    "provider": "Tavily",
+    "category": "검색",
+    "description": "AI 에이전트용 웹 검색·페이지 추출·크롤링·리서치 API",
+    "docs": "https://docs.tavily.com/documentation/api-credits",
+    "hosts": [
+      "docs.tavily.com",
+      "www.tavily.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "종량제 $0.008 / 크레딧 · Project $30 / 월",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "월 1,000 API 크레딧 무료, 카드 불필요",
+      "note": "대표 비교는 PAYG이므로 월 고정 최소료 없음. Basic 검색은 요청당 1크레딧, Advanced는 2크레딧. Project는 월 4,000크레딧 포함. Extract·Map·Crawl·Research는 각기 다른 크레딧 계산식 적용.",
+      "source": "https://docs.tavily.com/documentation/api-credits",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "exa-search-api",
+    "name": "Exa API",
+    "provider": "Exa",
+    "category": "검색",
+    "description": "AI용 웹 검색·본문 추출·리서치 에이전트 API",
+    "docs": "https://exa.ai/pricing",
+    "hosts": [
+      "exa.ai"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Fast/Auto 검색 $7 / 1,000요청",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "월 $10 크레딧 및 가입 시 $10 보너스, 결제수단 불필요",
+      "note": "요청당 결과 10개까지 기준. Instant $4·Deep $12·Deep-Reasoning $15/1천요청. 10개 초과 결과와 AI 페이지 요약은 추가 요금. Contents는 $1/1천페이지. 에이전트 컴퓨트·도구 요금 별도.",
+      "source": "https://exa.ai/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "brave-search-api",
+    "name": "Brave Search API",
+    "provider": "Brave",
+    "category": "검색",
+    "description": "독립 웹 검색 색인의 검색 결과·뉴스·이미지 API",
+    "docs": "https://brave.com/search/api/",
+    "hosts": [
+      "brave.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Search: $5 / 1,000요청",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Search 상품 월 $5 무료 크레딧 자동 적용",
+      "note": "Search 대표 요금이며 월 무료 크레딧 한도 내 이용 가능. Answers는 별도 $4/1천요청 + 입력·출력 토큰 $5/100만 토큰. 검색과 Answers의 요청·토큰 과금 구조가 다름.",
+      "source": "https://brave.com/search/api/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "stripe-payments",
+    "name": "Stripe Payments API",
+    "provider": "Stripe",
+    "category": "결제·상거래",
+    "description": "카드·지갑 결제 승인과 환불을 처리하는 API",
+    "docs": "https://docs.stripe.com/api",
+    "hosts": [
+      "stripe.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "미국 국내 카드 성공 결제당 2.9% + $0.30",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "미국 Standard 온라인 카드 대표 요율. 국가·결제수단별 요율이 다르며 국제 카드·환전·수기 입력 등에 추가 요금이 적용된다. 다른 Stripe 제품 비용은 별도.",
+      "source": "https://stripe.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "paypal-checkout",
+    "name": "PayPal Checkout API",
+    "provider": "PayPal",
+    "category": "결제·상거래",
+    "description": "PayPal 온라인 결제와 주문·환불을 연결하는 API",
+    "docs": "https://developer.paypal.com/docs/api/overview/",
+    "hosts": [
+      "paypal.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "미국 국내 PayPal Checkout 거래당 3.49% + $0.49(USD 수취)",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "미국 계정·국내 거래 대표 요율. 국제 거래 1.50% 추가 및 환전 등 별도 조건이 있으며 카드 전용·Pay Later 요율은 다르다. 한국 판매자 요율로 해석하지 않는다.",
+      "source": "https://www.paypal.com/us/business/paypal-business-fees",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "toss-payments",
+    "name": "토스페이먼츠 결제 API",
+    "provider": "토스페이먼츠",
+    "category": "결제·상거래",
+    "description": "한국 카드·계좌·간편결제 승인과 취소를 처리하는 API",
+    "docs": "https://docs.tosspayments.com/reference",
+    "hosts": [
+      "tosspayments.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "일반 신용·체크카드 결제액의 3.4% + VAT",
+      "currency": "KRW",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "공개 일반 가맹점 요율. 가입비 220,000원 최초 1회, 연관리비 110,000원 연 1회가 표기되며 계약 형태에 따라 달라진다. 영·중소 우대·호스팅사·결제수단별 조건과 VAT 10%를 확인해야 한다.",
+      "source": "https://www.tosspayments.com/about/fee",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "twilio-sms",
+    "name": "Twilio SMS API",
+    "provider": "Twilio",
+    "category": "커뮤니케이션",
+    "description": "문자 메시지 발송·수신과 상태 웹훅을 제공하는 API",
+    "docs": "https://www.twilio.com/docs/messaging",
+    "hosts": [
+      "twilio.com"
+    ],
+    "pricing": {
+      "kind": "usage",
+      "label": "미국 Long code SMS 발송 $0.0083/세그먼트 + 부대 요금",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "",
+      "note": "미국 목적지 대표 기본 요금이며 한국 문자 단가가 아니다. 통신사 수수료·전화번호 임대·A2P 등록·실패 처리 요금 등이 추가될 수 있다. 길이에 따라 여러 세그먼트로 과금된다. 무료 체험은 상시 무료 발송 한도와 다르다.",
+      "source": "https://www.twilio.com/en-us/sms/pricing/us",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "resend-transactional",
+    "name": "Resend Email API",
+    "provider": "Resend",
+    "category": "커뮤니케이션",
+    "description": "가입·주문·인증 이메일을 보내고 수신하는 API",
+    "docs": "https://resend.com/docs/introduction",
+    "hosts": [
+      "resend.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Pro $20/월 · 이메일 50,000건 포함",
+      "currency": "USD",
+      "monthlyMinimum": 20,
+      "freeSummary": "월 3,000건, 하루 100건",
+      "note": "Transactional 대표 월납 요금. 유료 플랜에서 종량 초과 사용을 활성화하면 추가 1,000건 묶음당 $0.90. 수신 이메일도 한도에 포함되고 마케팅·도메인·전용 IP 등 추가 기능은 별도 조건이다.",
+      "source": "https://www.resend.com/pricing?product=transactional",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "postmark-email",
+    "name": "Postmark Email API",
+    "provider": "Postmark",
+    "category": "커뮤니케이션",
+    "description": "트랜잭션 이메일 발송·수신과 전달 상태를 제공하는 API",
+    "docs": "https://postmarkapp.com/developer",
+    "hosts": [
+      "postmarkapp.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Basic $15/월 · 이메일 10,000건 포함",
+      "currency": "USD",
+      "monthlyMinimum": 15,
+      "freeSummary": "만료 없는 Developer 월 100건",
+      "note": "Basic 월납 대표 요금, 추가 1,000건당 $1.80. 무료 플랜은 초과 발송 불가. 전용 IP·보관 기간 등 부가 기능은 별도이며 인바운드 처리는 상위 플랜 조건을 확인한다.",
+      "source": "https://www.postmarkapp.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "mailgun-email",
+    "name": "Mailgun Email API",
+    "provider": "Mailgun",
+    "category": "커뮤니케이션",
+    "description": "이메일 발송·수신·이벤트 추적을 제공하는 API",
+    "docs": "https://documentation.mailgun.com/docs/mailgun",
+    "hosts": [
+      "mailgun.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Basic $15/월부터 · 이메일 10,000건 포함",
+      "currency": "USD",
+      "monthlyMinimum": 15,
+      "freeSummary": "Free 하루 100건",
+      "note": "Basic 대표 월납 요금. 추가 이메일은 대표 1,000건당 $1.80이며 계정별 최종 청구 조건을 확인해야 한다. 도메인·로그 보관·검증 등 기능별 한도가 다르다.",
+      "source": "https://www.mailgun.com/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "sendgrid-email",
+    "name": "Twilio SendGrid Email API",
+    "provider": "Twilio",
+    "category": "커뮤니케이션",
+    "description": "대량 트랜잭션 이메일과 전달 이벤트를 제공하는 API",
+    "docs": "https://www.twilio.com/docs/sendgrid/api-reference",
+    "hosts": [
+      "twilio.com",
+      "sendgrid.com"
+    ],
+    "pricing": {
+      "kind": "subscription",
+      "label": "Essentials $19.95/월부터",
+      "currency": "USD",
+      "monthlyMinimum": 19.95,
+      "freeSummary": "",
+      "note": "정확한 요금은 발송량·기능별로 달라진다. 무료는 하루 100건을 60일 동안 보내는 기간 제한 체험으로, 상시 무료 플랜이 아니다. Pro·전용 IP 비용 등은 별도.",
+      "source": "https://www.twilio.com/en-us/products/email-api/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "brevo-email",
+    "name": "Brevo Transactional Email API",
+    "provider": "Brevo",
+    "category": "커뮤니케이션",
+    "description": "트랜잭션 메일과 메시지 발송을 연결하는 API",
+    "docs": "https://developers.brevo.com/",
+    "hosts": [
+      "brevo.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Starter $9/월부터 · 이메일 5,000건부터",
+      "currency": "USD",
+      "monthlyMinimum": 9,
+      "freeSummary": "하루 300건, 미사용 발송량 이월 불가",
+      "note": "USD 월납 Starter 최소 발송량 기준. 연납 할인 환산가와 다르며 연락처 저장 수·자동화·브랜딩 제거는 별도 한도·추가 요금이다. SMS 크레딧은 별도.",
+      "source": "https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "geoapify-platform",
+    "name": "Geoapify Location APIs",
+    "provider": "Geoapify",
+    "category": "지도·날씨",
+    "description": "지오코딩·경로·장소·지도 데이터를 제공하는 API 묶음",
+    "docs": "https://apidocs.geoapify.com/",
+    "hosts": [
+      "geoapify.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "API 10 $59/월 · 하루 10,000크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 59,
+      "freeSummary": "하루 3,000크레딧, 초당 최대 5요청",
+      "note": "월납 대표 플랜. API별 크레딧 소비량이 달라 요청 수와 크레딧 수는 같지 않다. 무료 상업 사용은 할당량·기능 제한 및 Geoapify·데이터 출처 표시 조건을 지켜야 한다.",
+      "source": "https://www.geoapify.com/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "opencage-geocoding",
+    "name": "OpenCage Geocoding API",
+    "provider": "OpenCage",
+    "category": "지도·날씨",
+    "description": "주소와 좌표를 서로 변환하는 지오코딩 API",
+    "docs": "https://opencagedata.com/api",
+    "hosts": [
+      "opencagedata.com"
+    ],
+    "pricing": {
+      "kind": "subscription",
+      "label": "X-Small $50/월 · 하루 10,000회",
+      "currency": "USD",
+      "monthlyMinimum": 50,
+      "freeSummary": "",
+      "note": "USD 월납 요금이며 해당 VAT 포함 표기. 무료는 테스트 전용 2,500회/일·1회/초 체험이고 운영 서비스용 상시 무료 티어가 아니다. 유료 X-Small은 15회/초, 데이터 영구 저장 허용.",
+      "source": "https://opencagedata.com/pricing?currency=USD",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "locationiq-platform",
+    "name": "LocationIQ APIs",
+    "provider": "LocationIQ",
+    "category": "지도·날씨",
+    "description": "주소 검색·지오코딩·경로·지도 기능을 제공하는 API",
+    "docs": "https://docs.locationiq.com/",
+    "hosts": [
+      "locationiq.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Developer $100/월 · 하루 25,000요청",
+      "currency": "USD",
+      "monthlyMinimum": 100,
+      "freeSummary": "하루 5,000요청, 초당 2회·분당 60회",
+      "note": "전체 API 접근 대표 Developer 월납 플랜. $45/월 Maps Lite는 지도 API 전용이므로 같은 범위로 비교하지 않는다. 무료 상업 사용은 눈에 띄는 LocationIQ 링크 표시 조건이 있다. 연납 별도 할인.",
+      "source": "https://web.locationiq.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "tomtom-geocoding",
+    "name": "TomTom Geocoding API",
+    "provider": "TomTom",
+    "category": "지도·날씨",
+    "description": "주소를 좌표로 변환하고 지도·장소 기능과 연결하는 API",
+    "docs": "https://docs.tomtom.com/",
+    "hosts": [
+      "tomtom.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Geocoding 월 20,000요청 무료 · 초과 종량 단가 확인",
+      "currency": null,
+      "monthlyMinimum": null,
+      "freeSummary": "Geocoding 월 20,000요청",
+      "note": "현재 공식 요금표의 Geocoding 대표 무료량. 지도 타일 200,000회 등 다른 API 무료량과 다르다. 초과 사용은 종량제지만 추출 가능한 공식 페이지에서 수치 단가를 확인하지 못해 금액을 기입하지 않았다.",
+      "source": "https://docs.tomtom.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "google-maps-geocoding",
+    "name": "Google Maps Geocoding API",
+    "provider": "Google",
+    "category": "지도·날씨",
+    "description": "주소와 위경도를 변환하는 Google Maps Platform API",
+    "docs": "https://developers.google.com/maps/documentation/geocoding/overview",
+    "hosts": [
+      "google.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "월 10,000회 무료 · 다음 구간 $5/1,000회",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Geocoding SKU 월 10,000회",
+      "note": "비인도 일반 PAYG 표의 10,001~100,000 월간 구간 단가. 결제 계정·키 활성화가 필요하며 SKU·지역·대량 할인·별도 구독 조건에 따라 다르다. 모든 Maps API의 동일 요금이 아니다.",
+      "source": "https://developers.google.com/maps/billing-and-pricing/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "mapbox-geocoding",
+    "name": "Mapbox Temporary Geocoding API",
+    "provider": "Mapbox",
+    "category": "지도·날씨",
+    "description": "주소·좌표를 일시 조회하는 지오코딩 API",
+    "docs": "https://docs.mapbox.com/api/search/geocoding/",
+    "hosts": [
+      "mapbox.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "월 100,000회 무료 · 다음 구간 $0.75/1,000회",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Temporary Geocoding 월 100,000회",
+      "note": "Temporary 100,001~500,000 구간 대표 단가. 결과 영구 저장에는 별도 Permanent Geocoding이 필요하고 무료량·요금이 다르다. 지도 로드·Search Box 등 다른 제품은 별도 계량한다.",
+      "source": "https://www.mapbox.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "here-location",
+    "name": "HERE Location Services APIs",
+    "provider": "HERE",
+    "category": "지도·날씨",
+    "description": "지오코딩·경로·지도·위치 검색을 제공하는 API 묶음",
+    "docs": "https://www.here.com/docs",
+    "hosts": [
+      "here.com"
+    ],
+    "pricing": {
+      "kind": "quote",
+      "label": "Limited 무료 사용 후 Base·기업 요금은 공식 문의",
+      "currency": null,
+      "monthlyMinimum": null,
+      "freeSummary": "결제 정보 미등록 Limited 플랜 하루 1,000요청",
+      "note": "무료량은 공식 RPS 제한 문서 기준이며 API별 초당 한도와 제외 용도가 있다. Base 요금 페이지는 문의 경로를 제공한다. 자산 추적·안전 경고 등 제외 용도와 별도 계약 조건을 확인한다.",
+      "source": "https://www.here.com/get-started/pricing/rps-limits-excluded-use-cases",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "weatherapi-service",
+    "name": "WeatherAPI.com",
+    "provider": "WeatherAPI",
+    "category": "지도·날씨",
+    "description": "실시간·예보·과거 날씨와 위치 검색을 제공하는 API",
+    "docs": "https://www.weatherapi.com/docs/",
+    "hosts": [
+      "weatherapi.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Starter $7/월 · 월 3,000,000회",
+      "currency": "USD",
+      "monthlyMinimum": 7,
+      "freeSummary": "월 100,000회, 3일 예보",
+      "note": "월납 Starter 대표 조건은 7일 예보·과거 7일. $75/년은 별도 연간 결제 요금이다. 무료 상업 사용 가능 표기와 각 플랜의 데이터·예보 기간 제한을 확인한다. 유료 14일 체험은 무료 플랜과 별개.",
+      "source": "https://www.weatherapi.com/pricing.aspx",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "openweather-onecall",
+    "name": "OpenWeather One Call API 4.0",
+    "provider": "OpenWeather",
+    "category": "지도·날씨",
+    "description": "현재·과거·미래 날씨를 시간선으로 제공하는 API",
+    "docs": "https://openweathermap.org/api",
+    "hosts": [
+      "openweathermap.org"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "하루 1,000회 무료 · 초과 $0.0015/회",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "One Call 4.0 하루 1,000회",
+      "note": "One Call 4.0의 별도 pay-per-call 구독 요금이며 다른 정액 Weather API 플랜과 혼합하지 않는다. VAT 별도. 공식 페이지는 One Call 3.0을 deprecated로 표시한다. 무료량을 넘는 일별 호출 합계로 과금된다.",
+      "source": "https://openweathermap.org/price",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "openmeteo-service",
+    "name": "Open-Meteo APIs",
+    "provider": "Open-Meteo",
+    "category": "지도·날씨",
+    "description": "공개 기상 모델 기반 예보·환경 데이터를 제공하는 API",
+    "docs": "https://open-meteo.com/en/docs",
+    "hosts": [
+      "open-meteo.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "비상업 무료 · 상업용 정액 구독 금액은 공식 화면 확인",
+      "currency": null,
+      "monthlyMinimum": null,
+      "freeSummary": "비상업 월 300,000회·하루 10,000회·시간당 5,000회·분당 600회",
+      "note": "무료 엔드포인트는 비상업 용도이며 출처 표시가 필요하다. 상업용은 별도 고객 엔드포인트 구독. Standard 월 100만·Professional 월 500만 호출 예산이 표기되지만 현재 추출 페이지에 구독 금액이 표시되지 않아 수치 가격을 기입하지 않았다.",
+      "source": "https://open-meteo.com/en/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "tomorrow-weather",
+    "name": "Tomorrow.io Weather API",
+    "provider": "Tomorrow.io",
+    "category": "지도·날씨",
+    "description": "날씨 예보·실시간·기상 데이터 계층을 제공하는 API",
+    "docs": "https://docs.tomorrow.io/",
+    "hosts": [
+      "tomorrow.io"
+    ],
+    "pricing": {
+      "kind": "quote",
+      "label": "Free 플랜 제공 · Enterprise 견적 문의",
+      "currency": null,
+      "monthlyMinimum": null,
+      "freeSummary": "Free: 5일 예보·핵심 기상 계층 등(호출량 확인 필요)",
+      "note": "공식 현재 페이지는 Free와 Enterprise를 구분하지만 수치 호출 무료량과 유료 금액을 노출하지 않는다. 고급 계층·14일 예보·SLA·추가 용도는 기업 계약 대상이며 과거 비공식 가격을 적용하지 않았다.",
+      "source": "https://www.tomorrow.io/weather-api/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "massive-stocks",
+    "name": "Massive Stocks API (구 Polygon.io)",
+    "provider": "Massive",
+    "category": "금융·데이터",
+    "description": "미국 주식 가격·집계·참조 데이터를 제공하는 API",
+    "docs": "https://massive.com/docs",
+    "hosts": [
+      "massive.com",
+      "polygon.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Stocks Starter $29/월 · 15분 지연 데이터",
+      "currency": "USD",
+      "monthlyMinimum": 29,
+      "freeSummary": "Stocks Basic 분당 5회·2년 과거 데이터·일말 데이터",
+      "note": "개인 사용 Stocks 월납 대표 플랜으로 5년 과거 데이터 포함. 기업·재배포·실시간·옵션 등 자산 클래스별 요금은 별도다. 연납은 별도 할인으로 비교한다.",
+      "source": "https://massive.com/pricing?product=stocks",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "alpha-vantage-data",
+    "name": "Alpha Vantage API",
+    "provider": "Alpha Vantage",
+    "category": "금융·데이터",
+    "description": "주식·환율·가상자산·경제 지표를 제공하는 API",
+    "docs": "https://www.alphavantage.co/documentation/",
+    "hosts": [
+      "alphavantage.co"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "일 25회 무료 · Premium 선택 요금은 공식 확인",
+      "currency": null,
+      "monthlyMinimum": null,
+      "freeSummary": "표준 무료 한도 하루 25 API 요청(일부 기능 제외)",
+      "note": "공식 Premium 페이지에서 제한 초과·특정 기능에 유료 플랜이 필요함을 확인했다. 선택형 요금 값이 텍스트로 추출되지 않아 금액을 추정하지 않았다. 실시간·15분 지연 미국 데이터의 거래소 권한은 별도 확인.",
+      "source": "https://www.alphavantage.co/premium/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "twelve-data-market",
+    "name": "Twelve Data API",
+    "provider": "Twelve Data",
+    "category": "금융·데이터",
+    "description": "주식·외환·가상자산 시계열과 지표를 제공하는 API",
+    "docs": "https://twelvedata.com/docs",
+    "hosts": [
+      "twelvedata.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "개인 Grow $29/월부터 · 분당 55 API 크레딧부터",
+      "currency": "USD",
+      "monthlyMinimum": 29,
+      "freeSummary": "Basic 분당 8 API 크레딧·하루 800크레딧",
+      "note": "개인·내부·비상업용 대표 최소 크레딧 플랜. 선택 크레딧에 따라 더 높은 가격이 표시되며 API별 소비 가중치가 있다. 외부 표시·상업 사용은 Business 라이선스 및 거래소 권한을 확인해야 한다. WS 체험 크레딧은 별도.",
+      "source": "https://twelvedata.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "fmp-market",
+    "name": "Financial Modeling Prep API",
+    "provider": "Financial Modeling Prep",
+    "category": "금융·데이터",
+    "description": "기업 재무제표·주가·시장 정보를 제공하는 API",
+    "docs": "https://site.financialmodelingprep.com/developer/docs",
+    "hosts": [
+      "financialmodelingprep.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "개인 Starter $19/월 환산 · 연간 선결제",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Basic 하루 250회·최근 30일 대역폭 500MB",
+      "note": "공식 기본 화면의 연납 할인 요금($19/월 환산)이며 월납 최소 요금으로 분류하지 않는다. Starter 분당 300회·미국 데이터 및 최대 5년 이력. 외부 표시·재배포에는 별도 Data Display and Licensing Agreement가 필요하다.",
+      "source": "https://site.financialmodelingprep.com/developer/docs/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "coingecko-market",
+    "name": "CoinGecko API",
+    "provider": "CoinGecko",
+    "category": "금융·데이터",
+    "description": "가상자산 가격·시가총액·거래소 데이터를 제공하는 API",
+    "docs": "https://docs.coingecko.com/",
+    "hosts": [
+      "coingecko.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Basic $35/월 · 월 100,000크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 35,
+      "freeSummary": "Demo 월 10,000호출 크레딧·분당 100회, 출처 표시",
+      "note": "현재 공식 영어 가격 페이지 월납 대표 금액. 연납 Basic은 $29/월 환산으로 별도다. Basic 분당 300회, 2년 이력이며 엔드포인트·실시간성·상업 라이선스·초과 사용·출처 조건은 플랜별 확인.",
+      "source": "https://www.coingecko.com/en/api/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "coinmarketcap-market",
+    "name": "CoinMarketCap API",
+    "provider": "CoinMarketCap",
+    "category": "금융·데이터",
+    "description": "가상자산 시세·시장·DEX 데이터를 제공하는 API",
+    "docs": "https://coinmarketcap.com/api/documentation/v1/",
+    "hosts": [
+      "coinmarketcap.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Builder $35/월 · 월 150,000크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 35,
+      "freeSummary": "Basic 월 15,000크레딧·분당 50요청",
+      "note": "현재 /api/pricing/의 Builder 플랜과 공식 요금 설명 기준. $29/월은 $348 연납 환산이며 월납은 $35. 구 pro/features의 Hobbyist·10,000 무료 크레딧 표와 혼합하지 않는다. 크레딧 소비량·재배포·상업 라이선스 조건 확인.",
+      "source": "https://coinmarketcap.com/api/pricing/",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "newsapi-service",
+    "name": "NewsAPI.org",
+    "provider": "News API",
+    "category": "금융·데이터",
+    "description": "뉴스 헤드라인과 기사 검색을 제공하는 API",
+    "docs": "https://newsapi.org/docs",
+    "hosts": [
+      "newsapi.org"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Business $449/월 · 월 250,000요청",
+      "currency": "USD",
+      "monthlyMinimum": 449,
+      "freeSummary": "개발·테스트 전용 하루 100요청·24시간 지연",
+      "note": "Business 월납 대표 요금. 무료 Developer는 운영·배포 서비스용이 아니며 localhost CORS와 이력 제한이 있다. Business 추가 요청당 $0.0018, 연간 20% 할인은 별도 결제 조건이다.",
+      "source": "https://newsapi.org/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "gnews-service",
+    "name": "GNews API",
+    "provider": "GNews",
+    "category": "금융·데이터",
+    "description": "키워드 뉴스 검색과 국가별 헤드라인을 제공하는 API",
+    "docs": "https://docs.gnews.io/",
+    "hosts": [
+      "gnews.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Essential €49.99/월 · 하루 1,000요청",
+      "currency": "EUR",
+      "monthlyMinimum": null,
+      "freeSummary": "개발·테스트 하루 100요청·요청당 10기사·12시간 지연",
+      "note": "EUR 월납 금액으로 USD 월 최소값에 혼합하지 않는다. 무료는 운영·상업 프로젝트용이 아니다. Essential 요청당 25기사·실시간·2020년부터 이력. 연납 €479.99(월 €39.99 환산) 및 10일 유료 기능 체험은 별도 조건.",
+      "source": "https://gnews.io/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "newsdata-service",
+    "name": "NewsData.io API",
+    "provider": "NewsData.io",
+    "category": "금융·데이터",
+    "description": "다국어 뉴스·가상자산·시장 뉴스와 아카이브 API",
+    "docs": "https://newsdata.io/documentation",
+    "hosts": [
+      "newsdata.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Basic $199.99/월 · 월 20,000크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 199.99,
+      "freeSummary": "하루 200크레딧·크레딧당 최대 10기사·12시간 지연",
+      "note": "월납 Basic은 최대 50기사/크레딧·6개월 아카이브, 크레딧 추가 $0.006/개. 무료 기사 전문·기능·상업 사용 조건은 별도 확인한다. 연납 20% 할인은 12개월 선결제 조건이다.",
+      "source": "https://newsdata.io/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "ipinfo-data",
+    "name": "IPinfo API",
+    "provider": "IPinfo",
+    "category": "금융·데이터",
+    "description": "IP의 국가·ASN·위치·네트워크 특성을 제공하는 API",
+    "docs": "https://ipinfo.io/developers",
+    "hosts": [
+      "ipinfo.io"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "Core $49/월부터 · 월 150,000요청",
+      "currency": "USD",
+      "monthlyMinimum": 49,
+      "freeSummary": "Lite 국가·대륙·기본 ASN 속성 무료 무제한(출처 조건)",
+      "note": "현재 공식 Core 소개·요금표 대표 최소 월납. Lite는 도시 좌표·프라이버시 등 Core 속성을 포함하지 않는다. Core 초과 요금은 요청당 $0.000539, 월 요청량 선택 및 데이터 사용·출처 조건 확인.",
+      "source": "https://ipinfo.io/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "alchemy-rpc",
+    "name": "Alchemy Blockchain APIs",
+    "provider": "Alchemy",
+    "category": "금융·데이터",
+    "description": "블록체인 RPC·토큰·NFT·웹훅 데이터를 제공하는 API",
+    "docs": "https://docs.alchemy.com/",
+    "hosts": [
+      "alchemy.com"
+    ],
+    "pricing": {
+      "kind": "freemium",
+      "label": "PAYG $0.525/100만 Compute Units",
+      "currency": "USD",
+      "monthlyMinimum": null,
+      "freeSummary": "Free 월 3,000만 CU·초당 15요청·앱 5개",
+      "note": "Free와 PAYG는 별도 플랜이며 PAYG는 모든 CU 사용량을 과금한다. CU는 요청 복잡도별로 달라 요청 수와 동일하지 않다. PAYG 포함 처리량 300RPS를 넘는 용량·가스 후원·별도 상품 비용은 추가될 수 있다.",
+      "source": "https://www.alchemy.com/pricing",
+      "checked": "2026-10-11"
+    }
+  },
+  {
+    "id": "quicknode-rpc",
+    "name": "QuickNode Blockchain APIs",
+    "provider": "QuickNode",
+    "category": "금융·데이터",
+    "description": "블록체인 노드 RPC와 데이터 인프라를 제공하는 API",
+    "docs": "https://www.quicknode.com/docs",
+    "hosts": [
+      "quicknode.com"
+    ],
+    "pricing": {
+      "kind": "subscription",
+      "label": "Build $49/월 · 월 8,000만 API 크레딧",
+      "currency": "USD",
+      "monthlyMinimum": 49,
+      "freeSummary": "",
+      "note": "월납 Build 대표 요금. 페이지의 $34/월은 연간 청구 할인으로 월납과 구분한다. 무료는 1개월·1,000만 크레딧의 기간 제한 체험이며 상시 무료가 아니다. 체인·메서드별 크레딧 가중치와 부가 상품·초과 요금 확인.",
+      "source": "https://www.quicknode.com/pricing",
+      "checked": "2026-10-11"
+    }
+  }
+]

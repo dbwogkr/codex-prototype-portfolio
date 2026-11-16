@@ -1,0 +1,7 @@
+{
+  "item.redcreek.revolver": "레드 크릭 리볼버",
+  "item.redcreek.cartridge": "리볼버 탄약",
+  "entity.redcreek.gunman": "서부 총잡이",
+  "death.attack.redcreek.bullet": "%1$s이(가) %2$s의 총에 맞았습니다",
+  "death.attack.redcreek.bullet.player": "%1$s이(가) %2$s의 총에 맞았습니다"
+}

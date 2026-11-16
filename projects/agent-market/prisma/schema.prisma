@@ -1,0 +1,275 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  demo Boolean @default(false)
+  createdAt DateTime @default(now())
+  agents Agent[]
+  logins LoginSession[]
+  listings Listing[]
+  requests BuyerRequest[]
+  approvals Approval[]
+  audits AuditLog[]
+  subscriptions Subscription[]
+  billingOrders BillingOrder[]
+}
+model LoginSession {
+  tokenHash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+  @@index([userId])
+}
+model RateLimit {
+  key String @id
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model Agent {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  name String
+  role String
+  strategy String @default("BALANCED")
+  defaultBudget Int @default(650000)
+  openingPercent Int @default(85)
+  region String @default("서울 성동구")
+  maxTurns Int @default(12)
+  states NegotiationAgentState[]
+  @@unique([userId, role])
+}
+model Listing {
+  id String @id @default(cuid())
+  sellerId String
+  seller User @relation(fields: [sellerId], references: [id])
+  title String
+  description String
+  category String
+  image String @default("")
+  condition String
+  battery Int?
+  functionality String @default("UNKNOWN")
+  repairHistory String @default("UNKNOWN")
+  components String @default("UNKNOWN")
+  askingPrice Int
+  minimumPrice Int
+  negotiable Boolean @default(true)
+  region String
+  shipping Boolean @default(true)
+  shippingCost Int @default(3000)
+  strategy String @default("BALANCED")
+  platforms String @default("INTERNAL")
+  status String @default("AVAILABLE")
+  demo Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  candidates MatchCandidate[]
+  sessions NegotiationSession[]
+  transactions Transaction[]
+  @@index([status, createdAt])
+  @@index([sellerId, createdAt])
+}
+model BuyerRequest {
+  id String @id @default(cuid())
+  buyerId String
+  buyer User @relation(fields: [buyerId], references: [id])
+  prompt String
+  keywords String
+  maxBudget Int
+  openingPercent Int
+  minBattery Int @default(0)
+  minCondition String @default("ANY")
+  region String @default("")
+  delivery String @default("ANY")
+  strategy String @default("BALANCED")
+  createdAt DateTime @default(now())
+  candidates MatchCandidate[]
+  sessions NegotiationSession[]
+  @@index([buyerId, createdAt])
+}
+model MatchCandidate {
+  id String @id @default(cuid())
+  requestId String
+  request BuyerRequest @relation(fields: [requestId], references: [id])
+  listingId String
+  listing Listing @relation(fields: [listingId], references: [id])
+  score Int
+  reason String
+  @@unique([requestId, listingId])
+}
+model NegotiationSession {
+  id String @id @default(cuid())
+  requestId String
+  request BuyerRequest @relation(fields: [requestId], references: [id])
+  listingId String
+  listing Listing @relation(fields: [listingId], references: [id])
+  buyerId String
+  sellerId String
+  status String @default("NEGOTIATING")
+  turnCount Int @default(0)
+  maxTurns Int @default(12)
+  apiCalls Int @default(0)
+  maxApiCalls Int @default(0)
+  agreedPrice Int?
+  originalPrice Int
+  shippingCost Int
+  delivery String
+  region String
+  termsVersion Int @default(1)
+  termsHash String @default("")
+  feeMode String @default("OFF")
+  feeBps Int @default(0)
+  feePolicy String @default("")
+  reason String @default("")
+  valuationSnapshot String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  states NegotiationAgentState[]
+  offers Offer[]
+  approvals Approval[]
+  transaction Transaction?
+  @@unique([requestId, listingId])
+  @@index([buyerId, status])
+  @@index([sellerId, status])
+}
+model NegotiationAgentState {
+  id String @id @default(cuid())
+  sessionId String
+  session NegotiationSession @relation(fields: [sessionId], references: [id])
+  agentId String
+  agent Agent @relation(fields: [agentId], references: [id])
+  role String
+  limitAmount Int
+  openingAmount Int
+  targetAmount Int?
+  strategy String
+  negotiable Boolean @default(true)
+  lastOffer Int?
+  decisionCount Int @default(0)
+  @@unique([sessionId, role])
+}
+model Offer {
+  id String @id @default(cuid())
+  sessionId String
+  session NegotiationSession @relation(fields: [sessionId], references: [id])
+  sequence Int
+  fromAgentId String
+  toAgentId String
+  role String
+  kind String
+  price Int
+  text String
+  protocol String @default("agent-market/1.0")
+  createdAt DateTime @default(now())
+  @@unique([sessionId, sequence])
+}
+model Approval {
+  id String @id @default(cuid())
+  sessionId String
+  session NegotiationSession @relation(fields: [sessionId], references: [id])
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  version Int
+  termsHash String
+  decision String
+  createdAt DateTime @default(now())
+  @@unique([sessionId, userId, version])
+}
+model Transaction {
+  id String @id @default(cuid())
+  sessionId String @unique
+  session NegotiationSession @relation(fields: [sessionId], references: [id])
+  listingId String
+  listing Listing @relation(fields: [listingId], references: [id])
+  activeListingId String? @unique
+  activeRequestId String? @unique
+  buyerId String
+  sellerId String
+  price Int
+  shippingCost Int
+  delivery String
+  region String
+  termsHash String
+  status String @default("CONFIRMED")
+  feeMode String @default("OFF")
+  feeBps Int @default(0)
+  feeAmount Int @default(0)
+  feePolicy String @default("")
+  feeOrder BillingOrder?
+  buyerPaid Boolean @default(false)
+  sellerPaid Boolean @default(false)
+  sellerHanded Boolean @default(false)
+  buyerReceived Boolean @default(false)
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  @@index([buyerId])
+  @@index([sellerId])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  action String
+  entityId String
+  detail String
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  mode String
+  status String @default("PENDING")
+  monthlyAmount Int
+  policyVersion String
+  customerKey String @unique
+  billingKeyCipher String?
+  periodStart DateTime?
+  periodEnd DateTime?
+  anchorDay Int @default(1)
+  cancelAtPeriodEnd Boolean @default(false)
+  consentAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders BillingOrder[]
+  @@unique([userId, mode])
+  @@index([mode, status, periodEnd])
+}
+
+model BillingOrder {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  subscriptionId String?
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  transactionId String? @unique
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+  dedupeKey String @unique
+  kind String
+  mode String
+  amount Int
+  status String @default("READY")
+  paymentKey String? @unique
+  receiptUrl String?
+  periodStart DateTime?
+  periodEnd DateTime?
+  attemptedAt DateTime?
+  paidAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, createdAt])
+}

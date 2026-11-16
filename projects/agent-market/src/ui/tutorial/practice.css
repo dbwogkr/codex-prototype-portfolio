@@ -1,0 +1,505 @@
+.practice-workspace {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+.practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.practice-heading h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -0.04em;
+  margin: 8px 0 0;
+}
+.practice-label,
+.practice-footnote {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.practice-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 0 24px;
+  margin: 0 0 28px;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+  gap: 12px;
+}
+.practice-progress li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.practice-progress li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.practice-progress [aria-current="step"] {
+  color: var(--ink);
+}
+.practice-progress [aria-current="step"] > span {
+  background: var(--teal);
+  color: var(--on-accent);
+  border-color: var(--teal);
+}
+.practice-progress .done {
+  color: var(--teal);
+}
+.practice-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.practice-coach {
+  position: sticky;
+  top: 24px;
+  border-left: 3px solid var(--teal);
+  padding: 4px 0 4px 20px;
+}
+.practice-coach > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal);
+}
+.practice-coach h2 {
+  font-size: 22px;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+  word-break: keep-all;
+}
+.practice-coach p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.practice-coach small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 24px;
+}
+.practice-search {
+  margin-bottom: 20px;
+}
+.practice-search > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.practice-search > div {
+  display: flex;
+  gap: 8px;
+}
+.practice-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.practice-search input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.practice-search .button {
+  flex-shrink: 0;
+}
+.practice-search p,
+.practice-search-feedback {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.practice-results {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.practice-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.practice-product {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.practice-product > .product-art {
+  height: 168px;
+  border-radius: 0;
+}
+.practice-product-body {
+  padding: 16px;
+}
+.practice-product h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+.practice-product-body > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.practice-product .button {
+  width: 100%;
+  margin-top: 8px;
+}
+.practice-trade {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+}
+.practice-selected {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.practice-selected .product-art {
+  flex-shrink: 0;
+}
+.practice-selected h2 {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 4px 0;
+}
+.practice-selected p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.7;
+}
+.practice-budget {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+.practice-budget span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.practice-budget strong {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  margin-top: 8px;
+}
+.practice-budget p {
+  grid-column: 1/-1;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0;
+}
+.practice-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+.practice-message {
+  max-width: 90%;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.practice-message.seller {
+  align-self: flex-end;
+  border-left: 3px solid var(--teal);
+}
+.practice-message span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.practice-message strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 20px;
+}
+.practice-message p {
+  font-size: 13px;
+  margin: 0;
+}
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+.practice-agreement {
+  padding: 24px 0;
+}
+.practice-agreement > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.practice-agreement > strong {
+  display: block;
+  font-size: 32px;
+  margin: 8px 0;
+  color: var(--teal);
+}
+.practice-agreement p,
+.practice-trade > .muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.practice-offer-summary {
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.practice-offer-summary summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.practice-offer-summary li {
+  padding: 6px 0;
+}
+.practice-seller-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 24px 0;
+}
+.practice-seller-status small {
+  width: 100%;
+  color: var(--muted);
+}
+.practice-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 24px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.practice-product[data-product="practice-iphone-blue"], .practice-selected[data-product="practice-iphone-blue"] { --practice-device: #7299c1; }
+.practice-product[data-product="practice-iphone-black"], .practice-selected[data-product="practice-iphone-black"] { --practice-device: #525d70; }
+.practice-product[data-product="practice-iphone-15"] { --practice-device: #cc9fae; }
+.practice-product[data-product="practice-galaxy"] { --practice-device: #989da4; }
+.practice-product .phone-object, .practice-selected .phone-object { background: var(--practice-device); }
+/* The generic illustration's decorative letter is not a product brand. */
+.practice-product .phone-mark, .practice-selected .phone-mark { display: none; }
+.practice-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--teal);
+}
+.practice-fulfillment {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+  margin: 24px 0;
+}
+.practice-fulfillment li {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+.practice-fulfillment li > span,
+.practice-fulfillment li > svg {
+  width: 24px;
+  flex-shrink: 0;
+}
+.practice-fulfillment li strong {
+  font-size: 14px;
+}
+.practice-fulfillment li p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 6px 0 0;
+}
+.practice-fulfillment .done > svg,
+.practice-fulfillment .done > span {
+  color: var(--teal);
+}
+.practice-footnote {
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  padding-top: 16px;
+}
+.practice-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 12px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+.practice-complete {
+  max-width: 600px;
+  margin: 48px auto;
+}
+.practice-complete h2 {
+  font-size: 28px;
+  margin: 20px 0;
+}
+.practice-complete p {
+  line-height: 1.8;
+  color: var(--muted);
+}
+.practice-complete-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--teal);
+}
+.practice-complete dl {
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+  margin: 24px 0;
+}
+.practice-complete dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.practice-complete dt {
+  color: var(--muted);
+}
+.practice-complete dd {
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 1100px) {
+  .practice-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .practice-coach {
+    position: static;
+  }
+  .practice-coach small {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .practice-heading {
+    align-items: start;
+    margin-bottom: 24px;
+  }
+  .practice-heading .text-button {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+  .practice-progress {
+    gap: 4px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+  }
+  .practice-progress li {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 10px;
+    text-align: center;
+  }
+  .practice-coach h2 {
+    font-size: 20px;
+    margin: 8px 0;
+  }
+  .practice-coach small {
+    display: none;
+  }
+  .practice-products {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .practice-product {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+  .practice-product > .product-art {
+    height: 100%;
+    min-height: 200px;
+  }
+  .practice-product .phone-object {
+    transform: scale(0.55);
+  }
+  .practice-product .product-icon {
+    width: 52px;
+  }
+  .practice-product-body {
+    padding: 12px;
+  }
+  .practice-product h3 {
+    font-size: 14px;
+  }
+  .practice-product .product-price {
+    font-size: 18px;
+  }
+  .practice-product .practice-label {
+    font-size: 10px;
+  }
+  .practice-trade {
+    padding: 16px;
+  }
+  .practice-actions {
+    flex-direction: column;
+  }
+  .practice-actions .button,
+  .practice-trade > .button {
+    width: 100%;
+  }
+  .practice-selected {
+    align-items: start;
+    gap: 12px;
+  }
+  .practice-selected h2 {
+    font-size: 16px;
+  }
+  .practice-resume {
+    align-items: start;
+    font-size: 12px;
+  }
+  .practice-resume .text-button {
+    flex-shrink: 0;
+  }
+  .practice-complete {
+    margin: 32px 0;
+  }
+}

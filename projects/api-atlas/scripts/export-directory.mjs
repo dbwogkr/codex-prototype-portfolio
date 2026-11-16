@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import vm from 'node:vm';
+const root=resolve(import.meta.dirname,'..');
+const output=resolve(process.argv[2]||resolve(root,'../../outputs'));
+const context=vm.createContext({URL});
+vm.runInContext(await readFile(resolve(root,'public/directory-core.js'),'utf8'),context);
+const {records}=JSON.parse(await readFile(resolve(root,'public/directory.json'),'utf8'));
+await mkdir(output,{recursive:true});
+await writeFile(resolve(output,'API-Atlas-directory.csv'),context.DirectoryCore.csv(records));
+console.log(`Exported ${records.length} records with prices, terms, dates and sources.`);

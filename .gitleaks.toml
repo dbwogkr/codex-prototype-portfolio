@@ -1,0 +1,11 @@
+title = "Portfolio source audit"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public API directory identifier, not an authentication key"
+condition = "AND"
+regexTarget = "match"
+paths = ['''projects/api-atlas/(data/directory-seed|public/directory)\.json$''']
+regexes = ['''sourceKey"\s*:\s*"covid19-api\.com"''']

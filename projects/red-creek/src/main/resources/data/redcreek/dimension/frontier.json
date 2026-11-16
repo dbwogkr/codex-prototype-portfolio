@@ -1,0 +1,10 @@
+{
+  "type": "redcreek:frontier",
+  "generator": {
+    "type": "redcreek:western",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "redcreek:frontier"
+    }
+  }
+}

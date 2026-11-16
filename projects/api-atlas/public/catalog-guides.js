@@ -1,0 +1,12 @@
+/* Original project walkthroughs. Prices remain dated, source-backed catalogue data. */
+API_ATLAS.projects = [
+  {id:'chat',title:'AI 채팅 만들기',subtitle:'텍스트 생성 · 대화',icon:'spark',color:'blue',apis:['gemini','groq','ministral-3b'],intro:'대화 화면과 AI 응답을 연결하는 프로젝트예요. 먼저 짧은 요청으로 응답 형식과 속도를 살펴보세요.',steps:['공식 사이트에서 개인 키와 모델별 무료 한도를 확인해요.','서버에서 짧은 질문을 보내고 응답을 화면에 표시해요.','입력과 출력 토큰을 따로 기록하고 예상 월 비용을 비교해요.'],note:'제공자마다 지원 모델과 정책이 달라요. 개인정보 입력, 데이터 이용 조건, 긴 대화의 토큰 사용량도 확인하세요.'},
+  {id:'weather',title:'날씨 앱 만들기',subtitle:'현재 날씨 · 예보',icon:'sun',color:'amber',apis:['open-meteo','weatherapi','kma'],intro:'지역의 날씨를 보여주는 작은 앱부터 시작해요. 원하는 예보 기간과 지역에 맞는 데이터를 골라보세요.',steps:['지역 좌표나 지역 코드를 정하고 API의 예보 범위를 확인해요.','공개 조회 예시나 공식 문서의 요청으로 응답을 살펴봐요.','자주 변하지 않는 데이터는 이용 조건에 맞게 캐시하고 호출 수를 관리해요.'],note:'Open-Meteo의 무료 이용은 비상업적 사용 조건을 확인해야 해요. 국내 공공 데이터는 활용 신청과 요청 한도를 함께 확인하세요.'},
+  {id:'email',title:'가입 메일 보내기',subtitle:'이메일 · 알림',icon:'arrow',color:'green',apis:['resend'],intro:'회원가입 확인이나 서비스 알림 메일을 연결하는 프로젝트예요. 먼저 테스트 수신자에게 한 통 보내는 것부터 시작하세요.',steps:['공식 사이트에서 개인 키를 발급받고 발신 도메인의 인증을 설정해요.','서버에서 테스트 메일을 보내고 전송 결과와 실패 응답을 확인해요.','일별·월별 전송량을 기록하고 재시도에 따른 중복 전송도 관리해요.'],note:'무료 플랜의 월 3,000통과 일 100통 제한은 각각 적용돼요. 추가 발송 과금과 발신 도메인 조건은 공식 요금표에서 확인하세요.'},
+  {id:'prototype',title:'화면 개발 연습하기',subtitle:'샘플 데이터 · 공개 조회',icon:'braces',color:'slate',apis:['jsonplaceholder','pokeapi','dog-ceo'],intro:'로그인이나 키 설정 전에 목록, 검색, 상세 화면을 연습하기 좋아요. 샘플 데이터를 불러와 UI의 상태를 만들어보세요.',steps:['API 상세의 공개 예시 요청으로 데이터 구조를 확인해요.','응답을 목록과 상세 화면에 연결하고 필요한 필드만 표시해요.','로딩, 빈 결과, 실패 화면을 만들고 호출 간격과 캐시 조건을 확인해요.'],note:'연습용 샘플 데이터와 실제 운영 데이터는 구분해야 해요. 호출 한도가 명시되지 않았어도 무제한 사용을 뜻하지는 않아요.'}
+];
+API_ATLAS.costExamples = [
+  {id:'text',title:'작은 AI 기능을 연습한다면',icon:'spark',color:'blue',plan:'ministral-3b',family:'ai',usage:{input:1,output:.2,requests:0,minutes:0,emails:0},summary:'입력 100만 + 출력 20만 토큰 / 월',note:'Ministral 3 3B의 표준 텍스트 단가 예시예요. 모델의 기능과 품질은 별도로 비교하세요.'},
+  {id:'weather',title:'날씨 유료 플랜으로 시작한다면',icon:'sun',color:'amber',plan:'weather-starter',family:'weather',usage:{input:0,output:0,requests:10000,minutes:0,emails:0},summary:'날씨 요청 10,000회 / 월',note:'WeatherAPI Starter의 월 기본료 예시예요. 요청 수가 적어도 월정액은 발생하며 플랜별 기능이 달라요.'},
+  {id:'email',title:'가입·알림 메일을 운영한다면',icon:'arrow',color:'green',plan:'resend-pro',family:'email',usage:{input:0,output:0,requests:0,minutes:0,emails:50000},summary:'트랜잭션 이메일 50,000통 / 월',note:'Resend Pro의 포함 한도 내 예시예요. 추가 도메인·전용 IP 등 부가 요금은 포함하지 않아요.'}
+];

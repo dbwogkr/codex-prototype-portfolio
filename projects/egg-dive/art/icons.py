@@ -1,10 +1,15 @@
-"""아이콘을 투명 배경 그림으로 굽습니다. 사용: python icons.py <저장 폴더> <이름...>"""
-import sys; sys.path.insert(0, '.')
-from props import *; import cast
-extra = dict(bird=cast.dopey_bird, mush=cast.buff_mushroom, dragon=cast.star_dragon, boss=lambda: cast.boss('yell'), egg_moss=lambda: cast.egg('moss'), egg_lava=lambda: cast.egg('lava', 'shock'), egg_star=lambda: cast.egg('star'))
-def icon(name, out, size=512):
-    stage(size, size, 32); objs = {**TOOLS, **ICONS, **extra}[name]().build((0, 0, 0), (0, 0, {'dragon': -16, 'boss': 12}.get(name, 0)))
-    P = np.array([o.matrix_world@v.co for o in objs for v in o.data.vertices]); lo, hi = P.min(0), P.max(0); c = (lo+hi)/2; r = max(hi[0]-lo[0], hi[2]-lo[2])*.6
+"""그림을 투명 배경으로 굽습니다. 사용: python icons.py <저장 폴더> <크기> <샘플> <이름...>
+이름: hammer, boss, egg_moss, p1-1(1층 일반 펫) 등"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from props import *; import cast, pets
+extra = dict(boss=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))
+def find(name):
+    if name[0] == 'p' and name[1].isdigit(): return pets.PETS[(int(name[1]), int(name[3]))]()
+    if name.startswith('egg_'): k = name.split('_'); return cast.egg(k[1], k[2] if len(k) > 2 else 'sleep')
+    return {**TOOLS, **ICONS, **extra}[name]()
+def icon(name, out, size, samples):
+    stage(size, size, samples); objs = find(name).build((0, 0, 0), (0, 0, -14 if name[0] == 'p' and name[1].isdigit() else 12 if name.startswith('boss') else 0))
+    P = np.array([o.matrix_world@v.co for o in objs for v in o.data.vertices]); lo, hi = P.min(0), P.max(0); c = (lo+hi)/2; r = max(hi[0]-lo[0], hi[2]-lo[2])*.56
     camera((c[0]+r*.5, c[1]-r*7, c[2]+r*1.3), tuple(c), 2*math.degrees(math.atan(r*1.04/(r*7.14)))); render(f'{out}/i_{name}.png')
 if __name__ == '__main__':
-    for n in sys.argv[2:]: icon(n, sys.argv[1])
+    for n in sys.argv[4:]: icon(n, sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))

@@ -5,6 +5,8 @@ import numpy as np
 from mathutils import Euler, Vector
 
 TAU = math.tau
+Q = 1.0  # 곡면의 촘촘함: 그림용 1, 게임용 .5 정도
+def q_(n, lo): return max(lo, int(round(n*Q)))
 def rgb(h):
     h = h.lstrip('#'); return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
 def rot(deg):
@@ -35,7 +37,7 @@ class Model:
         bm.verts.index_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); f = [tuple(x.index for x in q.verts) for q in bm.faces]; bm.free()
         s.pieces.append(dict(v=v, f=f, c=rgb(color) if isinstance(color, str) else color, glow=glow, grad=grad, ink=s.ink if ink is None else ink, smooth=smooth, alpha=alpha)); return s.pieces[-1]
     def ball(s, at, r, color, turn=(0,0,0), seg=22, rings=15, warp=None, **k):
-        r = np.array([r]*3 if np.isscalar(r) else r, float); v, f = [], []
+        r = np.array([r]*3 if np.isscalar(r) else r, float); v, f = [], []; small = max(r) < .22; seg, rings = q_(seg*(.55 if small else 1), 6), q_(rings*(.55 if small else 1), 4)
         for i in range(1, rings):
             a = math.pi*i/rings
             for j in range(seg):
@@ -51,7 +53,7 @@ class Model:
         return s.add((v*r)@rot(turn).T+np.array(at), f, color, **k)
     def tube(s, points, radii, color, seg=12, n=18, flat=1, side=None, **k):
         """길을 따라 굵기가 변하는 관. flat<1 이면 납작해집니다."""
-        c = curve(points, n); r = np.maximum(curve([[x] for x in radii], n)[:, 0], .004); v, f = [], []
+        n, seg = q_(n, 3), q_(seg, 5); c = curve(points, n); r = np.maximum(curve([[x] for x in radii], n)[:, 0], .004); v, f = [], []
         up = np.array([0, 0, 1.]); prev = None
         for i in range(n):
             t = c[min(i+1, n-1)]-c[max(i-1, 0)]; t /= np.linalg.norm(t)+1e-9
@@ -66,7 +68,7 @@ class Model:
         f.append(tuple(range(seg-1, -1, -1))); f.append(tuple(range((n-1)*seg, n*seg)))
         return s.add(v, f, color, **k)
     def lathe(s, profile, color, at=(0,0,0), turn=(0,0,0), seg=28, n=26, sq=(1,1), **k):
-        c = curve([(r, z) for r, z in profile], n); v, f = [], []
+        n, seg = q_(n, 4), q_(seg, 7); c = curve([(r, z) for r, z in profile], n); v, f = [], []
         for r, z in c:
             for j in range(seg):
                 a = TAU*j/seg; v.append((max(r, .003)*math.cos(a)*sq[0], max(r, .003)*math.sin(a)*sq[1], z))

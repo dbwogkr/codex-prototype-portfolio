@@ -1,6 +1,6 @@
 # 에그 다이브 (Egg Dive)
 
-알을 내리쳐 땅속 7개 층을 뚫고 내려가고, 깊은 곳에서 부화한 펫으로 돈을 버는 로블록스 게임입니다.
+성질 급한 거대 닭 '꼬 사장'이 졸다가 알을 전부 땅속에 쏟았습니다. 첫 출근한 알바생이 알을 내리쳐 땅속 7개 층을 뚫고 내려가고, 부화한 펫으로 돈을 버는 로블록스 게임입니다.
 
 완성 파일: [`EggDive.rbxl`](EggDive.rbxl)
 
@@ -11,6 +11,12 @@
 3. 위쪽의 **플레이(▶)** 또는 `F5`를 누릅니다. 오프닝 컷신부터 시작합니다.
 
 출력 창에 `Roblox API services unavailable - data will not be saved`가 나오는 것은 정상입니다. 게시하기 전에는 기록이 저장되지 않습니다.
+
+## 그림과 3D 모형
+
+새 그림과 모형은 로블록스에 올린 뒤에만 보입니다. 올리기 전에는 게임이 **기본 도형 모습**으로 나옵니다. 고장이 아닙니다.
+
+올릴 파일은 `art/upload/` 31개(그림 27장, 모형 묶음 4개)이고, `art/upload.py`가 로블록스 공식 업로드 기능으로 올린 뒤 번호를 `src/shared/ArtIds.luau`에 적습니다. 그다음 `build.sh`로 게임 파일을 다시 만듭니다. 모형은 올린 계정과 게임 주인이 같아야 불러올 수 있습니다.
 
 ## 조작
 
@@ -32,8 +38,8 @@
 |---|---|
 | 가격, 확률, 층, 망치, 꼬리빛, 보물 | `ReplicatedStorage > Shared > Config` |
 | 배경음악 | `StarterPlayerScripts > Client > Sound`의 `Sound.Tracks` |
-| 펫 모양 | `ReplicatedStorage > Shared > PetSpecs` |
-| 튜토리얼 문장 | `StarterPlayerScripts > Client > Tutorial`의 `STEPS` |
+| 꼬 사장 대사, 튜토리얼 문장 | `StarterPlayerScripts > Client > Story` |
+| 펫 모양 | `art/pets.py` (고친 뒤 다시 올려야 함) |
 | 게임 이름 | `Config.GameName` |
 
 `Config.DataStoreName`을 바꾸면 모든 플레이어의 기록이 처음부터 시작됩니다.

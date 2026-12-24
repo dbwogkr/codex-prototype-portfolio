@@ -6,7 +6,9 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local UI = require(script.Parent:WaitForChild("UI"))
 local Net = require(script.Parent:WaitForChild("Net"))
+local Sound = require(script.Parent:WaitForChild("Sound"))
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Kit = require(Shared:WaitForChild("Kit"))
 
 local DAY = Lighting.ClockTime
@@ -21,6 +23,12 @@ local flash = UI.make("Frame", { Name = "Flash", BackgroundTransparency = 1, Bor
 local captionBox = UI.autoScale(UI.group({ Name = "Caption", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(1000, 60), ZIndex = 21, Parent = screen }))
 local caption = UI.text({ TextSize = 32, TextTransparency = 1, Parent = captionBox })
 caption.UIStroke.Transparency = 1
+
+-- 만화 효과: 그림 글자, 속도선, 꼬 사장의 무전
+local effects = UI.screen("Effects", 48)
+local lines = UI.make("ImageLabel", { Name = "Lines", BackgroundTransparency = 1, Image = Art.single("speed") or "", ImageTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = effects })
+local letters = UI.group({ Name = "Letters", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = effects })
+local radio = UI.autoScale(UI.group({ Name = "Radio", Position = UDim2.new(0, 26, 0.115, 0), Size = UDim2.fromOffset(480, 110), ZIndex = 3, Parent = effects }))
 
 local tint = UI.make("ColorCorrectionEffect", { Name = "CutTint", Parent = Lighting })
 local blur = UI.make("BlurEffect", { Name = "CutBlur", Size = 0, Parent = Lighting })
@@ -37,6 +45,7 @@ function Cinematic.begin(options)
 		cf = camera.CFrame, fov = 70, shakeAmount = 0, shakeEnd = 0, threads = {}, clock = DAY, conns = {},
 	}, Cut)
 	Cinematic.active = cut
+	letters:ClearAllChildren()
 	for _, gui in Cinematic.hide do
 		gui.Enabled = false
 	end
@@ -65,12 +74,19 @@ function Cinematic.begin(options)
 	return cut
 end
 
+-- 위아래 검은 띠를 걷거나 다시 칩니다.
+function Cut:bars(on)
+	local size = UDim2.new(1, 0, if on then 0.09 else 0, 0)
+	UI.tween(top, 0.2, { Size = size })
+	UI.tween(bottom, 0.2, { Size = size })
+end
+
 function Cut:allowSkip()
 	if self.skipButton then
 		return
 	end
 	local holder = UI.autoScale(UI.group({ Name = "Skip", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 14), Size = UDim2.fromOffset(150, 46), ZIndex = 30, Parent = screen }))
-	UI.button({ Size = UDim2.fromScale(1, 1), Parent = holder }, UI.Ink, "건너뛰기 ▶▶", function()
+	UI.button({ Size = UDim2.fromScale(1, 1), Parent = holder }, UI.Deep, "건너뛰기 ▶▶", function()
 		self.skipped = true
 	end, 20)
 	self.skipButton = holder
@@ -87,6 +103,9 @@ function Cut:finish()
 		end
 	end
 	RunService:UnbindFromRenderStep("CutCamera")
+	letters:ClearAllChildren()
+	UI.reset(radio)
+	lines.ImageTransparency = 1
 	self.folder:Destroy()
 	if self.skipButton then
 		self.skipButton:Destroy()
@@ -203,6 +222,95 @@ function Cut:say(text, color)
 		UI.tween(caption, 0.2, { TextTransparency = 1 })
 		UI.tween(caption.UIStroke, 0.2, { Transparency = 1 })
 	end
+end
+
+-- 만화 의성어를 화면에 쾅 찍습니다. o = { x, y(0~1), h 높이, rot 기울기, time 보이는 시간 }
+function Cut:sfx(word, text, o)
+	if self.skipped then
+		return
+	end
+	local holder = UI.autoScale(UI.group({ Name = "Sfx", Position = UDim2.fromScale(o.x or 0.5, o.y or 0.4), Size = UDim2.fromOffset(2, 2), Parent = letters }))
+	local label = UI.word(word, text, o.h or 170, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = (o.rot or -6) + 9, Parent = holder }, 900)
+	UI.pop(label, 2.3, 0.24)
+	UI.tween(label, 0.5, { Rotation = o.rot or -6 }, Enum.EasingStyle.Elastic)
+	task.delay((o.time or 0.9) / self.speed, function()
+		if holder.Parent then
+			UI.tween(label.Pop, 0.14, { Scale = 0.01 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+			task.wait(0.15)
+			holder:Destroy()
+		end
+	end)
+end
+
+function Cut:clearSfx()
+	letters:ClearAllChildren()
+end
+
+-- 화면 가장자리의 속도선
+function Cut:lines(seconds)
+	if not Art.hasImages then
+		return
+	end
+	self:also(function()
+		local stop = os.clock() + seconds / self.speed
+		while os.clock() < stop and not self.skipped do
+			lines.ImageTransparency = 0.25
+			lines.Rotation = if lines.Rotation == 0 then 180 else 0
+			task.wait(0.05)
+		end
+		lines.ImageTransparency = 1
+	end)
+end
+
+-- 꼬 사장의 무전. mood = "" / "_sleep" / "_shock"
+function Cut:boss(text, mood)
+	UI.reset(radio)
+	if not text or self.skipped then
+		return
+	end
+	local g = UI.group({ Size = UDim2.fromScale(1, 1), Parent = radio })
+	local width = math.clamp(utf8.len(text) * 23 + 110, 260, 410)
+	local p = UI.panel({ Position = UDim2.fromOffset(46, 14), Size = UDim2.fromOffset(width, 84), Parent = g }, UI.Cream, 0.75)
+	UI.text({ Text = text, TextColor3 = UI.Ink, TextSize = 22, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -86, 1, -18), Position = UDim2.fromOffset(70, 5), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = p }, 0)
+	local circle = UI.icon("u_circle", { Size = UDim2.fromOffset(108, 108), ImageColor3 = Color3.fromRGB(255, 190, 70), ZIndex = 4, Parent = g }, "")
+	local face = UI.icon("i_boss" .. (mood or ""), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.fromOffset(108, 108), Rotation = -16, ZIndex = 5, Parent = circle }, "🐔")
+	UI.tween(face, 0.8, { Rotation = 0 }, Enum.EasingStyle.Elastic)
+	UI.pop(g, 0.4, 0.3)
+	Sound.play("swish", 1.6, 0.6)
+end
+
+-- 피사체 뒤를 가득 채우는 만화 햇살 벽. 카메라를 항상 마주 보며 천천히 돕니다.
+function Cut:sunburst(at, distance, size, a, b)
+	local image = Art.single("burst")
+	if not image then
+		return nil
+	end
+	local wall = Instance.new("Part")
+	wall.Name = "Sunburst"
+	wall.Anchored, wall.CanCollide, wall.CanQuery, wall.CanTouch, wall.CastShadow = true, false, false, false, false
+	wall.Transparency = 1
+	wall.Size = Vector3.new(size, size, 0.1)
+	local gui = UI.make("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(800, 800), LightInfluence = 0, Parent = wall })
+	UI.make("Frame", { BackgroundColor3 = a, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = gui })
+	local rays = UI.make("ImageLabel", { BackgroundTransparency = 1, Image = image, ImageColor3 = b, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.45, 1.45), ZIndex = 2, Parent = gui })
+	UI.dots(gui, 0.88, 13).ZIndex = 3
+	local glow = UI.icon("u_glow", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), ZIndex = 4, Parent = gui }, "")
+	local function face()
+		local eye = self.cf.Position
+		local away = (at - eye).Unit
+		wall.CFrame = CFrame.lookAt(at + away * distance, eye)
+	end
+	face()
+	wall.Parent = self.folder
+	self:also(function()
+		while wall.Parent do
+			face()
+			rays.Rotation = os.clock() * 14 % 360
+			glow.ImageTransparency = 0.12 + math.sin(os.clock() * 5) * 0.08
+			task.wait()
+		end
+	end)
+	return wall
 end
 
 function Cut:mood(seconds, props, clock)

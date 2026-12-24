@@ -13,8 +13,9 @@ local PLACE = process.env.PLACE -- 지정하면 원본 코드 대신 완성 파�
 if PLACE then E.loadPlace(PLACE) print("완성 파일로 시험: " .. PLACE) else E.addFolder("src/shared", E.service("ReplicatedStorage"), "Shared") end
 if process.env.ART then -- 그림과 모형을 올린 상태를 흉내 냅니다.
 	local ids = { sheets = {}, comic = {}, single = {}, palette = {}, models = {} }
-	for i = 1, 11 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
+	for i = 1, 12 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
 	for i = 1, 5 do ids.palette[i] = 9400 + i end for i, n in { "Pets", "Eggs", "Props", "World" } do ids.models[n] = 9500 + i E.assets[9500 + i] = n end
+	if process.env.ART == "broken" then E.assets[9504] = nil end -- 마을 묶음만 실패하는 상황
 	local sh = E.service("ReplicatedStorage").Shared
 	E.sources[sh.ArtIds] = "return " .. E.luaTable(ids)
 	E.artData = E.requireAs("server", sh.ArtData)
@@ -73,7 +74,7 @@ E.play = { E = E, me = me, client = client, run = run, shot = shot, click = clic
 
 -- 게이지가 지정한 위치에 올 때 누르고, 컷신을 끝까지 봅니다.
 function E.play.smash(at, marks, prefix)
-	click("내리치기!")
+	click("내리쳐!")
 	local waited = 0
 	while not gui.Tap:FindFirstChild("Cover") do run(1 / 30) waited += 1 assert(waited < 90, "조준 화면이 나타나지 않음") end
 	run(0.4)
@@ -115,7 +116,7 @@ if process.env.RETURNING then
 end
 ---------------------------------------------------------------- 시작
 run(0.7)
-for _, m in { 1.8, 3.4, 6.2, 9, 10.5, 11.7, 14.2, 15.4 } do
+for _, m in { 1.6, 3.4, 5.4, 7.9, 8.6, 9.8, 12.3, 13.4, 15.4, 17.6, 18.9 } do
 	while E.now < 1.2 + m do run(1 / 30) end
 	shot(`intro_{string.format("%04.1f", m)}`)
 end
@@ -151,7 +152,7 @@ click("$300") run(1.2)
 assert(state().trailOwned == 1, "꼬리빛 구매 실패")
 goto_(V(0, 3, -30)) run(1.5)
 shot("tutorial_end")
-click("시작하기!") run(1.5)
+click("출근하기!") run(1.5)
 assert(state().tutorial == 8, `튜토리얼이 끝나지 않음 {state().tutorial}`)
 shot("hud_free")
 print("튜토리얼 완료 t=" .. math.floor(E.now) .. "초")

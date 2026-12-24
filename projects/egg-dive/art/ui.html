@@ -2,8 +2,8 @@
 <script>
 const INK='#1d1030'
 window.letter=(txt,st)=>{document.body.innerHTML='';const p=st.ink+(st.rim?st.ink*.7:0)+6,mk=(css,z)=>{const e=document.createElement('div');e.className='t';e.textContent=txt;e.style.cssText+=`padding:${p}px ${p+4}px;font-size:${st.size}px;z-index:${z};${css}`;return e};const w=document.createElement('div');w.id='x';w.style.cssText='display:inline-block;position:relative';const b=mk('position:relative;color:transparent',0);w.append(b)
- if(st.rim)w.append(mk(`-webkit-text-stroke:${st.ink*2.3}px ${INK};color:${INK};stroke-linejoin:round`,1),mk(`-webkit-text-stroke:${st.ink*1.55}px ${st.rim};color:${st.rim}`,2))
- w.append(mk(`-webkit-text-stroke:${st.ink}px ${INK};color:${INK};transform:translateY(${st.size*.045}px)`,3),mk(`-webkit-text-stroke:${st.ink}px ${INK};color:${INK}`,4),mk(`background:linear-gradient(${st.fill[0]} 25%,${st.fill[1]} 82%);-webkit-background-clip:text;color:transparent`,5));document.body.append(w)}
+ // 바깥 테두리와 속 메우기는 pack.py 가 합니다.
+ if(st.ink)w.append(mk(`-webkit-text-stroke:${st.ink}px ${INK};color:${INK};transform:translateY(${st.size*.045}px)`,3),mk(`-webkit-text-stroke:${st.ink}px ${INK};color:${INK}`,4));w.append(mk(`background:linear-gradient(${st.fill[0]} 25%,${st.fill[1]} 82%);-webkit-background-clip:text;color:transparent`,5));document.body.append(w)}
 const svg=(w,h,s)=>`<svg id=x class=s xmlns="http://www.w3.org/2000/svg" width=${w} height=${h} viewBox="0 0 ${w} ${h}">${s}</svg>`
 const rays=(n,r,c,o)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,d=Math.PI/n/1;return `<path d="M${r} ${r}L${r+r*1.5*Math.cos(a-d/2)} ${r+r*1.5*Math.sin(a-d/2)}L${r+r*1.5*Math.cos(a+d/2)} ${r+r*1.5*Math.sin(a+d/2)}Z" fill="${c}" opacity="${o}"/>`}).join('')
 const star=(cx,cy,R,r,n)=>Array.from({length:2*n},(_,i)=>{const a=i*Math.PI/n-Math.PI/2,q=i%2?r:R;return `${i?'L':'M'}${cx+q*Math.cos(a)} ${cy+q*Math.sin(a)}`}).join('')+'Z'

@@ -1,4 +1,5 @@
 """소품: 도구, 아이콘, 마을 건물"""
+import lib
 from lib import *
 from cast import egg
 INK = '#1d1030'
@@ -202,6 +203,14 @@ def tower(h=22, w=8, c=CORAL, dome='#fff3dc', seed=0, chimney=True):
         m.lathe([(1.0, 0), (.85, 5), (1.15, 5.4), (1.15, 6.4)], '#e85a4a', at=(w*.38, w*.2, h), n=10); m.lathe([(1.0, 0), (.98, 1.0)], CREAM, at=(w*.38, w*.2, h+2.6), n=4)
         for i, (x, z, r) in enumerate(((.3, 8.0, 1.3), (1.4, 9.8, 1.7), (3.2, 11.6, 2.2), (1.7, 12.2, 1.5))): m.ball((w*.38+x, w*.2, h+z), (r, r*.8, r*.85), '#ffffff', grad=(-.16, 0))
     return m
+def thrifty(f):
+    """수십 번 반복되는 배경 모형은 면을 더 줄입니다. (휴대폰 성능)"""
+    def g(*a, **k):
+        q, lib.Q = lib.Q, min(lib.Q, .23) if lib.Q < 1 else lib.Q
+        try: return f(*a, **k)
+        finally: lib.Q = q
+    return g
+@thrifty
 def carton(n=6, eggs=True, seed=0):
     """달걀판 벽: 계단처럼 쌓인 칸마다 알이 들어 있음"""
     m = Model('Carton', .12); rng = np.random.default_rng(seed); cols = ['#fff3dc', '#ffd9b0', '#ffe9a8', '#c9f0ff', '#ffc9d8', '#d8c9ff']
@@ -230,6 +239,7 @@ def forge(anvil_too=True):
     m.lathe([(1.7, 0), (1.75, 1.2), (1.2, 2.3), (0, 2.7)], '#3a1420', at=(0, -.95, .3), sq=(1, .25), n=14); m.lathe([(1.0, 0), (1.15, .5), (.5, 1.4), (0, 2.0)], '#ff9a2a', at=(0, -1.3, .4), sq=(1, .3), glow=True, n=14, ink=.05); m.lathe([(.55, 0), (.6, .3), (0, 1.1)], '#fff0a0', at=(0, -1.55, .4), sq=(1, .3), glow=True, ink=0)
     if anvil_too: m.box((-1.0, -4.2, .7), (1.8, 1.4, 1.4), '#7a4a34'); m.box((-1.0, -4.2, 1.9), (1.3, 1.1, 1.0), '#6d80a6'); m.box((-1.0, -4.2, 2.75), (3.2, 1.5, .8), '#8fa3c4'); m.lathe([(.42, 0), (.3, .7), (0, 1.5)], '#8fa3c4', at=(-2.5, -4.2, 2.85), turn=(0, -90, 0), n=10)
     return m
+@thrifty
 def fence(n=4):
     m = Model('Fence', .08)
     for i in range(n+1): m.box((i*3.2, 0, 1.4), (.75, .75, 2.8), CREAM, bevel=.1); smooth_egg(m, (i*3.2, 0, 2.7), .52, SUN)

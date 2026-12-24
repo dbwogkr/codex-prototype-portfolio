@@ -63,6 +63,10 @@ function PetBuilder.height(layer: number, rarity: number): number
 	return if Art.ready() then Art.height(`p{layer}_{rarity}`) else 4.6
 end
 
+function PetBuilder.extent(layer: number, rarity: number): number
+	return if Art.ready() then Art.extent(`p{layer}_{rarity}`) else 5
+end
+
 function PetBuilder.fullName(layer: number, rarity: number, variant: number, size: number): string
 	local words = {}
 	for _, w in { Config.Sizes[size].name, Config.Variants[variant].name, Config.Pets[layer][rarity] } do

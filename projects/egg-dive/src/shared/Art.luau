@@ -10,7 +10,7 @@ local BODY, GLOW, INK = 1, 2, 3
 local INK_COLOR = Color3.fromRGB(20, 11, 34)
 
 local index = {}
-for pack, models in Data do
+for _, models in Data do
 	for name, rec in models do
 		index[name] = rec
 	end
@@ -38,6 +38,28 @@ end
 
 function Art.comic(i)
 	return asset(Ids.comic[i])
+end
+
+-- 클라이언트 전용: 그림을 미리 내려받아 만화 컷이 빈칸으로 나오지 않게 합니다.
+function Art.preload(seconds)
+	if not Art.hasImages then
+		return
+	end
+	local list = {}
+	for _, group in { Ids.comic, Ids.sheets, Ids.single, Ids.palette } do
+		for _, id in group do
+			table.insert(list, asset(id))
+		end
+	end
+	local finished = false
+	task.spawn(function()
+		pcall(game:GetService("ContentProvider").PreloadAsync, game:GetService("ContentProvider"), list)
+		finished = true
+	end)
+	local limit = os.clock() + seconds
+	while not finished and os.clock() < limit do
+		task.wait(0.1)
+	end
 end
 
 ---------------------------------------------------------------- 모형
@@ -85,10 +107,13 @@ function Art.load()
 		local found = {}
 		for _, d in model:GetDescendants() do
 			if d:IsA("MeshPart") then
-				found[d.Name] = d
+				-- 가져오기 과정에서 이름에 꼬리표가 붙거나 상위 묶음에 이름이 남을 수 있어 둘 다 살핍니다.
+				for _, label in { d.Parent.Name, d.Name } do
+					found[string.gsub(string.gsub(label, "_Node$", ""), "_mesh$", "")] = d
+				end
 			end
 		end
-		for name, rec in Data[pack] do
+		for _, rec in Data[pack] do
 			for _, p in rec do
 				if type(p) == "table" then
 					local part = found[p[1]]
@@ -139,6 +164,18 @@ end
 
 function Art.height(name)
 	return index[name].h
+end
+
+-- 화면에 꽉 차게 잡을 때 쓰는 크기: 키와 너비 중 큰 쪽
+function Art.extent(name)
+	local h, w = 0, 0
+	for _, p in index[name] do
+		if type(p) == "table" then
+			h = math.max(h, p[7] + p[4] / 2)
+			w = math.max(w, math.abs(p[6]) * 2 + p[3])
+		end
+	end
+	return math.max(h, w * 0.7), h
 end
 
 function Art.has(name)

@@ -1,11 +1,14 @@
--- 오프닝 컷신 (약 16초, 건너뛰기 가능)
+-- 오프닝: 만화책 네 컷이 펼쳐지고, 마지막 컷 속으로 빨려 들어가면 게임 속 세상입니다. (약 21초, 건너뛰기 가능)
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
 local PetBuilder = require(Shared:WaitForChild("PetBuilder"))
 local Cinematic = require(script.Parent:WaitForChild("Cinematic"))
 local Shaft = require(script.Parent:WaitForChild("Shaft"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
+local Stage = require(script.Parent:WaitForChild("Stage"))
+local Story = require(script.Parent:WaitForChild("Story"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local Intro = {}
@@ -13,67 +16,175 @@ local V = Vector3.new
 local E = Enum.EasingStyle
 local WHITE = Color3.new(1, 1, 1)
 
-local screen = UI.screen("Intro", 55)
-local titleBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(1000, 260), Parent = screen }))
+---------------------------------------------------------------- 만화책
+local comic = UI.screen("Comic", 47)
+comic.Enabled = false
+local GAP, ROW = 22, 326
+-- 칸: x, y, 너비, 그림 번호, 등장 방향
+local PANELS = { { 0, 0, 724, 1, -1 }, { 724 + GAP, 0, 452, 2, 1 }, { 0, ROW + GAP, 452, 3, -1 }, { 452 + GAP, ROW + GAP, 724, 4, 1 } }
 
-local function title()
-	titleBox:ClearAllChildren()
-	UI.autoScale(titleBox)
-	local g = UI.group({ Size = UDim2.fromScale(1, 1), Parent = titleBox })
-	local t = UI.text({ Text = Config.GameName, TextSize = 100, TextColor3 = WHITE, Size = UDim2.new(1, 0, 0, 160), Weight = Enum.FontWeight.Heavy, Parent = g }, 9)
-	UI.gradient(Color3.fromRGB(255, 240, 140), Color3.fromRGB(255, 130, 90)).Parent = t
-	UI.text({ Text = "내리치고, 뚫고, 깨워라!", TextSize = 38, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromOffset(0, 166), Parent = g }, 4)
-	UI.pop(g, 0.1, 0.6)
+local function narration(parent, x, y, width, word, text, rot)
+	local f = UI.make("Frame", { BackgroundColor3 = UI.Yellow, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, 46), Rotation = rot, ZIndex = 6, Parent = parent })
+	UI.stroke(UI.Ink, 5, true).Parent = f
+	UI.word(word, text, 34, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 0, ZIndex = 7, Parent = f }, width - 26)
+	UI.pop(f, 0.4, 0.25)
+end
+
+local function shout(parent, x, y, word, text, height, rot)
+	local label = UI.word(word, text, height, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Rotation = rot + 10, ZIndex = 8, Parent = parent }, 700)
+	UI.pop(label, 2.4, 0.26)
+	UI.tween(label, 0.6, { Rotation = rot }, E.Elastic)
+	return label
+end
+
+local function comicBook(cut)
+	comic:ClearAllChildren()
+	comic.Enabled = true
+	local paper = UI.make("Frame", { BackgroundColor3 = UI.Cream, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = comic })
+	UI.dots(paper, 0.95, 24)
+	local holder = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1198, ROW * 2 + GAP), Parent = comic }))
+	local page = UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = holder })
+	local zoom = UI.make("UIScale", { Parent = page })
+	local images = {}
+
+	local function panel(i)
+		local d = PANELS[i]
+		local f = UI.make("Frame", { Name = `Panel{i}`, BackgroundColor3 = UI.Ink, BorderSizePixel = 0, Position = UDim2.fromOffset(d[1] + d[5] * 1300, d[2]), Size = UDim2.fromOffset(d[3], ROW), Parent = page })
+		local inside = UI.make("Frame", { BackgroundColor3 = UI.Ink, BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -16), ClipsDescendants = true, Parent = f })
+		local image = UI.make("ImageLabel", { BackgroundTransparency = 1, Image = Art.comic(d[4]), ScaleType = Enum.ScaleType.Crop, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.16, 1.16), Parent = inside })
+		UI.tween(f, 0.32, { Position = UDim2.fromOffset(d[1], d[2]) }, E.Back)
+		UI.tween(image, 5, { Size = UDim2.fromScale(1, 1) }, E.Linear)
+		images[i] = image
+		Sound.play("whoosh", 1.5, 0.6)
+		return f
+	end
+
+	-- 1컷: 낮잠
+	Sound.scene("lobby")
+	local p = panel(1)
+	cut:wait(0.35)
+	narration(p, 18, 20, 292, "c_cap1", "꼬꼬 알 공장, 아주 평화로운 오후.", -2)
+	cut:wait(0.5)
+	shout(p, 588, 74, "x_snore", "드르렁~", 86, -8)
+	Sound.play("horn", 0.45, 0.5)
+	cut:wait(1.45)
+	-- 2컷: 알이 전부 굴러떨어짐
+	p = panel(2)
+	Sound.scene("tense")
+	cut:wait(0.3)
+	shout(p, 226, 246, "x_tumble", "와르르르!!", 118, -6)
+	Sound.play("rock")
+	Sound.play("crack3", 1.2)
+	for i = 1, 14 do -- 떨리는 칸
+		p.Position = UDim2.fromOffset(PANELS[2][1] + math.random(-5, 5), math.random(-5, 5))
+		cut:wait(0.045)
+		if i == 5 then
+			Sound.play("dice")
+		end
+	end
+	p.Position = UDim2.fromOffset(PANELS[2][1], 0)
+	cut:wait(0.9)
+	-- 3컷: 야!! 알바!!!
+	p = panel(3)
+	Sound.scene("silent")
+	cut:wait(0.3)
+	shout(p, 350, 74, "x_yell", "야!!", 116, 7)
+	Sound.play("hit", 1.2)
+	cut:wait(0.42)
+	shout(p, 344, 178, "x_alba", "알바!!!", 108, 6)
+	Sound.play("hit", 0.9)
+	Sound.play("horn", 0.8)
+	for _ = 1, 10 do
+		p.Position = UDim2.fromOffset(math.random(-6, 6), ROW + GAP + math.random(-6, 6))
+		cut:wait(0.045)
+	end
+	p.Position = UDim2.fromOffset(0, ROW + GAP)
+	cut:wait(0.75)
+	-- 4컷: 첫 출근
+	p = panel(4)
+	cut:wait(0.35)
+	narration(p, 14, 262, 296, "c_cap2", "첫 출근 3분 만의 일이었다.", 1)
+	cut:wait(0.55)
+	local bubble = UI.panel({ Position = UDim2.fromOffset(420, 18), Size = UDim2.fromOffset(266, 104), ZIndex = 6, Parent = p }, WHITE, 0.95)
+	UI.word("c_say1", "내려가서 다 주워 와!", 38, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.29, 0), ZIndex = 7, Parent = bubble }, 226)
+	UI.word("c_say2", "안 그러면 월급 없어!", 38, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.62, 0), ZIndex = 7, Parent = bubble }, 226)
+	UI.pop(bubble, 0.3, 0.3)
+	Sound.play("click", 0.7)
+	cut:wait(2)
+	-- 4컷 속으로 빨려 들어가기
+	Sound.play("riser", 1.4)
+	Sound.play("whoosh", 0.7)
+	local d = PANELS[4]
+	local center = Vector2.new(d[1] + d[3] / 2 - 599, d[2] + ROW / 2 - (ROW + GAP / 2))
+	cut:anim(0.7, function(t)
+		zoom.Scale = 1 + 1.5 * t
+		page.Position = UDim2.new(0.5, -center.X * zoom.Scale * t, 0.5, -center.Y * zoom.Scale * t)
+	end, E.Quint, Enum.EasingDirection.In)
+	cut:flash(WHITE, 0.06, 0.4)
+	comic.Enabled = false
+	comic:ClearAllChildren()
+end
+
+-- 그림 속과 같은 구도의 3D 장면: 알바, 알, 꼬 사장
+local function workplace(cut, plot)
+	local st = Stage.new(cut, plot)
+	local tool = st:tool(1)
+	st:egg(1, 0.8)
+	st:grip(tool, 30)
+	local boss = Story.boss("yell", 1)
+	if boss then
+		boss.Parent = cut.folder
+	end
+	cut:also(function()
+		while not cut.done do
+			local t = os.clock()
+			if boss then
+				boss:PivotTo(st.A * CFrame.new(0.5, math.abs(math.sin(t * 9)) * 0.8 - 1.4, -8.6) * CFrame.Angles(0, math.rad(-125), math.sin(t * 9) * 0.06))
+			end
+			st:grip(tool, 30 + math.sin(t * 5) * 6)
+			task.wait()
+		end
+	end)
+	Sound.scene("lobby")
+	Sound.play("fanfare")
+	cut:look(st:at(14, 4.2, -2), st:at(0, 3.6, -1.6), 60)
+	cut:pan(3.6, st:at(21, 5.5, -5), st:at(0, 6.6, -1.6), 60, E.Quad)
+	cut:wait(0.4)
+	cut:sfx("logo", Config.GameName, { x = 0.5, y = 0.27, h = 230, rot = -3, time = 2.7 })
+	cut:shake(0.6, 0.3)
+	cut:confetti(st:at(0, 9, 0), 50, 34)
+	cut:wait(0.45)
+	cut:sfx("logo_sub", "꼬 사장의 알바생", { x = 0.5, y = 0.47, h = 92, rot = 2, time = 2.2 })
+	Sound.play("chimeBig")
+	cut:wait(2.6)
+	tool:Destroy()
+	if boss then
+		boss:Destroy()
+	end
+	return st
 end
 
 function Intro.play(plot)
 	if Cinematic.active then
 		return
 	end
-	local cut = Cinematic.begin({ speed = 1 })
+	local full = Art.hasImages and Art.ready()
+	local cut = Cinematic.begin({ speed = 1, bars = not full })
+	local st = nil
 	local ok, err = xpcall(function()
-		-- 1. 마을 하늘: 거대한 알과 제목
-		Sound.scene("lobby")
-		cut:look(V(150, 96, 150), V(0, 20, 0), 60)
-		cut:pan(4.6, V(-52, 26, 58), V(0, 12, 0), 56, E.Sine)
-		cut:wait(0.9)
-		title()
-		Sound.play("fanfare")
-		cut:wait(3.4)
-		titleBox:ClearAllChildren()
-		UI.autoScale(titleBox)
-
-		-- 2. 펫들이 목장에서 뛰놀기
-		local ranch = plot:WaitForChild("Ranch").CFrame
-		local pets = {}
-		for i, p in { { 1, 3 }, { 2, 1 }, { 4, 4 }, { 3, 4 }, { 5, 1 }, { 1, 5 } } do
-			local m = PetBuilder.build(p[1], p[2])
-			m.Parent = cut.folder
-			pets[i] = m
+		if full then
+			comicBook(cut)
+		else
+			cut:say("첫 출근 날, 알이 전부 땅속으로 굴러떨어졌어요!")
 		end
-		local dance = cut:also(function()
-			while not cut.done do
-				local t = os.clock()
-				for i, m in pets do
-					local x = -12.5 + (i - 1) * 5
-					m:PivotTo(ranch * CFrame.new(x, math.abs(math.sin(t * 6 + i * 0.8)) * 1.8, i % 2 * 3) * CFrame.Angles(0, math.sin(t * 3 + i) * 0.4, 0))
-				end
-				task.wait()
-			end
-		end)
-		cut:flash(WHITE, 0, 0.3)
-		Sound.play("horn")
-		cut:look((ranch * CFrame.new(-13, 5, -17)).Position, (ranch * CFrame.new(-3, 2.4, 0)).Position, 58)
-		cut:pan(3, (ranch * CFrame.new(13, 5, -17)).Position, (ranch * CFrame.new(3, 2.4, 0)).Position, 58, E.Sine)
-		cut:say("펫이 많을수록 돈을 많이 벌어요")
-		cut:wait(3)
-		task.cancel(dance)
+		st = workplace(cut, plot)
 
-		-- 3. 땅속 일곱 층을 단숨에 통과
+		-- 땅속 일곱 층을 단숨에 통과
 		Shaft.show(true)
 		Sound.scene("dive", 7)
 		cut:flash(WHITE, 0.04, 0.3)
-		cut:say("땅속에는 일곱 개의 세계가 있고…")
+		cut:boss("총 일곱 층이야! 빠짐없이 주워 와!")
+		cut:lines(4)
 		local egg = EggBuilder.build(7)
 		egg.Parent = cut.folder
 		local last = 0
@@ -93,21 +204,25 @@ function Intro.play(plot)
 		end, E.Quad, Enum.EasingDirection.InOut)
 		egg:Destroy()
 
-		-- 4. 맨 아래에서 잠든 별의 용이 눈을 뜬다
+		-- 맨 아래에서 잠든 별의 용이 눈을 뜬다
 		Sound.scene("silent")
-		cut:say("맨 아래에는… 무언가 잠들어 있어요")
+		cut:boss("그리고 맨 아래에는… 아, 아무것도 아니야!", "_shock")
 		local home = CFrame.new(Shaft.position(7.55) + V(0, -7, 0))
-		local shadow = PetBuilder.build(7, 5, { silhouette = true, scale = 3 })
+		local size = if Art.ready() then 2.2 else 3
+		local shadow = PetBuilder.build(7, 5, { silhouette = true, scale = size })
 		shadow:PivotTo(home)
 		shadow.Parent = cut.folder
-		cut:look(home.Position + V(0, 5, -30), home.Position + V(0, 7, 0), 50)
-		cut:pan(2.4, home.Position + V(0, 7, -21), home.Position + V(0, 8, 0), 46, E.Sine)
+		local tall = PetBuilder.height(7, 5) * size
+		cut:look(home.Position + V(0, 5, -34), home.Position + V(0, tall * 0.5, 0), 50)
+		cut:pan(2.4, home.Position + V(0, tall * 0.55, -24), home.Position + V(0, tall * 0.55, 0), 46, E.Sine)
 		cut:wait(1.7)
-		local eyes = cut:kit("Eyes", home)
-		for s = -1, 1, 2 do
-			eyes:ball(V(1.7, 2, 0.8), V(s * 2.16, 9.36, -6.3), Color3.fromRGB(255, 230, 110), { mat = Enum.Material.Neon, shadow = false })
-		end
+		-- 어둠 속에서 진짜 모습이 한순간 번쩍
+		shadow:Destroy()
+		local real = PetBuilder.build(7, 5, { scale = size })
+		real:PivotTo(home)
+		real.Parent = cut.folder
 		Sound.play("hit", 0.6)
+		cut:flash(Color3.fromRGB(255, 230, 110), 0, 0.5, 0.7)
 		cut:shake(1.2, 0.5)
 		cut:wait(0.9)
 		cut:flash(WHITE, 0.1, 0.5)
@@ -116,10 +231,13 @@ function Intro.play(plot)
 	end, function(message)
 		return `{message}\n{debug.traceback()}`
 	end)
-	titleBox:ClearAllChildren()
-	UI.autoScale(titleBox)
+	comic.Enabled = false
+	comic:ClearAllChildren()
 	Shaft.show(false)
 	cut:finish()
+	if st then
+		st:restore()
+	end
 	Sound.scene("lobby")
 	if not ok then
 		warn("오프닝 오류:", err)
@@ -146,7 +264,7 @@ function Intro.firstPet(pet, base)
 				task.wait()
 			end
 		end)
-		cut:say("방금 태어난 펫이 목장에 왔어요!")
+		cut:boss("오, 진짜로 깨웠네? 목장에 데려다 놨다!")
 		Sound.play("horn")
 		cut:confetti(at + V(0, 7, 0), 40, 20)
 		cut:wait(2.4)

@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
 local here = script.Parent
@@ -34,6 +35,20 @@ UI.make("SunRaysEffect", { Intensity = 0.08, Spread = 0.7, Parent = Lighting })
 UI.make("ColorCorrectionEffect", { Name = "Base", Saturation = 0.14, Contrast = 0.06, Parent = Lighting })
 UI.make("Atmosphere", { Density = 0.22, Offset = 0.2, Color = Color3.fromRGB(214, 236, 255), Decay = Color3.fromRGB(150, 190, 235), Glare = 0.1, Haze = 0.8, Parent = Lighting })
 
+-- 불러오는 동안 가림막
+local loading = UI.screen("Loading", 90)
+local cover = UI.make("Frame", { BackgroundColor3 = UI.Deep, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = loading })
+UI.dots(cover, 0.86, 22)
+local waitBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 200), Parent = cover }))
+local waitText = UI.text({ Text = "출근하는 중…", TextSize = 54, TextColor3 = UI.Yellow, Weight = Enum.FontWeight.Heavy, Parent = waitBox }, 5)
+task.spawn(function()
+	while loading.Parent do
+		waitText.Rotation = math.sin(os.clock() * 5) * 4
+		task.wait()
+	end
+end)
+Art.wait(25) -- 모형이 준비될 때까지 (올리지 않은 상태면 바로 넘어감)
+Art.preload(12)
 local state, extra = Net.load()
 Sound.preload()
 Sound.setVolume(state.settings.musicVolume, state.settings.sfxVolume)
@@ -51,7 +66,7 @@ local function board(part, height)
 	return function(item, cash, note)
 		a.Text = if item then `{item.name} · {note}` else "모두 모았어요!"
 		b.Text = if item then `${Format.short(item.cost)}` else ""
-		b.TextColor3 = if item and cash >= item.cost then UI.Green else Color3.fromRGB(255, 130, 130)
+		b.TextColor3 = if item and cash >= item.cost then UI.Green else Color3.fromRGB(255, 140, 140)
 	end
 end
 local map = Workspace:WaitForChild("Map")
@@ -120,7 +135,7 @@ local function autoLoop()
 				end
 			elseif problem then
 				autoOn = false
-				Hud.toast(problem, Color3.fromRGB(235, 90, 100))
+				Hud.toast(problem, UI.Red)
 			end
 		end
 	end
@@ -130,23 +145,18 @@ end
 local function refreshButtons(s)
 	local left = Smash.readyAt - os.clock()
 	if zone == "train" then
-		Hud.main("망치 들기!", Color3.fromRGB(255, 140, 90))
+		Hud.main("train")
 		local item = Config.Anvils[s.anvil + 1]
-		if item then
-			Hud.side(`모루 강화\n${Format.short(item.cost)}`, if s.cash >= item.cost then UI.Blue else UI.Gray)
-		else
-			Hud.side(nil)
-		end
+		Hud.side(if item then `${Format.short(item.cost)}` else nil, item ~= nil and s.cash >= item.cost)
 	else
-		Hud.main(if left > 0.1 then `{math.ceil(left)}초` else "내리치기!", UI.Orange, left > 0.1)
-		if s.tutorial <= 7 then
-			Hud.side(nil)
-		elseif s.auto then
-			Hud.side(if autoOn then "자동\n켜짐" else "자동\n꺼짐", if autoOn then UI.Green else UI.Gray)
+		if left > 0.1 then
+			Hud.main("wait", `{math.ceil(left)}초`)
 		else
-			Hud.side(`자동 해금\n${Format.short(Config.AutoSmashCost)}`, if s.cash >= Config.AutoSmashCost then UI.Blue else UI.Gray)
+			Hud.main("smash")
 		end
+		Hud.side(nil)
 	end
+	Hud.auto(s.tutorial > 7, s.auto, autoOn, `${Format.short(Config.AutoSmashCost)}`, s.cash >= Config.AutoSmashCost)
 end
 
 local seenCount = nil
@@ -187,26 +197,26 @@ local function press()
 	end
 	local problem = Smash.start(Tutorial.smashGuide())
 	if problem then
-		Hud.toast(problem, Color3.fromRGB(235, 90, 100))
+		Hud.toast(problem, UI.Red)
 	end
 end
 Hud.onMain = press
 Hud.onSide = function()
-	local s = Net.state
-	if zone == "train" then
-		local item = Config.Anvils[s.anvil + 1]
-		local ok, value = Net.call("buy", "anvil")
-		Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
-		Hud.toast(if ok then `{item.name} 완성! 경험치 +{Format.short(item.xp)}` else value, if ok then UI.Green else Color3.fromRGB(235, 90, 100))
-	elseif s.auto then
+	local item = Config.Anvils[Net.state.anvil + 1]
+	local ok, value = Net.call("buy", "anvil")
+	Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
+	Hud.toast(if ok then `{item.name} 완성! 경험치 +{Format.short(item.xp)}` else value, if ok then UI.Green else UI.Red)
+end
+Hud.onAuto = function()
+	if Net.state.auto then
 		autoOn = not autoOn
-		refreshButtons(s)
-	else
-		local ok, value = Net.call("buy", "auto")
-		Hud.toast(if ok then "자동 내리치기를 얻었어요! 버튼으로 켜고 끌 수 있어요" else value, if ok then UI.Green else Color3.fromRGB(235, 90, 100))
-		if ok then
-			Sound.play("fanfare")
-		end
+		refreshButtons(Net.state)
+		return
+	end
+	local ok, value = Net.call("buy", "auto")
+	Hud.toast(if ok then "자동 내리치기를 얻었어요! 버튼으로 켜고 끌 수 있어요" else value, if ok then UI.Green else UI.Red)
+	if ok then
+		Sound.play("fanfare")
 	end
 end
 UserInputService.InputBegan:Connect(function(input, handled)
@@ -261,6 +271,7 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------- 시작
+loading:Destroy()
 if not state.introSeen then
 	Intro.play(plot)
 	Net.call("introSeen")
@@ -275,5 +286,5 @@ if extra.offline > 0 then
 		Net.call("offline")
 		Sound.play("coin")
 		Sound.play("win")
-	end)
+	end, "t_offline", "b_get")
 end

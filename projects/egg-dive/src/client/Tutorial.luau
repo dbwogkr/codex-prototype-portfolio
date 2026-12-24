@@ -13,6 +13,7 @@ local Net = require(script.Parent:WaitForChild("Net"))
 local Panels = require(script.Parent:WaitForChild("Panels"))
 local Ranch = require(script.Parent:WaitForChild("Ranch"))
 local Smash = require(script.Parent:WaitForChild("Smash"))
+local Story = require(script.Parent:WaitForChild("Story"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 
 local Tutorial = { target = nil, highlight = nil }
@@ -73,13 +74,13 @@ local function pad(name)
 end
 
 local STEPS = {
-	[1] = { text = "아래 '내리치기!' 버튼을 눌러 보세요", sub = "튜토리얼 1/6 · 알을 땅속으로 떨어뜨리는 버튼이에요", done = function(s) return s.smashes >= 1 end },
-	[2] = { text = "첫 펫을 만나 보세요", sub = "튜토리얼 2/6", done = function(s) return s.petCount >= 1 end },
-	[3] = { text = "모루 옆에서 망치를 들어 힘을 키우세요", sub = "튜토리얼 3/6 · 힘이 셀수록 알이 더 깊이 내려가요", at = function() return marker("Train") end, done = function(s) return s.power >= 3 end, progress = function(s) return (s.power - 1 + s.xp / s.xpNeed) / 2 end },
-	[4] = { text = "파란 '모루 강화' 버튼을 눌러 돌 모루를 사세요", sub = "튜토리얼 4/6 · 한 번에 얻는 경험치가 10에서 35로 늘어요", at = function() return marker("Train") end, done = function(s) return s.anvil >= 2 end },
-	[5] = { text = "힘이 세졌어요! 다시 내리쳐 보세요", sub = "튜토리얼 5/6 · 막대가 무지개 칸에 있을 때 누르면 더 깊이 가요", done = function(s) return s.smashes >= 2 end },
-	[6] = { text = "꼬리빛 가게에서 '민들레 홀씨'를 사세요", sub = "튜토리얼 6/6 · 앞으로 훈련 경험치가 1.5배가 돼요", at = function() return pad("TrailPad") end, done = function(s) return s.trailOwned >= 1 end },
-	[7] = { text = "잘하셨어요!", sub = "", done = function() return true end },
+	[1] = { done = function(s) return s.smashes >= 1 end },
+	[2] = { done = function(s) return s.petCount >= 1 end },
+	[3] = { at = function() return marker("Train") end, done = function(s) return s.power >= 3 end, progress = function(s) return (s.power - 1 + s.xp / s.xpNeed) / 2 end },
+	[4] = { at = function() return marker("Train") end, done = function(s) return s.anvil >= 2 end },
+	[5] = { done = function(s) return s.smashes >= 2 end },
+	[6] = { at = function() return pad("TrailPad") end, done = function(s) return s.trailOwned >= 1 end },
+	[7] = { done = function() return true end },
 }
 
 function Tutorial.step()
@@ -91,9 +92,9 @@ end
 function Tutorial.smashGuide()
 	local step = Tutorial.step()
 	if step == 1 then
-		return "흰 막대가 맨 위 무지개 칸에 들어올 때 누르세요!"
+		return "흰 막대가 별에 닿을 때 눌러!"
 	elseif step == 5 then
-		return "무지개 칸에 딱 맞추면 깊이 1.2배!"
+		return "별에 딱 맞추면 깊이 1.2배다!"
 	end
 	return nil
 end
@@ -122,9 +123,9 @@ local function advance()
 			"⛏️ 깊은 층일수록 돈을 훨씬 많이 버는 펫이 나와요",
 			"🎲 망치를 바꾸면 주사위가 늘어 희귀한 펫이 잘 나와요",
 			"💎 층마다 숨은 보물이 하나씩, 효과는 영원해요",
-		}, "시작하기!", function()
+		}, "출근하기!", function()
 			closed = true
-		end)
+		end, "t_ready", "b_start")
 		while not closed do
 			task.wait(0.1)
 		end
@@ -144,9 +145,9 @@ local function nextGoal(s)
 		if i > s.bestLayer then
 			local need = math.ceil(layer.depth / (4 * Config.Grades[4].mult * (1 + s.boosts.depth)))
 			if s.power >= need then
-				Hud.goal(`이제 {i}층 '{layer.name}'에 갈 수 있어요!`, "'완벽해요'를 노려서 내리쳐 보세요", 1)
+				Hud.goal(`야, 이제 {i}층 갈 수 있어! 얼른 내리쳐!`, `'{layer.name}' {Format.comma(layer.depth)} m · '완벽해!!'를 노리면 더 깊이 가요`, 1)
 			else
-				Hud.goal(`다음 목표: {i}층 '{layer.name}' ({Format.comma(layer.depth)} m)`, `힘 {Format.comma(need)} 이 되면 갈 수 있어요 · 지금 {Format.comma(s.power)}`, s.power / need)
+				Hud.goal(`다음은 {i}층 '{layer.name}'이다! 힘 키워!`, `힘 {Format.comma(need)} 이 되면 갈 수 있어요 · 지금 {Format.comma(s.power)}`, s.power / need)
 			end
 			return
 		end
@@ -155,7 +156,7 @@ local function nextGoal(s)
 	for _ in s.seen do
 		found += 1
 	end
-	Hud.goal(if found >= 35 then "도감 완성! 최고 깊이에 도전하세요" else `도감을 완성해 보세요 ({found} / 35)`, `최고 기록 {Format.comma(s.bestDepth)} m`, found / 35)
+	Hud.goal(if found >= 35 then "다 주웠네! …고맙다, 알바." else `아직 {35 - found}마리 남았다! 다 주워 와!`, `도감 {found} / 35 · 최고 기록 {Format.comma(s.bestDepth)} m`, found / 35)
 end
 
 function Tutorial.refresh(s)
@@ -163,7 +164,7 @@ function Tutorial.refresh(s)
 	if step then
 		local def = STEPS[step]
 		Tutorial.target = if def.at then def.at() else nil
-		Hud.goal(def.text, def.sub, if def.progress then def.progress(s) else (step - 1) / 6, true)
+		Hud.goal(Story.Steps[step][1], Story.Steps[step][2], if def.progress then def.progress(s) else (step - 1) / 6, true)
 		task.spawn(advance)
 	else
 		Tutorial.target = nil

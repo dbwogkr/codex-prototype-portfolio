@@ -39,7 +39,7 @@ Hammers[2] = function(cut, st, tool)
 		egg:PivotTo(st.A * CFrame.new(0, 19 * t, 0) * CFrame.Angles(t * 9, 0, 0))
 	end, E.Quad)
 	Sound.play("chime", 1.4)
-	cut:say("빙글빙글~ 톡!")
+	cut:sfx("x_spin", "빙글빙글~", { x = 0.3, y = 0.3, h = 130, rot = -8, time = 0.55 })
 	cut:anim(0.25, function(t)
 		egg:PivotTo(st.A * CFrame.new(0, 19, 0) * CFrame.Angles(9 + t * 4, 0, 0))
 	end)
@@ -57,6 +57,9 @@ local function fromSky(cut, st, tool, o)
 	st:arms(20)
 	cut:look(st:at(4, 1.4, -8), st:at(0, 5, 2), 72)
 	cut:say(o.line)
+	if o.sfx then
+		cut:sfx(o.sfx[1], o.sfx[2], { x = 0.36, y = 0.3, h = o.sfx[3], rot = -6, time = 1.1 })
+	end
 	cut:pan(0.45, st:at(4, 1.4, -8), st:at(0, 40, 4), 74)
 	Sound.play("riser", o.pitch or 1)
 	local spin = o.spin or 0
@@ -77,6 +80,7 @@ end
 -- 3. 볼링공
 Hammers[3] = function(cut, st, tool)
 	fromSky(cut, st, tool, { radius = 3.4, from = 130, near = 34, land = 1.5, time = 0.95, wide = 17, spin = 6, line = "어디서 휘파람 소리가…" })
+	cut:sfx("x_strike", "스트라이크!!", { x = 0.5, y = 0.66, h = 150, rot = 4, time = 0.8 })
 	cut:burst(st:at(0, 3, 0), { count = 10, colors = { Color3.new(1, 1, 1), Color3.fromRGB(235, 60, 70) }, size = 1.7, speed = 30, up = 30, round = true, life = 1.3 })
 end
 
@@ -85,7 +89,7 @@ Hammers[4] = function(cut, st, tool)
 	for i = 1, 5 do
 		task.delay(i * 0.16 / cut.speed, Sound.play, "chime", 0.8 + i * 0.15, 0.7)
 	end
-	fromSky(cut, st, tool, { radius = 5, from = 140, near = 38, land = 1, time = 1.1, wide = 20, wobble = 0.16, line = "♪ 도 레 미 파 솔 …?" })
+	fromSky(cut, st, tool, { radius = 5, from = 140, near = 38, land = 1, time = 1.1, wide = 20, wobble = 0.16, sfx = { "x_piano", "♪ 도레미파…솔?", 110 } })
 	cut:burst(st:at(0, 4, 0), { count = 26, colors = { Color3.new(1, 1, 1), Color3.fromRGB(40, 34, 48), Color3.fromRGB(255, 205, 90) }, size = 1.4, speed = 32, up = 36, life = 1.4 })
 	for i = 1, 4 do
 		Sound.play("chime", 0.5 + i * 0.37)
@@ -96,14 +100,15 @@ end
 Hammers[5] = function(cut, st, tool)
 	local flames = {}
 	for _, p in tool:GetChildren() do
-		if p.Name == "Flame" then
+		if p.Name == "Flame" or string.find(p.Name, "_g", 1, true) then
 			table.insert(flames, p)
 		end
 	end
 	st:arms(90)
 	tool:PivotTo(st.A * CFrame.new(0, 4.5, 0.5) * CFrame.Angles(math.rad(90), 0, 0))
 	cut:pan(0.4, st:at(10, 5, -9), st:at(0, 4, 2), 66)
-	cut:say("발사!")
+	cut:sfx("x_launch", "발사!!", { x = 0.3, y = 0.3, h = 190, rot = -8, time = 0.8 })
+	cut:lines(0.9)
 	cut:wait(0.35)
 	Sound.play("whoosh", 0.7)
 	cut:shake(0.8, 0.5)
@@ -120,6 +125,12 @@ Hammers[5] = function(cut, st, tool)
 		local p = V(math.cos(a), math.sin(i * 1.7) * 0.7, math.sin(a)).Unit * 11.5
 		k:ball(V(13, 9, 10), p, Color3.fromRGB(110, 200, 110), { shadow = false })
 	end
+	-- 깜짝 놀란 지구
+	for s = -1, 1, 2 do
+		k:ball(V(3.4, 5, 1.6), V(s * 4.6, 3.4, -14), Color3.new(1, 1, 1), { shadow = false })
+		k:ball(V(1.5, 2.2, 1), V(s * 4.4, 3.1, -14.9), Color3.fromRGB(29, 16, 48), { shadow = false })
+	end
+	k:ball(V(3, 3.6, 1.4), V(0, -3.4, -14.6), Color3.fromRGB(29, 16, 48), { shadow = false })
 	cut:look((far * CFrame.new(0, 10, -58)).Position, far.Position, 52)
 	local small = st:tool(5, 0.7)
 	tool:PivotTo(st.A * CFrame.new(0, 300, 0))
@@ -129,7 +140,8 @@ Hammers[5] = function(cut, st, tool)
 	end)
 	k.model:Destroy()
 	small:Destroy()
-	cut:say("왔다!")
+	cut:say(nil)
+	cut:lines(0.4)
 	cut:look(st:at(-16, 6, -15), st:at(0, 9, 0), 66)
 	Sound.play("whoosh", 1.2)
 	cut:anim(0.3, function(t)
@@ -155,7 +167,8 @@ Hammers[6] = function(cut, st, tool)
 		grow(t * 0.6)
 	end)
 	cut:look(st:at(-33, 13, -29), st:at(0, 19, 0), 64)
-	cut:say("고래다아아아—")
+	cut:say(nil)
+	cut:sfx("x_whale", "고래다아아!!", { x = 0.33, y = 0.27, h = 150, rot = -7, time = 0.9 })
 	cut:anim(0.75, function(t) -- 느리게
 		tool:PivotTo(st.A * CFrame.new(0, 54 - 26 * t, 0) * CFrame.Angles(math.sin(t * 9) * 0.05, 0, 0))
 		grow(0.6 + 0.2 * t)
@@ -200,7 +213,8 @@ Hammers[7] = function(cut, st, tool)
 		tool:PivotTo(st.A * CFrame.new(0, 8 - 4.4 * t, 0))
 	end, E.Quad)
 	Sound.play("click", 0.8)
-	cut:say("톡.")
+	cut:say(nil)
+	cut:sfx("x_poke", "톡.", { x = 0.66, y = 0.42, h = 100, rot = 6, time = 0.6 })
 	cut:wait(0.7)
 	cut:say(nil)
 	beam:Destroy()

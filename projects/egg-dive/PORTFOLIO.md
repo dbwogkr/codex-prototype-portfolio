@@ -1,21 +1,22 @@
 # 에그 다이브 (Egg Dive)
 
-> **모의 엔진 테스트 검증 · 스튜디오 실기 확인 전**
+> **모의 엔진 테스트 검증 · 그림 업로드와 스튜디오 실기 확인 전**
 
 타이밍을 맞춰 알을 내리치고, 땅속 7개 층을 뚫고 내려가 펫을 부화시키는 로블록스 게임. AI 코딩 도구를 활용한 개발 결과를 정리한 소스입니다.
 
 ![장면 모음](preview/scenes.jpg)
 
-위 그림은 게임의 부품 배치를 별도 도구로 그린 미리보기이며, 로블록스 실행 화면이 아닙니다.
+위 그림은 게임이 배치한 모형과 화면을 별도 도구로 그린 미리보기이며, 로블록스 실행 화면이 아닙니다.
 
 ## 기술 구성
 
-Luau · Rojo · Lune · ProfileStore
+Luau · Rojo · Lune · ProfileStore · Blender(Python 모델링)
 
 ## 구현 범위
 
 - 7개 층, 펫 35종(변형 5단계, 크기 5단계), 내리치기 컷신 7종, 꼬리빛 7종, 모루 7종, 보물 7종
-- 오프닝, 새 층 돌파, 희귀도별 부화, 보물 발견 컷신과 7단계 튜토리얼
+- 만화책 네 컷이 3D로 이어지는 오프닝, 새 층 돌파, 희귀도별 부화, 보물, 결말 컷신과 7단계 튜토리얼
+- 코드로 만든 3D 모형 119개와 그림 238개, 그림이 없을 때 쓰는 기본 도형
 - 보상·확률·구매를 서버에서 결정하고, 요청 값과 횟수를 검사
 - 유료 상품, 거래, 순위표는 포함하지 않음
 
@@ -25,6 +26,7 @@ Luau · Rojo · Lune · ProfileStore
 
 ## 출처
 
-- 진행 방식은 로블록스 게임 *Crazy Egg Smash*(제작: and Collect Balloon Pets)를 참고했습니다. 코드, 이름, 펫, 모형, 층 구성, 문구는 새로 만들었으며 원작의 파일은 사용하지 않았습니다.
+- 진행 방식은 로블록스 게임 *Crazy Egg Smash*(제작: and Collect Balloon Pets)를 참고했습니다. 코드, 이름, 펫, 모형, 그림, 이야기, 층 구성, 문구는 새로 만들었으며 원작의 파일은 사용하지 않았습니다.
 - 저장: [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) (MAD STUDIO, Apache License 2.0). npm 패키지 `@rbxts/profile-store` 1.0.3에 든 파일을 수정 없이 사용했습니다. [라이선스](licenses/ProfileStore-LICENSE.txt)
 - 음악과 효과음: 로블록스 Creator Store의 APM Music, Pro Sound Effects 음원을 번호로 불러옵니다. 음원 파일은 이 저장소에 없으며 로블록스 안에서만 사용할 수 있습니다.
+- 글꼴: [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL Open Font License 1.1). 글자 그림을 만드는 데 사용했습니다.

@@ -53,7 +53,7 @@ def pack(name, models):
         for suf, kind, ps, col in split(m):
             P, N, U, I = mesh(ps, kind == 'ink'); lo, hi = P.min(0), P.max(0); c = (lo+hi)/2; n += len(I); assert len(I) < 20000, (key, suf, len(I))
             prim = dict(attributes=dict(POSITION=acc((P-c).astype('<f4'), 5126, 'VEC3', 34962, True), NORMAL=acc(N.astype('<f4'), 5126, 'VEC3', 34962), TEXCOORD_0=acc(U.astype('<f4'), 5126, 'VEC2', 34962)), indices=acc(I.astype('<u4'), 5125, 'SCALAR', 34963), material=0)
-            meshes.append(dict(name=key+suf, primitives=[prim])); nodes.append(dict(name=key+suf, mesh=len(meshes)-1, translation=[float(x) for x in c])); rec.append((key+suf, kind, (hi-lo).round(3).tolist(), c.round(3).tolist(), col))
+            meshes.append(dict(name=key+suf+'_mesh', primitives=[prim])); nodes.append(dict(name=key+suf, mesh=len(meshes)-1, translation=[float(x) for x in c])); rec.append((key+suf, kind, (hi-lo).round(3).tolist(), c.round(3).tolist(), col))
         data[key] = dict(h=round(float(allv[:, 2].max()), 2), parts=rec); total[key] = n
     g = dict(asset=dict(version='2.0', generator='egg-dive'), scene=0, scenes=[dict(name=name, nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, accessors=accs, bufferViews=views, buffers=[dict(byteLength=off)], materials=[dict(name='palette', pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=0, roughnessFactor=.6))])
     j = json.dumps(g, separators=(',', ':')).encode(); j += b' '*(-len(j) % 4); b = b''.join(bufs)

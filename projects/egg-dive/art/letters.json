@@ -6,6 +6,7 @@
   "sfx": {"size": 150, "ink": 24, "fill": ["#fff27a", "#ff9a1e"], "rim": "#ffffff"},
   "sfxred": {"size": 150, "ink": 24, "fill": ["#ff9a8a", "#ff2f4a"], "rim": "#ffffff"},
   "sfxblue": {"size": 130, "ink": 22, "fill": ["#ffffff", "#8fe0ff"], "rim": "#ffffff"},
+  "speech": {"size": 46, "ink": 0, "fill": ["#1d1030", "#1d1030"]},
   "logo": {"size": 230, "ink": 34, "fill": ["#fff27a", "#ff8a1e"], "rim": "#ffffff"}
  },
  "items": {
@@ -14,7 +15,9 @@
   "t_hammer": ["title", "망치 공방"], "t_trail": ["title", "꼬리빛 가게"], "t_index": ["title", "알 도감"], "t_bag": ["title", "내 펫"], "t_treasure": ["title", "보물 창고"], "t_settings": ["title", "설정"], "t_offline": ["title", "다녀오셨어요!"], "t_ready": ["title", "준비 끝!"],
   "g_1": ["sfxblue", "빗맞음…", 104], "g_2": ["sfx", "좋아!", 124], "g_3": ["sfx", "훌륭해!", 124], "g_4": ["sfx", "완벽해!!"], "g_5": ["sfxred", "신의 한 방!!!"],
   "r_1": ["sfxblue", "일반", 104], "r_2": ["sfx", "고급!", 116], "r_3": ["sfxblue", "희귀!!"], "r_4": ["sfxred", "영웅!!"], "r_5": ["sfx", "전 설 !!", 170],
-  "x_bang": ["sfxred", "쾅!!", 210], "x_boom": ["sfx", "콰과광!!", 190], "x_crack": ["sfx", "쩌적!!"], "x_tumble": ["sfx", "와르르르!!"], "x_snore": ["sfxblue", "드르렁~"], "x_yell": ["sfxblue", "야!!", 190], "x_alba": ["sfx", "알바!!!", 170], "x_poke": ["sfxblue", "톡."], "x_spin": ["sfxblue", "빙글빙글~", 110], "x_record": ["sfx", "신기록!!"], "x_heart": ["sfxred", "두근!", 110], "x_new": ["sfx", "새로운 층!!", 120], "x_found": ["sfx", "보물 발견!!", 130], "x_whale": ["sfxblue", "고래다아아!!", 120], "x_launch": ["sfxred", "발사!!"], "x_strike": ["sfx", "스트라이크!!", 120], "x_piano": ["sfxblue", "♪ 도레미파…솔?", 90], "x_grow": ["sfxred", "쿵!", 170],
+  "x_bang": ["sfxred", "쾅!!", 210], "x_boom": ["sfx", "콰과광!!", 190], "x_crack": ["sfx", "쩌적!!"], "x_tumble": ["sfx", "와르르르!!"], "x_snore": ["sfxblue", "드르렁~"], "x_yell": ["sfxblue", "야!!", 190], "x_alba": ["sfx", "알바!!!", 170], "x_poke": ["sfxblue", "톡."], "x_spin": ["sfxblue", "빙글빙글~", 110], "x_record": ["sfx", "신기록!!"], "x_heart": ["sfxred", "두근!", 110], "x_new": ["sfx", "새로운 층!!", 120], "x_found": ["sfx", "보물 발견!!", 130], "x_whale": ["sfxblue", "고래다아아!!", 120], "x_launch": ["sfxred", "발사!!"], "x_strike": ["sfx", "스트라이크!!", 120], "x_piano": ["sfxblue", "♪ 도레미파…솔?", 90], "x_youngest": ["sfxred", "막내야아!!!", 150], "x_raise": ["sfx", "월급 인상!!", 150], "x_peck": ["sfxred", "꼬꼬댁!!", 150], "x_what": ["sfxblue", "헉!!", 150],
+  "c_cap1": ["speech", "꼬꼬 알 공장, 아주 평화로운 오후."], "c_cap2": ["speech", "첫 출근 3분 만의 일이었다."], "c_say1": ["speech", "내려가서 다 주워 와!"], "c_say2": ["speech", "안 그러면 월급 없어!"],
+  "x_grow": ["sfxred", "쿵!", 170],
   "logo": ["logo", "에그 다이브"], "logo_sub": ["title", "꼬 사장의 알바생"]
  }
 }

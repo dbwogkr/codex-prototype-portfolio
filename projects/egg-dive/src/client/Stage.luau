@@ -46,11 +46,11 @@ function Stage:lift(y)
 	end
 end
 
-function Stage:egg(layer, scale)
+function Stage:egg(layer, scale, face)
 	if self.eggModel then
 		self.eggModel:Destroy()
 	end
-	local egg = EggBuilder.build(layer, scale or 0.8)
+	local egg = EggBuilder.build(layer, scale or 0.8, face)
 	egg:PivotTo(self.A)
 	egg.Parent = self.cut.folder
 	self.eggModel = egg
@@ -101,6 +101,9 @@ function Stage:impact(power, color)
 	cut:wait(0.07) -- 멈칫
 	cut.fov += 9
 	cut:shake(1.2 + power * 0.35, 0.7)
+	local big = power >= 5
+	cut:sfx(if big then "x_boom" else "x_bang", if big then "콰과광!!" else "쾅!!", { x = 0.5, y = 0.33, h = if big then 290 else 250, rot = -7, time = 0.5 })
+	cut:lines(0.35)
 	self:crater(color)
 	local at = self:at(0, 0.6, 0)
 	cut:ring(at, color, 14 + power * 3, 0.55)

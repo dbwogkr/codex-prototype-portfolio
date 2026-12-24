@@ -194,7 +194,7 @@ Props.Treasures = {
 
 function Props.treasure(index)
 	if Art.ready() then
-		return Art.model(`treasure{index}`)
+		return Art.model(`treasure{index}`, { scale = 3 / Art.extent(`treasure{index}`) })
 	end
 	local k = Kit.new("Treasure")
 	Props.Treasures[index](k)

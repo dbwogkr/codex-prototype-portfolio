@@ -5,6 +5,7 @@ local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
 local Format = require(Shared:WaitForChild("Format"))
 local Shaft = require(script.Parent:WaitForChild("Shaft"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
+local Story = require(script.Parent:WaitForChild("Story"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local Dive = {}
@@ -18,54 +19,39 @@ screen.Enabled = false
 local depthBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.11, 0), Size = UDim2.fromOffset(560, 130), Parent = screen }))
 local depthText = UI.text({ Text = "0 m", TextSize = 68, Size = UDim2.new(1, 0, 0, 76), Weight = Enum.FontWeight.Heavy, Parent = depthBox }, 5)
 local layerText = UI.text({ Text = "", TextSize = 28, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 76), Parent = depthBox }, 3)
-local stampBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(900, 200), Parent = screen }))
+local stampBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromOffset(900, 200), Parent = screen }))
 local diceBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.74), Size = UDim2.fromOffset(900, 190), Parent = screen }))
 
-local function stamp(title, sub, color, seconds, cut)
-	stampBox:ClearAllChildren()
-	UI.autoScale(stampBox)
+-- 새 층 이름: 별 모양 폭발 위에 큰 글자
+local function banner(index, seconds, cut)
+	UI.reset(stampBox)
+	local layer = Config.Layers[index]
 	local g = UI.group({ Size = UDim2.fromScale(1, 1), Parent = stampBox })
-	UI.text({ Text = title, TextColor3 = color, TextSize = 62, Size = UDim2.new(1, 0, 0, 80), Weight = Enum.FontWeight.Heavy, Parent = g }, 5)
-	if sub then
-		UI.text({ Text = sub, TextSize = 28, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 84), Parent = g }, 3)
+	local star = UI.icon("u_boomstar", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(980, 400), Rotation = 4, ImageColor3 = layer.accent, Parent = g }, "")
+	if star:IsA("ImageLabel") then
+		star.ScaleType = Enum.ScaleType.Stretch
 	end
+	UI.word("x_new", "새로운 층!!", 66, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 20), Rotation = -4, ZIndex = 3, Parent = g }, 420)
+	UI.word(`n_layer{index}`, layer.name, 150, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 104), Rotation = -2, ZIndex = 3, Parent = g }, 640)
+	local tag = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 172), Size = UDim2.fromOffset(420, 50), ZIndex = 3, Parent = g }, UI.Night, 0.7)
+	UI.text({ Text = layer.line, TextSize = 25, ZIndex = 4, Parent = tag }, 3)
 	UI.pop(g, 0.2, 0.4)
 	task.delay(seconds / cut.speed, function()
 		g:Destroy()
 	end)
 end
 
-local PIPS = {
-	[1] = { { 0.5, 0.5 } }, [2] = { { 0.27, 0.27 }, { 0.73, 0.73 } }, [3] = { { 0.25, 0.25 }, { 0.5, 0.5 }, { 0.75, 0.75 } },
-	[4] = { { 0.27, 0.27 }, { 0.73, 0.27 }, { 0.27, 0.73 }, { 0.73, 0.73 } },
-	[5] = { { 0.25, 0.25 }, { 0.75, 0.25 }, { 0.5, 0.5 }, { 0.25, 0.75 }, { 0.75, 0.75 } },
-	[6] = { { 0.27, 0.22 }, { 0.73, 0.22 }, { 0.27, 0.5 }, { 0.73, 0.5 }, { 0.27, 0.78 }, { 0.73, 0.78 } },
-}
-local function drawFace(face, n)
-	for _, c in face:GetChildren() do
-		if c.Name == "Pip" then
-			c:Destroy()
-		end
-	end
-	for _, p in PIPS[n] do
-		local pip = UI.make("Frame", { Name = "Pip", BackgroundColor3 = if n == 1 then UI.Pink else UI.Ink, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(p[1], p[2]), Size = UDim2.fromScale(0.2, 0.2), Parent = face })
-		UI.make("UICorner", { CornerRadius = UDim.new(1, 0), Parent = pip })
-	end
-end
-
 -- 주사위: 모두 함께 구르다가 하나씩 멈추며 합이 커집니다.
 function Dive.dice(cut, result)
-	diceBox:ClearAllChildren()
-	UI.autoScale(diceBox)
+	UI.reset(diceBox)
 	local n = #result.faces
 	local faces, stopped = {}, {}
 	for i = 1, n do
-		local f = UI.make("Frame", { BackgroundColor3 = WHITE, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(78, 78), Position = UDim2.new(0.5, (i - (n + 1) / 2) * 94, 0, 46), Parent = diceBox })
-		UI.corner(18).Parent = f
-		UI.stroke(UI.Ink, 4, true).Parent = f
-		faces[i] = f
+		faces[i] = UI.die({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(92, 96), Position = UDim2.new(0.5, (i - (n + 1) / 2) * 102, 0, 40), Parent = diceBox })
 	end
-	local sumLabel = UI.text({ Text = "행운 ×0", TextColor3 = UI.Yellow, TextSize = 46, Size = UDim2.new(1, 0, 0, 60), Position = UDim2.fromOffset(0, 104), Weight = Enum.FontWeight.Heavy, Parent = diceBox }, 4)
+	local sumPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 102), Size = UDim2.fromOffset(300, 74), Parent = diceBox }, UI.Night, 0.9)
+	UI.icon("i_clover", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 12, 0.5, -4), Size = UDim2.fromOffset(98, 98), Rotation = -10, ZIndex = 4, Parent = sumPill }, "🍀")
+	local sumLabel = UI.text({ Text = "행운 ×0", TextColor3 = UI.Yellow, TextSize = 44, Position = UDim2.fromOffset(22, -3), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = sumPill }, 4)
 	Sound.play("dice")
 	local start, last = os.clock(), 0
 	local roll = 0.6 / cut.speed
@@ -76,7 +62,7 @@ function Dive.dice(cut, result)
 		if now - last > 0.05 then
 			last = now
 			for i = #stopped + 1, n do
-				drawFace(faces[i], math.random(1, 6))
+				UI.pips(faces[i], math.random(1, 6))
 				faces[i].Rotation = math.random(-22, 22)
 			end
 		end
@@ -84,7 +70,7 @@ function Dive.dice(cut, result)
 			local i = #stopped + 1
 			stopped[i] = true
 			sum += result.faces[i]
-			drawFace(faces[i], result.faces[i])
+			UI.pips(faces[i], result.faces[i])
 			faces[i].Rotation = 0
 			UI.pop(faces[i], 1.35, 0.3)
 			sumLabel.Text = `행운 ×{sum}`
@@ -97,7 +83,8 @@ function Dive.dice(cut, result)
 	end
 	local bonus = result.luck - sum
 	if bonus > 0.5 then
-		sumLabel.Text = `행운 ×{Format.short(result.luck)}  (보물 +{Format.short(bonus)})`
+		sumPill.Size = UDim2.fromOffset(500, 74)
+		sumLabel.Text = `행운 ×{Format.short(result.luck)} (보물 +{Format.short(bonus)})`
 	end
 	UI.pop(sumLabel, 1.3, 0.3)
 	cut:wait(0.35)
@@ -110,8 +97,7 @@ end
 function Dive.play(cut, result)
 	Shaft.show(true)
 	screen.Enabled = true
-	diceBox:ClearAllChildren()
-	UI.autoScale(diceBox)
+	UI.reset(diceBox)
 	Sound.scene("dive", result.layer)
 	sky(cut)
 
@@ -127,7 +113,7 @@ function Dive.play(cut, result)
 		if egg then
 			egg:Destroy()
 		end
-		egg = EggBuilder.build(layer, 0.9)
+		egg = EggBuilder.build(layer, 0.9, "shock")
 		egg:PivotTo(pivot)
 		egg.Parent = cut.folder
 	end
@@ -182,7 +168,7 @@ function Dive.play(cut, result)
 		if direction > 0 and not broke and before and progress > before then
 			broke = true
 			Sound.play("chime", 1.2)
-			stamp("신기록!", nil, UI.Yellow, 0.9, cut)
+			cut:sfx("x_record", "신기록!!", { x = 0.72, y = 0.36, h = 150, rot = 7, time = 1 })
 			depthText.TextColor3 = UI.Yellow
 		end
 		return pos
@@ -197,6 +183,7 @@ function Dive.play(cut, result)
 	end
 
 	Sound.play("whoosh", 0.8)
+	cut:lines(1.6)
 	local spin = 0
 	local stopAt = if result.newLayer then result.layer - 0.055 else target
 	local length = math.clamp(1.35 + (stopAt - 1) * 0.5, 1.4, 4)
@@ -227,6 +214,7 @@ function Dive.play(cut, result)
 		for i = 1, 3 do
 			cut:look(hold + V(4 - i, 5 - i, -20 + i * 2.6), hold + V(0, -1, 0), 58 - i * 4)
 			Sound.play(`crack{i}`, 0.9 + i * 0.1)
+			cut:sfx("x_crack", "쩌적!!", { x = 0.3 + (i - 1) * 0.2, y = 0.62 - i * 0.1, h = 80 + i * 26, rot = -10 + i * 6, time = 0.42 })
 			cut:shake(0.8 + i * 0.6, 0.3)
 			glow.Transparency = 0.2 - i * 0.06
 			cut:wait(0.34)
@@ -239,7 +227,9 @@ function Dive.play(cut, result)
 		cut:burst(hold, { count = 44, colors = { layer.wall, layer.accent, layer.glow }, size = 3, speed = 34, up = 30, life = 1.6 })
 		Sound.scene("dive", result.layer)
 		Sound.play("fanfare")
-		stamp(layer.name, layer.line, layer.glow, 2.2, cut)
+		banner(result.layer, 2.2, cut)
+		cut:boss(Story.Layers[result.layer][1], Story.Layers[result.layer][2])
+		cut:lines(1)
 		tail.Transparency = 0.35
 		cut:anim(2.3, function(t) -- 넓게 물러나며 새 층을 보여 줍니다.
 			local pos = put(result.layer + 0.03 + 0.42 * t, spin + t * 5, 1)
@@ -262,6 +252,7 @@ function Dive.play(cut, result)
 
 	-- 바닥에 쿵
 	local floor = put(target, spin, 1)
+	cut:boss(nil)
 	depthText.Text = `{Format.comma(result.depth)} m`
 	UI.pop(depthText, 1.3, 0.35)
 	tail.Transparency = 1
@@ -284,8 +275,7 @@ function Dive.play(cut, result)
 	Sound.play("chimeBig", 1.1)
 	cut:burst(floor, { count = 16, colors = { UI.Yellow, UI.Green, glow }, size = 0.9, speed = 13, up = 16, round = true, mat = NEON, life = 0.7 })
 	cut:wait(0.25)
-	diceBox:ClearAllChildren()
-	UI.autoScale(diceBox)
+	UI.reset(diceBox)
 
 	-- 다시 땅 위로
 	Sound.play("whoosh", 1.3)

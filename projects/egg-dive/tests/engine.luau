@@ -852,16 +852,32 @@ function E.dumpParts(root)
 	for _, p in partsOf(root) do
 		local st = state[p]
 		local tr = math.max(p.Transparency, st.props.LocalTransparencyModifier or 0)
-		if tr < 0.98 then
+		local signs = E.signs(p)
+		if tr < 0.98 or signs then
 			local shape = "Block"
 			if st.class == "WedgePart" then shape = "Wedge" elseif st.class == "CornerWedgePart" then shape = "Corner" elseif st.class == "Part" then shape = p.Shape.Name end
 			local mesh = I.FindFirstChildOfClass(p, "SpecialMesh")
 			if mesh and mesh.MeshType.Name == "Sphere" then shape = "Ball" end
 			local cf = { p.CFrame:GetComponents() }
-			table.insert(out, { x = if st.class == "MeshPart" and st.props.MeshId then st.props.MeshId else nil, tx = if st.class == "MeshPart" then st.props.TextureID else nil, tl = E.textures(p), s = shape, z = { p.Size.X, p.Size.Y, p.Size.Z }, c = cf, k = rgb(p.Color), t = tr, m = p.Material.Name, r = p.Reflectance })
+			table.insert(out, { x = if st.class == "MeshPart" and st.props.MeshId then st.props.MeshId else nil, tx = if st.class == "MeshPart" then st.props.TextureID else nil, tl = E.textures(p), sg = signs, s = shape, z = { p.Size.X, p.Size.Y, p.Size.Z }, c = cf, k = rgb(p.Color), t = tr, m = p.Material.Name, r = p.Reflectance })
 		end
 	end
 	return out
+end
+function E.signs(p) -- 면에 붙은 화면(간판, 햇살 벽)
+	local out = {}
+	for _, g in state[p].children do if state[g].class == "SurfaceGui" and g.Enabled then
+		local list = {}
+		for _, c in state[g].children do local cl = state[c].class
+			if cl == "Frame" or cl == "ImageLabel" or cl == "TextLabel" then
+				local img = cl == "ImageLabel"
+				table.insert(list, { z = c.ZIndex, bg = if c.BackgroundTransparency < 1 then rgb(c.BackgroundColor3) else nil, im = if img then c.Image else nil, ic = if img then rgb(c.ImageColor3) else nil, it = if img then c.ImageTransparency else nil, ro = if img then { c.ImageRectOffset.X, c.ImageRectOffset.Y, c.ImageRectSize.X, c.ImageRectSize.Y } else nil, st = if img then c.ScaleType.Name else nil, ts = if img then { c.TileSize.X.Scale, c.TileSize.X.Offset, c.TileSize.Y.Scale, c.TileSize.Y.Offset } else nil,
+					sz = { c.Size.X.Scale, c.Size.Y.Scale }, r = c.Rotation, tx = if cl == "TextLabel" then c.Text else nil, tc = if cl == "TextLabel" then rgb(c.TextColor3) else nil, th = if cl == "TextLabel" then c.TextSize else nil })
+			end
+		end
+		table.insert(out, { f = g.Face.Name, px = if g.SizingMode.Name == "PixelsPerStud" then g.PixelsPerStud else 0, cs = { g.CanvasSize.X, g.CanvasSize.Y }, ch = list })
+	end end
+	return if #out > 0 then out else nil
 end
 function E.textures(p)
 	local out = {}

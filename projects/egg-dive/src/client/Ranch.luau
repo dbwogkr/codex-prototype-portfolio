@@ -170,6 +170,16 @@ function Ranch.start(plots, ownPlot)
 	end)
 end
 
+-- 목장에 놓인 특정 펫 찾기
+function Ranch.find(plot, layer, rarity)
+	for _, p in (Ranch.plots[plot] or { pets = {} }).pets do
+		if p.pet[1] == layer and p.pet[2] == rarity then
+			return p
+		end
+	end
+	return nil
+end
+
 function Ranch.firstPet(plot)
 	local entry = Ranch.plots[plot]
 	return entry and entry.pets[1], entry and entry.base

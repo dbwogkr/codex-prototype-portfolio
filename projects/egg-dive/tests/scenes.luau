@@ -21,7 +21,7 @@ local SCENES = {
 	h7 = { hammer = 7, power = 6000, layer = 6, marks = { 1.0, 1.9, 2.6, 3.6, 4.4, 5.3 } },
 	new4 = { hammer = 1, power = 300, layer = 3, marks = { 3.4, 4.0, 4.5, 5.0, 5.6, 6.2, 7.2, 8.0 } },
 	deep7 = { hammer = 7, power = 6000, layer = 7, fast = true, marks = { 4.2, 5.0, 6.0, 7.0, 7.6 } },
-	legend = { hammer = 1, power = 6000, layer = 7, rarity = 5, marks = { 16.6, 17.6, 18.2, 19 } },
+	legend = { hammer = 1, power = 6000, layer = 7, rarity = 5, marks = { 11, 13, 14.5, 15.6, 16.6, 17.6, 18.2, 19, 21, 23, 24, 25.5, 28, 32, 33.5 } },
 	giant = { hammer = 1, power = 30, layer = 7, size = 5, variant = 4, rarity = 3, marks = { 14.6, 15.2, 16, 16.6 } },
 	treasure = { hammer = 1, power = 30, layer = 7, treasure = true, marks = { 13.6, 14.6, 15.2, 15.8, 16.4 } },
 }

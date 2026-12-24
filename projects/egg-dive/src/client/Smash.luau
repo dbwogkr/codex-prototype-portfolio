@@ -9,6 +9,7 @@ local Hatch = require(script.Parent:WaitForChild("Hatch"))
 local Net = require(script.Parent:WaitForChild("Net"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local Stage = require(script.Parent:WaitForChild("Stage"))
+local Story = require(script.Parent:WaitForChild("Story"))
 local Tap = require(script.Parent:WaitForChild("Tap"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
@@ -18,27 +19,29 @@ local plots = nil
 local screen = UI.screen("Smash", 42)
 screen.Enabled = false
 local gaugeBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.69, 0.5), Size = UDim2.fromOffset(110, 440), Parent = screen }))
-local gradeBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.fromOffset(900, 150), Parent = screen }))
+local gradeBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.fromOffset(900, 180), Parent = screen }))
 
 local BAR = 400
-local bar = UI.panel({ Position = UDim2.fromOffset(24, 0), Size = UDim2.fromOffset(62, BAR), ClipsDescendants = false, Parent = gaugeBox }, Color3.new(1, 1, 1))
-bar.UICorner.CornerRadius = UDim.new(0, 14)
-UI.make("UIGradient", { Rotation = 90, Parent = bar, Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 225, 255)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(120, 230, 110)),
-	ColorSequenceKeypoint.new(0.62, Color3.fromRGB(255, 220, 80)), ColorSequenceKeypoint.new(1, Color3.fromRGB(245, 80, 70)),
+local bar = UI.panel({ Name = "Gauge", Position = UDim2.fromOffset(14, -10), Size = UDim2.fromOffset(82, BAR + 24), Parent = gaugeBox }, UI.Night, 0.8)
+local track = UI.make("Frame", { Name = "Track", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(58, BAR), ZIndex = 2, Parent = bar }, { UI.corner(12) })
+UI.make("UIGradient", { Rotation = 90, Parent = track, Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 225, 255)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(95, 217, 58)),
+	ColorSequenceKeypoint.new(0.62, Color3.fromRGB(255, 214, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 59, 78)),
 }) })
+for i = 1, 9 do -- 눈금
+	UI.make("Frame", { BackgroundColor3 = UI.Ink, BackgroundTransparency = 0.6, BorderSizePixel = 0, Position = UDim2.new(1, if i % 2 == 0 then -24 else -14, i / 10, 0), Size = UDim2.fromOffset(if i % 2 == 0 then 24 else 14, 4), ZIndex = 3, Parent = track })
+end
 local zoneHeight = math.floor(BAR * (1 - Config.Grades[4].from))
-local zone = UI.make("Frame", { Name = "Zone", BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, zoneHeight + 4), ZIndex = 2, Parent = bar })
-UI.corner(12).Parent = zone
+local zone = UI.make("Frame", { Name = "Zone", BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, zoneHeight + 4), ZIndex = 4, Parent = track }, { UI.corner(10) })
 UI.make("UIGradient", { Parent = zone, Color = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 100, 140)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 220, 90)),
 	ColorSequenceKeypoint.new(0.65, Color3.fromRGB(110, 235, 160)), ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 130, 255)),
 }) })
 local zoneGlow = UI.stroke(UI.Yellow, 0, true)
 zoneGlow.Parent = zone
-local marker = UI.panel({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(92, 16), ZIndex = 5, Parent = bar }, Color3.new(1, 1, 1))
-marker.UICorner.CornerRadius = UDim.new(0, 8)
-local hint = UI.text({ Text = "탭!", TextSize = 34, Size = UDim2.fromOffset(300, 40), Position = UDim2.fromOffset(-95, BAR + 6), Parent = gaugeBox }, 4)
+UI.icon("u_star5", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -14), Size = UDim2.fromOffset(74, 74), ImageColor3 = UI.Yellow, ZIndex = 6, Parent = bar }, "⭐")
+local marker = UI.pill({ Name = "Marker", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(104, 28), ZIndex = 7, Parent = track }, Color3.new(1, 1, 1), 0.42)
+local hint = UI.word("b_tap", "탭!", 66, { Name = "Hint", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(55, BAR + 14), Parent = gaugeBox }, 200)
 
 function Smash.plot()
 	if not plots then
@@ -49,17 +52,18 @@ function Smash.plot()
 end
 
 local function showGrade(cut, grade)
-	gradeBox:ClearAllChildren()
-	UI.autoScale(gradeBox)
+	UI.reset(gradeBox)
 	local g = Config.Grades[grade]
 	local holder = UI.group({ Size = UDim2.fromScale(1, 1), Parent = gradeBox })
-	UI.text({ Text = g.name, TextColor3 = g.color, TextSize = 74, Size = UDim2.new(1, 0, 0, 92), Weight = Enum.FontWeight.Heavy, Parent = holder }, 6)
+	local word = UI.word(`g_{grade}`, g.name, 128, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(450, 56), Rotation = 6, Parent = holder }, 880)
+	UI.tween(word, 0.6, { Rotation = -4 }, Enum.EasingStyle.Elastic)
 	Smash.combo = if grade >= 4 then Smash.combo + 1 else 0
 	local sub = `깊이 ×{g.mult}`
 	if Smash.combo >= 2 then
-		sub ..= `   ·   {Smash.combo}번 연속 완벽!`
+		sub ..= `  ·  {Smash.combo}번 연속!`
 	end
-	UI.text({ Text = sub, TextSize = 30, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 94), Parent = holder }, 3)
+	local tag = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(450, 122), Size = UDim2.fromOffset(if Smash.combo >= 2 then 330 else 180, 48), Parent = holder }, UI.Night, 0.7)
+	UI.text({ Text = sub, TextColor3 = g.color, TextSize = 28, Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = tag }, 3)
 	UI.pop(holder, 0.2, 0.35)
 	if grade >= 4 then
 		Sound.play("chimeBig", 0.9 + math.min(Smash.combo, 6) * 0.1)
@@ -105,14 +109,12 @@ function Smash.start(guide)
 		Sound.scene("tense")
 		cut:look(st:at(10.5, 5.8, -10), st:at(-0.6, 3.6, 1.6), 58)
 		cut:pan(info.period * 2, st:at(9.4, 4.6, -8.6), st:at(-0.6, 3.5, 1.6), 55, Enum.EasingStyle.Sine)
-		gradeBox:ClearAllChildren()
-		UI.autoScale(gradeBox)
+		UI.reset(gradeBox)
 		screen.Enabled = true
 		gaugeBox.Visible = true
 		if guide then
-			cut:say(guide)
+			cut:boss(guide)
 		end
-		hint.Text = "탭!"
 
 		-- 조준: 흰 막대가 오르내립니다.
 		local stopped = false
@@ -123,7 +125,8 @@ function Smash.start(guide)
 				marker.Position = UDim2.new(0.5, 0, 1 - pos, 0)
 				local hot = pos >= Config.Grades[4].from
 				zoneGlow.Thickness = if hot then 7 else 0
-				marker.BackgroundColor3 = if hot then UI.Yellow else Color3.new(1, 1, 1)
+				UI.paint(marker, if hot then UI.Yellow else Color3.new(1, 1, 1))
+				hint.Rotation = math.sin(os.clock() * 9) * 5
 				st:grip(tool, 25 + pos * 16)
 				if math.abs(pos - lastTick) > 0.12 then
 					lastTick = pos
@@ -138,7 +141,7 @@ function Smash.start(guide)
 		local pos = Formulas.gaugePos(elapsed, info.period)
 		marker.Position = UDim2.new(0.5, 0, 1 - pos, 0)
 		showGrade(cut, Formulas.gradeIndex(pos))
-		cut:say(nil)
+		cut:boss(nil)
 		task.spawn(function()
 			local good, value = Net.call("smashHit", elapsed)
 			if good then
@@ -159,8 +162,7 @@ function Smash.start(guide)
 			gaugeBox.Visible = false
 		end)
 		task.delay(0.75 / cut.speed, function()
-			gradeBox:ClearAllChildren()
-			UI.autoScale(gradeBox)
+			UI.reset(gradeBox)
 		end)
 
 		-- 내리치기
@@ -184,6 +186,9 @@ function Smash.start(guide)
 		cut.skipped = false
 		if result.treasure then
 			Hatch.treasure(cut, st, result.treasure)
+		end
+		if result.isNew and result.pet.l == 7 and result.pet.r == 5 then
+			Story.reunion(cut, st, Smash.plot())
 		end
 	end, function(message)
 		return `{message}\n{debug.traceback()}`

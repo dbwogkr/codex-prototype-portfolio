@@ -27,9 +27,10 @@ def curve(points, n):
 class Model:
     def __init__(s, name, ink=.06):
         s.name, s.ink, s.pieces = name, ink, []
-    def add(s, v, f, color, glow=False, grad=(-.30, .16), ink=None, smooth=True, alpha=1):
+    def add(s, v, f, color, glow=False, grad=(-.30, .16), ink=None, smooth=True, alpha=1, keep=False):
         v = np.array(v, float)
         # 면이 바깥을 보도록 정리 (외곽선이 빠지지 않게)
+        if keep: s.pieces.append(dict(v=v, f=f, c=rgb(color) if isinstance(color, str) else color, glow=glow, grad=grad, ink=s.ink if ink is None else ink, smooth=smooth, alpha=alpha, box=True)); return s.pieces[-1]
         bm = bmesh.new(); vs = [bm.verts.new(p) for p in v]
         for q in f:
             try: bm.faces.new([vs[i] for i in q])

@@ -4,6 +4,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from props import *; import cast, pets
 extra = dict(boss=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))
 def find(name):
+    import decor
+    if name in decor.DECOR: return decor.DECOR[name]()
+    if name in decor.TOWN: return decor.TOWN[name]()
     if name[0] == 'p' and name[1].isdigit(): return pets.PETS[(int(name[1]), int(name[3]))]()
     if name.startswith('egg_'): k = name.split('_'); return cast.egg(k[1], k[2] if len(k) > 2 else 'sleep')
     return {**TOOLS, **ICONS, **extra}[name]()

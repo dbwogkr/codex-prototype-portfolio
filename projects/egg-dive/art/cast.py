@@ -1,4 +1,5 @@
 """등장인물: 꼬 사장과 펫"""
+import lib
 from lib import *
 
 def boss(mood='yell'):
@@ -129,8 +130,13 @@ def star_dragon():
     return m
 
 EGGS = {
+    'plain': dict(a=['#fff8ea', '#ffefd6', '#fffdf6', '#f6e4c6'], b='#ffd9a8', face='#2a1c10', top=None),
     'moss': dict(a=['#9be04f', '#86cf42', '#b3ec68', '#74bd3a'], b='#c98a4b', face='#1b2208', top='sprout'),
+    'shroom': dict(a=['#ff5f7a', '#f04a68', '#ff7a90', '#e03a58'], b='#fff4e6', face='#3a0f1c', top='cap'),
+    'crystal': dict(a=['#6fcfff', '#58b8f5', '#8fe0ff', '#7f9fff'], b='#e0c4ff', face='#12305a', top='gem'),
+    'lake': dict(a=['#2fb8c9', '#259fb5', '#4fd0da', '#2a8fb8'], b='#fff0b8', face='#0d2c44', top='drop'),
     'lava': dict(a=['#4a2a34', '#5c3340', '#38202a', '#6e3b42'], b='#ff7a1e', face='#ffd84a', top='flame'),
+    'ruin': dict(a=['#f2bf4a', '#e0aa38', '#ffd268', '#cf9628'], b='#2f9fb0', face='#4a2a08', top='crown'),
     'star': dict(a=['#4a2fc4', '#5b3de0', '#38249c', '#7a4bff'], b='#ff8fe6', face='#fff0a0', top='star'),
 }
 FACES = {  # 가로 11칸 픽셀 표정
@@ -158,13 +164,22 @@ def egg(kind='moss', face='sleep', cell=.36, crack=False):
                 front = not inside(x, y-cell, z); c = e['a'][int(rng.integers(4))]; glow = False
                 band = (i*3+j*5+k*7) % 13 == 0 or k in (3,)
                 if band: c = e['b']
-                if front and y < 0 and (i, k) in pix: c = e['face']; glow = kind != 'moss'
+                if front and y < 0 and (i, k) in pix: c = e['face']; glow = kind in ('lava', 'star')
                 s = cell*float(rng.uniform(.93, 1.0)); off = float(rng.uniform(0, .045))
                 n = np.array([x, y, 0]); n = n/(np.linalg.norm(n)+1e-6)*off
-                m.box((x+n[0], y+n[1], z), (s, s, s), c, bevel=.045, grad=(-.12, .14), ink=.05, glow=glow)
+                if lib.Q < 1:  # 게임용: 이웃 조각에 가려진 면은 만들지 않음
+                    h = cell*.485; V = [(x+n[0]+a*h, y+n[1]+b*h, z+d*h) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]; F = []
+                    for q, ids in (((-1,0,0), (0,1,3,2)), ((1,0,0), (4,6,7,5)), ((0,-1,0), (0,4,5,1)), ((0,1,0), (2,3,7,6)), ((0,0,-1), (0,2,6,4)), ((0,0,1), (1,5,7,3))):
+                        if not inside(x+q[0]*cell, y+q[1]*cell, z+q[2]*cell): F.append(ids)
+                    m.add(V, F, c, grad=(-.12, .14), ink=.05, glow=glow, smooth=False, keep=True)
+                else: m.box((x+n[0], y+n[1], z), (s, s, s), c, bevel=.045, grad=(-.12, .14), ink=.05, glow=glow)
     if e['top'] == 'sprout':
         m.tube([(0, 0, 5.3), (.05, 0, 6.0)], [.12, .09], '#4f9a2a', n=6)
         for sx in (-1, 1): m.tube([(0, 0, 5.95), (sx*.6, 0, 6.4), (sx*1.2, 0, 6.15)], [.08, .34, .05], '#5fd34a', flat=.35)
     elif e['top'] == 'flame': m.lathe([(.5, 0), (.62, .4), (.3, 1.0), (0, 1.7)], '#ff9a2a', at=(0, 0, 5.1), glow=True); m.lathe([(.3, 0), (.36, .3), (0, 1.0)], '#ffe27a', at=(0, -.25, 5.1), glow=True, ink=0)
-    else: m.slab([(math.cos(i*TAU/10+TAU/4)*(.8 if i % 2 == 0 else .36), math.sin(i*TAU/10+TAU/4)*(.8 if i % 2 == 0 else .36)) for i in range(10)], .34, '#fff0a0', at=(0, 0, 6.1), glow=True)
+    elif e['top'] == 'cap': m.lathe([(0, 1.5), (1.2, 1.35), (2.3, .5), (2.4, 0), (1.3, 0), (0, .1)], '#ff3f5f', at=(0, 0, 4.7), n=16); [m.ball((math.cos(a)*1.45, math.sin(a)*1.45, 5.75), (.36, .36, .24), '#ffffff', ink=.04) for a in np.arange(6)*TAU/6-TAU/4]
+    elif e['top'] == 'gem': [m.lathe([(.42*k, 0), (.26*k, .9*k), (0, 1.5*k)], c, at=(x, 0, 5.15), turn=(0, t, 0), n=5, seg=6, smooth=False, glow=k == 1) for x, t, k, c in ((0, 0, 1, '#e8fbff'), (-.6, -34, .75, '#c9a8ff'), (.6, 34, .75, '#9fd8ff'))]
+    elif e['top'] == 'drop': m.lathe([(0, 0), (.7, .35), (.62, .9), (.2, 1.6), (0, 2.0)], '#a8f0ff', at=(0, 0, 5.3), n=14); m.ball((-.22, -.52, 5.95), (.12, .08, .2), '#ffffff', ink=0)
+    elif e['top'] == 'crown': m.lathe([(1.0, 0), (1.1, .2), (1.0, .6), (.85, .6), (.85, 0)], '#ffd84a', at=(0, 0, 5.1), n=10); [m.lathe([(.26, 0), (.14, .5), (0, .8)], '#ffd84a', at=(math.cos(a)*.92, math.sin(a)*.92, 5.6), n=5, seg=10) for a in np.arange(6)*TAU/6-TAU/4]
+    elif e['top'] == 'star': m.slab([(math.cos(i*TAU/10+TAU/4)*(.8 if i % 2 == 0 else .36), math.sin(i*TAU/10+TAU/4)*(.8 if i % 2 == 0 else .36)) for i in range(10)], .34, '#fff0a0', at=(0, 0, 6.1), glow=True)
     return m

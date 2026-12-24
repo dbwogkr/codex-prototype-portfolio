@@ -1,5 +1,6 @@
 -- 내리치기 도구 7종과 연출용 소품 모형
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Kit = require(Shared:WaitForChild("Kit"))
 
 local Props = {}
@@ -102,6 +103,9 @@ Props.Tools = {
 }
 
 function Props.tool(index, scale)
+	if Art.ready() then
+		return Art.model(`tool{index}`, { scale = scale })
+	end
 	local k = Kit.new("Tool", nil, nil, scale)
 	Props.Tools[index](k)
 	return k:finish()
@@ -189,6 +193,9 @@ Props.Treasures = {
 }
 
 function Props.treasure(index)
+	if Art.ready() then
+		return Art.model(`treasure{index}`)
+	end
 	local k = Kit.new("Treasure")
 	Props.Treasures[index](k)
 	return k:finish()

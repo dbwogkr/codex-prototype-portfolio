@@ -615,6 +615,21 @@ methods.RemoteFunction = {
 	end,
 }
 
+E.assets = {} -- 번호 → 모형 묶음 이름 (LoadAsset 흉내)
+methods.InsertService = {
+	LoadAsset = function(_, id)
+		assert(E.context == "server", "LoadAsset 은 서버 전용")
+		task_.wait(0.2)
+		local pack = E.assets[id]
+		if not pack then error("HTTP 403 (Asset is not trusted for this place)") end
+		local holder, inner = new("Model"), new("Model")
+		inner.Parent = holder
+		for _, rec in E.artData[pack] do for _, p in rec do if type(p) == "table" then
+			local m = new("MeshPart") state[m].props.Name = p[1] state[m].props.Size = rbx.Vector3.new(p[3], p[4], p[5]) state[m].props.MeshId = "mesh:" .. p[1] m.Parent = inner
+		end end end
+		return holder
+	end,
+}
 ---------------------------------------------------------------- 저장소
 E.stores = {}
 E.storeAccess = false -- false: 스튜디오에서 API 접근을 켜지 않은 상태
@@ -792,6 +807,11 @@ function E.loadPlace(path)
 	for _, r in refs do if made[r[3]] then state[r[1]].props[r[2]] = made[r[3]] end end
 	return place
 end
+function E.luaTable(t)
+	local out = {}
+	for k, v in t do table.insert(out, (if type(k) == "number" then `[{k}]=` else `{k}=`) .. (if type(v) == "table" then E.luaTable(v) else tostring(v))) end
+	return "{" .. table.concat(out, ",") .. "}"
+end
 function E.requireAs(ctx, m) return runModule(m, ctx) end
 function E.run(scriptObj, ctx)
 	local fn = luau.load(sources[scriptObj], { debugName = state[scriptObj].props.Name, environment = environment(scriptObj, ctx) })
@@ -838,16 +858,21 @@ function E.dumpParts(root)
 			local mesh = I.FindFirstChildOfClass(p, "SpecialMesh")
 			if mesh and mesh.MeshType.Name == "Sphere" then shape = "Ball" end
 			local cf = { p.CFrame:GetComponents() }
-			table.insert(out, { s = shape, z = { p.Size.X, p.Size.Y, p.Size.Z }, c = cf, k = rgb(p.Color), t = tr, m = p.Material.Name, r = p.Reflectance })
+			table.insert(out, { x = if st.class == "MeshPart" and st.props.MeshId then st.props.MeshId else nil, tx = if st.class == "MeshPart" then st.props.TextureID else nil, tl = E.textures(p), s = shape, z = { p.Size.X, p.Size.Y, p.Size.Z }, c = cf, k = rgb(p.Color), t = tr, m = p.Material.Name, r = p.Reflectance })
 		end
 	end
 	return out
 end
-local GUI_PROPS = { "Position", "Size", "AnchorPoint", "BackgroundColor3", "BackgroundTransparency", "Visible", "ZIndex", "LayoutOrder", "Rotation", "ClipsDescendants", "Text", "TextColor3", "TextSize", "TextTransparency", "TextXAlignment", "TextYAlignment", "TextWrapped", "RichText", "TextScaled", "ImageTransparency", "AutomaticSize", "CanvasPosition", "GroupTransparency" }
+function E.textures(p)
+	local out = {}
+	for _, c in state[p].children do if state[c].class == "Texture" then table.insert(out, { state[c].props.Texture or "", rgb(c.Color3), c.StudsPerTileU, c.Face.Name, c.Transparency }) end end
+	return if #out > 0 then out else nil
+end
+local GUI_PROPS = { "Image", "ImageColor3", "ImageRectOffset", "ImageRectSize", "ScaleType", "SliceCenter", "SliceScale", "TileSize", "Position", "Size", "AnchorPoint", "BackgroundColor3", "BackgroundTransparency", "Visible", "ZIndex", "LayoutOrder", "Rotation", "ClipsDescendants", "Text", "TextColor3", "TextSize", "TextTransparency", "TextXAlignment", "TextYAlignment", "TextWrapped", "RichText", "TextScaled", "ImageTransparency", "AutomaticSize", "CanvasPosition", "GroupTransparency" }
 function E.dumpGui(root)
 	local function enc(v)
 		local t = typeName(v)
-		if t == "UDim2" then return { v.X.Scale, v.X.Offset, v.Y.Scale, v.Y.Offset } elseif t == "UDim" then return { v.Scale, v.Offset } elseif t == "Vector2" then return { v.X, v.Y } elseif t == "Color3" then return rgb(v) elseif t == "EnumItem" then return v.Name
+		if t == "UDim2" then return { v.X.Scale, v.X.Offset, v.Y.Scale, v.Y.Offset } elseif t == "UDim" then return { v.Scale, v.Offset } elseif t == "Vector2" then return { v.X, v.Y } elseif t == "Rect" then return { v.Min.X, v.Min.Y, v.Max.X, v.Max.Y } elseif t == "Color3" then return rgb(v) elseif t == "EnumItem" then return v.Name
 		elseif t == "ColorSequence" then local o = {} for _, k in v.Keypoints do table.insert(o, { k.Time, rgb(k.Value) }) end return o elseif t == "Font" then return tostring(v.Weight.Name) end
 		return v
 	end

@@ -3,9 +3,11 @@
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Kit = require(Shared:WaitForChild("Kit"))
 local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
+local WorldArt = require(script.Parent:WaitForChild("WorldArt"))
 
 local World = {}
 local V = Vector3.new
@@ -237,7 +239,14 @@ function World.build(parent: Instance): Model
 end
 
 function World.start()
-	local map = Workspace:FindFirstChild("Map") or World.build(Workspace)
+	local map = Workspace:FindFirstChild("Map") :: any
+	if Art.load() then
+		if map then
+			map:Destroy()
+		end
+		map = WorldArt.build(Workspace)
+	end
+	map = map or World.build(Workspace)
 	World.map = map
 	World.plots = map:FindFirstChild("Plots") :: Folder
 end
@@ -246,7 +255,7 @@ end
 function World.claim(player: Player): Model
 	local i = 1
 	while true do
-		local plot = World.plots:FindFirstChild(`Plot{i}`) or buildPlot(World.plots, i)
+		local plot = World.plots:FindFirstChild(`Plot{i}`) or (if Art.ready() then WorldArt.plot(World.plots, i) else buildPlot(World.plots, i))
 		if plot:GetAttribute("OwnerId") == 0 then
 			plot:SetAttribute("OwnerId", player.UserId)
 			plot.Sign.Label.Text.Text = `{player.DisplayName}의 목장`
@@ -270,6 +279,11 @@ function World.setRate(plot: Model, text: string)
 end
 
 function World.setAnvil(plot: Model, tier: number)
+	local mesh = plot:FindFirstChild("AnvilMesh")
+	if mesh and mesh:IsA("BasePart") then
+		mesh.Color = Config.Anvils[tier].color
+		return
+	end
 	for _, name in { "AnvilNeck", "AnvilTop", "AnvilHorn" } do
 		local part = plot:FindFirstChild(name)
 		if part and part:IsA("BasePart") then

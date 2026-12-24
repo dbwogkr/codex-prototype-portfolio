@@ -110,6 +110,14 @@ class Model:
         v = [(x, -thick/2, z) for x, z in pts]+[(x, thick/2, z) for x, z in pts]
         f = [tuple(range(n)), tuple(range(2*n-1, n-1, -1))]+[(i, n+i, n+(i+1)%n, (i+1)%n) for i in range(n)]
         return s.add(np.array(v)@rot(turn).T+np.array(at), f, color, smooth=False, **k)
+    def move(s, by=(0,0,0), turn=(0,0,0), scale=1):
+        """모든 조각을 돌린 뒤 옮깁니다."""
+        R = rot(turn)
+        for p in s.pieces: p['v'] = (p['v']*scale)@R.T+np.array(by, float); p['ink'] *= scale
+        return s
+    def floor(s):
+        """바닥이 z=0 이 되게"""
+        z = min(p['v'][:, 2].min() for p in s.pieces); return s.move((0, 0, -z))
     # ---- 얼굴
     def eye(s, at, r, look=(0,0), pupil=.42, iris=None, lid=0, lidc='#ffffff', tilt=0, turn=(0,0,0)):
         """흰자 + 눈동자 + 반짝임. look 은 눈동자 방향(-1~1), lid 는 눈꺼풀이 덮는 정도(0~1)"""

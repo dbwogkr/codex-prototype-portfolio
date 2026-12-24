@@ -81,7 +81,8 @@ if __name__ == '__main__':
     for k in cast.EGGS:
         for f in ('sleep', 'shock'): eggs[f'egg_{k}_{f}'] = cast.egg(k, f)
     D['Eggs'] = pack('Eggs', eggs)
-    lib.Q = .6; D['Props'] = pack('Props', {**{f'tool{i+1}': (f(False) if n == 'hammer' else f()) for i, (n, f) in enumerate(props.TOOLS.items())}, **{f'treasure{i+1}': f() for i, f in enumerate(props.TREASURES)}, 'chest': props.chest()})
+    lib.Q = .6; D['Props'] = pack('Props', {**props.game_tools(), **{f'treasure{i+1}': f() for i, f in enumerate(props.TREASURES)}, 'chest': props.chest()})
+    lib.Q = .36
     D['World'] = pack('World', {**{k: f() for k, f in decor.TOWN.items()}, **{k: f() for k, f in decor.DECOR.items()}}); palettes()
     kinds = dict(tex=1, glow=2, ink=3); L = ['-- art/export.py 가 만든 파일입니다. 직접 고치지 마세요.', '-- [이름] = { h = 높이, { 조각 이름, 종류(1 본체 / 2 빛남 / 3 외곽선), 크기 xyz, 중심 xyz, 빛 색 } ... }', 'return {']
     for pk, ms in D.items():

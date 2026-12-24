@@ -1,4 +1,5 @@
 --!strict
+local Art = require(script.Parent.Art)
 local Config = require(script.Parent.Config)
 local Kit = require(script.Parent.Kit)
 local Specs = require(script.Parent.PetSpecs)
@@ -38,6 +39,9 @@ export type Look = { variant: number?, scale: number?, silhouette: boolean? }
 
 function PetBuilder.build(layer: number, rarity: number, look: Look?): Model
 	local opts: Look = look or {}
+	if Art.ready() then
+		return Art.model(`p{layer}_{rarity}`, opts) :: Model
+	end
 	local kit = Kit.new(Config.Pets[layer][rarity], nil, nil, opts.scale)
 	Specs[`{layer}-{rarity}`](kit)
 	local recolor = RECOLOR[opts.variant or 1]
@@ -52,6 +56,11 @@ function PetBuilder.build(layer: number, rarity: number, look: Look?): Model
 		end
 	end
 	return kit:finish()
+end
+
+-- 모형의 키. 연출에서 화면에 꽉 차게 맞출 때 씁니다.
+function PetBuilder.height(layer: number, rarity: number): number
+	return if Art.ready() then Art.height(`p{layer}_{rarity}`) else 4.6
 end
 
 function PetBuilder.fullName(layer: number, rarity: number, variant: number, size: number): string

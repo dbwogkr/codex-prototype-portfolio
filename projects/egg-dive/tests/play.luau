@@ -11,6 +11,14 @@ local ws, players = E.service("Workspace"), E.service("Players")
 local L = E.service("Lighting") L.ClockTime = 14 L.Brightness = 2.4 L.OutdoorAmbient = rbx.Color3.fromRGB(140, 140, 158)
 local PLACE = process.env.PLACE -- 지정하면 원본 코드 대신 완성 파일을 불러와 시험합니다.
 if PLACE then E.loadPlace(PLACE) print("완성 파일로 시험: " .. PLACE) else E.addFolder("src/shared", E.service("ReplicatedStorage"), "Shared") end
+if process.env.ART then -- 그림과 모형을 올린 상태를 흉내 냅니다.
+	local ids = { sheets = {}, comic = {}, single = {}, palette = {}, models = {} }
+	for i = 1, 11 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
+	for i = 1, 5 do ids.palette[i] = 9400 + i end for i, n in { "Pets", "Eggs", "Props", "World" } do ids.models[n] = 9500 + i E.assets[9500 + i] = n end
+	local sh = E.service("ReplicatedStorage").Shared
+	E.sources[sh.ArtIds] = "return " .. E.luaTable(ids)
+	E.artData = E.requireAs("server", sh.ArtData)
+end
 local server = if PLACE then E.service("ServerScriptService").Server else E.addFolder("src/server", E.service("ServerScriptService"), "Server")
 local Data = E.requireAs("server", server.Data) -- 저장 데이터를 시험에서 바꿔 보기 위해 가로챕니다.
 local load_ = Data.load

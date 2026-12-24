@@ -16,31 +16,32 @@ def hammer(broken=True):
     m.lathe([(.26, -2.6), (.3, -2.2), (.22, -1.4), (.22, .6), (.25, 1.2)], '#e08a3a', at=P(0, 0, 0), turn=T); m.lathe([(.36, -2.7), (.4, -2.4), (.34, -1.9)], '#e8384a', at=P(0, 0, 0), turn=T, n=10)
     for x in (-1, 1): m.lathe([(.95, 0), (1.0, .12), (1.0, .75), (.8, .95)], '#8fa3c4', at=P(x*.55, 0, 1.55), turn=(0, 38+x*90, 0), n=12); m.lathe([(1.03, 0), (1.06, .1), (1.03, .2)], '#ffd04a', at=P(x*.95, 0, 1.55), turn=(0, 38+x*90, 0), n=8)
     m.lathe([(.86, -.6), (.88, 0), (.86, .6)], '#6d80a6', at=P(0, 0, 1.55), turn=(0, 38+90, 0), n=8); return m
-def pan():
+def pan(solo=False):
     m = Model('Pan', .07); T = (72, 0, 0)
     m.lathe([(0, 0), (1.75, .02), (2.05, .3), (2.12, .62), (1.98, .62), (1.8, .22), (0, .18)], '#4a4d66', at=(-.4, 0, 2.4), turn=T, n=30); m.tube([(1.5, -.35, 2.9), (2.6, -.4, 3.7), (3.6, -.4, 4.5)], [.24, .22, .3], '#e8384a')
     m.ball((-.5, -.34, 2.5), (1.25, .16, 1.05), '#ffffff', warp=lambda x, y, z: (x*(1+.14*math.sin(5*math.atan2(z, x))), y, z*(1+.14*math.sin(5*math.atan2(z, x))))); m.ball((-.4, -.52, 2.55), (.5, .28, .5), '#ffb81e')
     for x in (-.65, -.2): m.ball((x, -.78, 2.7), (.07, .05, .1), INK, ink=0)
     m.tube([(-.6, -.79, 2.45), (-.42, -.82, 2.36), (-.24, -.79, 2.45)], [.03, .04, .03], INK, ink=0, n=6)
-    for x in (-1.6, -.4, .8): m.tube([(x, .2, 4.6), (x+.25, .2, 5.0), (x-.05, .2, 5.4), (x+.2, .2, 5.8)], [.06, .1, .1, .03], '#ffffff', n=16)
+    for x in () if solo else (-1.6, -.4, .8): m.tube([(x, .2, 4.6), (x+.25, .2, 5.0), (x-.05, .2, 5.4), (x+.2, .2, 5.8)], [.06, .1, .1, .03], '#ffffff', n=16)
     return m
-def bowling():
+def bowling(solo=False):
     m = Model('Bowling', .07); m.ball((-.4, 0, 2.4), 2.0, '#5a45e0', seg=30, rings=20)
     for x, z in ((-.9, 3.4), (-.1, 3.55), (-.35, 2.75)): m.ball((x, -1.62 if z > 3 else -1.94, z), (.27, .14, .3), INK, ink=0)
     m.ball((-1.35, -1.25, 3.1), (.24, .12, .42), '#cfc8ff', turn=(0, 32, 30), ink=0)
-    for x, t, z in ((2.0, 24, 2.9), (2.7, 52, 1.2), (-2.9, -36, 1.6)):
+    for x, t, z in () if solo else ((2.0, 24, 2.9), (2.7, 52, 1.2), (-2.9, -36, 1.6)):
         T = (0, t, 0); m.lathe([(0, 0), (.36, .02), (.52, .6), (.44, 1.1), (.22, 1.5), (.24, 1.75), (.32, 2.0), (.2, 2.3), (0, 2.36)], '#fff8ee', at=(x, .4, z), turn=T, n=26); m.lathe([(.235, 0), (.25, .08), (.235, .16)], '#e8283c', at=tuple(np.array([x, .4, z])+rot(T)@np.array([0, 0, 1.5])), turn=T, n=6, ink=0)
-    m.slab(star_pts(3.3, 2.2, 11), .1, '#ff8a3a', at=(0, 1.8, 2.6), glow=True); return m
-def piano():
-    m = Model('Piano', .07); T = (0, -9, 0); R = rot(T); P = lambda x, y, z: tuple(R@np.array([x, y, z], float)+np.array([0, 0, .2]))
-    m.box(P(0, .3, 2.2), (4.6, 2.0, 1.5), '#2d2440', turn=T, bevel=.16); m.box(P(0, .2, 3.05), (4.9, 2.4, .26), '#4a3b66', turn=T); m.box(P(0, 1.1, 4.1), (4.5, .3, 2.2), '#3a2e54', turn=(14, -9, 0)); m.box(P(0, -1.1, 2.0), (4.5, 1.1, .3), '#2d2440', turn=T)
+    if not solo: m.slab(star_pts(3.3, 2.2, 11), .1, '#ff8a3a', at=(0, 1.8, 2.6), glow=True)
+    return m
+def piano(solo=False):
+    m = Model('Piano', .07); T = (0, 0 if solo else -9, 0); R = rot(T); P = lambda x, y, z: tuple(R@np.array([x, y, z], float)+np.array([0, 0, .2]))
+    m.box(P(0, .3, 2.2), (4.6, 2.0, 1.5), '#2d2440', turn=T, bevel=.16); m.box(P(0, .2, 3.05), (4.9, 2.4, .26), '#4a3b66', turn=T); m.box(P(0, 1.1, 4.1), (4.5, .3, 2.2), '#3a2e54', turn=(14, T[1], 0)); m.box(P(0, -1.1, 2.0), (4.5, 1.1, .3), '#2d2440', turn=T)
     for i in range(11): m.box(P(-2.0+i*.4, -1.15, 2.2), (.37, .95, .2), '#fffaf0', turn=T, bevel=.04, ink=.03)
     for i in range(10):
         if i % 7 not in (2, 6): m.box(P(-1.8+i*.4, -.95, 2.36), (.2, .6, .2), INK, turn=T, bevel=.04, ink=0)
     for x in (-1.9, 1.9): m.lathe([(.2, 0), (.28, .5), (.2, 1.5)], '#ffc93a', at=P(x, -.6, 0), turn=T, n=8)
-    for x, z, k in ((-2.9, 4.6, 1), (2.9, 5.2, 1.2), (.2, 6.1, .9)): m.ball((x, -.3, z), (.34*k, .2, .26*k), '#ff5f8f', turn=(0, -20, 0)); m.box((x+.28*k, -.3, z+.6*k), (.12, .14, 1.2*k), '#ff5f8f', bevel=.03); m.tube([(x+.28*k, -.3, z+1.15*k), (x+.65*k, -.3, z+.95*k), (x+.7*k, -.3, z+.6*k)], [.1, .12, .03], '#ff5f8f', n=8)
+    for x, z, k in () if solo else ((-2.9, 4.6, 1), (2.9, 5.2, 1.2), (.2, 6.1, .9)): m.ball((x, -.3, z), (.34*k, .2, .26*k), '#ff5f8f', turn=(0, -20, 0)); m.box((x+.28*k, -.3, z+.6*k), (.12, .14, 1.2*k), '#ff5f8f', bevel=.03); m.tube([(x+.28*k, -.3, z+1.15*k), (x+.65*k, -.3, z+.95*k), (x+.7*k, -.3, z+.6*k)], [.1, .12, .03], '#ff5f8f', n=8)
     return m
-def rocket():
+def rocket(solo=False):
     m = Model('Rocket', .07); T = (0, 128, 0); R = rot(T); c = np.array([.3, 0, 3.2]); P = lambda x, y, z: tuple(c+R@np.array([x, y, z], float))
     m.lathe([(.9, 0), (1.05, 1.6), (.95, 2.6)], '#eef2ff', at=P(0, 0, -2.6), turn=T, n=10); m.lathe([(1.08, 0), (1.12, .2), (1.08, .4)], '#ffd04a', at=P(0, 0, -.4), turn=T, n=6); m.lathe([(.7, -.5), (.95, 0)], '#8fa3c4', at=P(0, 0, -2.6), turn=T, n=4)
     m.ball(P(0, 0, 1.0), (1.35, 1.2, 1.25), '#ff3b4e', turn=T)
@@ -48,25 +49,32 @@ def rocket():
     m.ball(P(1.15, -.7, .9), (.4, .46, .7), '#ff5a6a', turn=(0, 100, 0), ink=.05)
     for d in (-1, 1): m.slab([(0, 0), (d*1.1, -.7), (d*1.0, .9), (0, 1.6)], .2, '#ff3b4e', at=P(d*.85, 0, -2.4), turn=T)
     m.lathe([(0, 0), (.75, .3), (.6, 1.4), (0, 2.6)], '#ff8a1e', at=P(0, 0, -2.9), turn=(0, 128+180, 0), n=10, glow=True); m.lathe([(0, 0), (.42, .3), (.3, .9), (0, 1.7)], '#ffe88a', at=P(0, -.3, -2.9), turn=(0, 128+180, 0), n=8, glow=True, ink=0)
-    for x, z in ((-3.4, 4.6), (-2.6, 5.7), (-3.8, 6.0)): m.tube([(x, .3, z), (x-1.0, .3, z+.8)], [.12, .03], '#ffffff', n=3)
+    for x, z in () if solo else ((-3.4, 4.6), (-2.6, 5.7), (-3.8, 6.0)): m.tube([(x, .3, z), (x-1.0, .3, z+.8)], [.12, .03], '#ffffff', n=3)
     return m
-def whale():
+def whale(solo=False):
     m = Model('Whale', .07); C, B = '#4f9be8', '#eaf5ff'; w = lambda x, y, z: (x, y, z*(1+.18*x)); m.ball((0, 0, 2.6), (2.7, 1.8, 1.75), C, warp=w, turn=(0, 12, 0), seg=26, rings=18); m.ball((-.25, -.2, 2.0), (2.4, 1.6, 1.25), B, turn=(0, 12, 0), ink=0)
     for i in range(5): m.tube([(-2.1+.35*i, -1.05-.12*i, 2.35), (-1.9+.42*i, -1.2-.06*i, 1.5), (-1.3+.45*i, -.9, 1.0)], [.04]*3, '#9cc4ea', ink=0, n=8)
     m.eye((-1.35, -1.32, 3.0), .3, look=(-.2, -.3), pupil=.5); m.tube([(2.1, 0, 2.7), (3.1, .1, 3.6), (3.5, .1, 4.4)], [.95, .5, .34], C, n=10)
     for d in (-1, 1): m.tube([(3.5, .1, 4.3), (3.5+d*.9, .1, 5.0), (3.5+d*1.7, .1, 4.9)], [.35, .45, .05], C, flat=.45, side=(0, 0, 1), n=10)
     m.tube([(.2, -1.4, 2.0), (.5, -2.2, 1.3), (.9, -2.3, .7)], [.5, .45, .06], C, flat=.4, side=(1, 0, 0), n=8); m.tube([(-2.3, -1.0, 2.35), (-1.7, -1.5, 2.2), (-.9, -1.72, 2.35)], [.05, .07, .04], INK, ink=0, n=10)
-    for a in (-34, -12, 12, 34): t = math.radians(a); m.tube([(-.7, 0, 4.3), (-.7+math.sin(t)*.8, 0, 5.2), (-.7+math.sin(t)*2.0, 0, 5.4-abs(a)*.02)], [.14, .2, .08], '#a8ecff', n=9)
-    for x in (-2.4, 0, 2.2): m.tube([(x, .4, .1), (x*1.1, .4, -.7)], [.1, .03], '#ffffff', n=3)
+    for a in () if solo else (-34, -12, 12, 34): t = math.radians(a); m.tube([(-.7, 0, 4.3), (-.7+math.sin(t)*.8, 0, 5.2), (-.7+math.sin(t)*2.0, 0, 5.4-abs(a)*.02)], [.14, .2, .08], '#a8ecff', n=9)
+    for x in () if solo else (-2.4, 0, 2.2): m.tube([(x, .4, .1), (x*1.1, .4, -.7)], [.1, .03], '#ffffff', n=3)
     return m
-def finger():
+def finger(solo=False):
     m = Model('Finger', .08); S, D = '#ffd2a0', '#f0b27c'; m.tube([(0, 0, 5.8), (0, 0, 4.2), (0, 0, 2.2), (0, 0, .9)], [1.05, 1.0, .92, .78], S, n=12); m.ball((0, 0, .9), (.82, .82, .78), S, ink=.05); m.ball((0, -.62, 1.15), (.5, .26, .66), '#ffeadb', ink=.04)
     for z in (3.0, 3.3, 3.6): m.tube([(-.6, -.82, z), (0, -.98, z-.06), (.6, -.82, z)], [.04]*3, D, ink=0, n=6)
     m.box((.9, .2, 6.6), (4.0, 2.4, 2.0), S, bevel=.6)
     for i in range(3): m.ball((1.05+.95*i, -.6, 5.75), (.6, .9, .72), D, ink=.05)
     m.lathe([(1.7, 0), (1.9, .3), (1.7, .9)], '#ffffff', at=(1.0, .2, 7.4), sq=(1.25, .8), n=8); m.lathe([(1.55, 0), (1.6, 1.4)], '#5f8fff', at=(1.0, .2, 8.1), sq=(1.25, .8), n=5)
-    for i in range(9): a = i*TAU/9; m.tube([(math.cos(a)*1.5, .3, .4+math.sin(a)*1.1), (math.cos(a)*2.4, .3, .4+math.sin(a)*1.8)], [.13, .04], '#ffd84a', n=3, glow=True)
+    for i in range(0 if solo else 9): a = i*TAU/9; m.tube([(math.cos(a)*1.5, .3, .4+math.sin(a)*1.1), (math.cos(a)*2.4, .3, .4+math.sin(a)*1.8)], [.13, .04], '#ffd84a', n=3, glow=True)
     return m
+def game_tools():
+    """게임에서 쓰는 자세. 손에 드는 1·2번은 손잡이 끝이 원점이고 위로 뻗고, 나머지는 바닥이 원점"""
+    h = hammer(False).move((-.5, 0, -2.5)).move(turn=(0, -38, 0)).move(turn=(0, 0, 90)).move((0, 0, 2.7))
+    p = pan(True); d = np.array([3.6, -.4, 4.5])-np.array([-.4, 0, 2.4]); p.move((-3.6, .4, -4.5)).move(turn=(0, 90+math.degrees(math.atan2(d[2], d[0])), 0)).move((0, 0, -.3))
+    b = bowling(True).move((.4, 0, 0), scale=1).floor().move(scale=1.5); q = piano(True).floor().move(scale=1.5)
+    r = rocket(True).move((-.3, 0, -3.2)).move(turn=(0, 52, 0)).floor().move(scale=1.3); w = whale(True).move(turn=(0, 0, 90)).floor().move(scale=2.5); f = finger(True).floor().move(scale=4.2)
+    return dict(tool1=h, tool2=p, tool3=b, tool4=q, tool5=r, tool6=w, tool7=f)
 TOOLS = dict(hammer=hammer, pan=pan, bowling=bowling, piano=piano, rocket=rocket, whale=whale, finger=finger)
 
 # ---------------------------------------------------------------- 메뉴 아이콘
@@ -215,17 +223,30 @@ def stall(title_tool='hammer', c='#ff5f74'):
         x = -4.8+i*1.6; col = c if i % 2 == 0 else '#ffffff'; m.box((x, -.6, 8.2), (1.62, 6.6, .4), col, turn=(16, 0, 0), bevel=.08); m.ball((x, -3.78, 7.15), (.81, .3, .8), col)
     for x, col in ((-3.4, '#5a45e0'), (0, SUN), (3.2, MINT)): m.ball((x, -1.7, 4.1), (.55, .55, .55), col)
     m.box((0, -3.0, 10.4), (8.2, .7, 2.3), '#5b2f22'); m.box((0, -3.35, 10.4), (7.6, .3, 1.75), '#ffe2a0'); return m
-def forge():
+def forge(anvil_too=True):
     m = Model('Forge', .1); B = '#e8604a'; m.box((0, 1, 2.2), (6.4, 4, 4.4), B); m.box((0, 1, 4.6), (7.2, 4.8, .8), CREAM); m.box((0, 1.2, 6.8), (2.8, 2.6, 4), '#d24c3c'); m.box((0, 1.2, 8.9), (3.4, 3.2, .7), CREAM)
     for r in range(3):
         for i in range(5): m.box((-2.6+i*1.3+(r % 2)*.4, -1.05, .7+r*1.35), (1.05, .2, .5), '#ff8468', bevel=.06, ink=.05)
     m.lathe([(1.7, 0), (1.75, 1.2), (1.2, 2.3), (0, 2.7)], '#3a1420', at=(0, -.95, .3), sq=(1, .25), n=14); m.lathe([(1.0, 0), (1.15, .5), (.5, 1.4), (0, 2.0)], '#ff9a2a', at=(0, -1.3, .4), sq=(1, .3), glow=True, n=14, ink=.05); m.lathe([(.55, 0), (.6, .3), (0, 1.1)], '#fff0a0', at=(0, -1.55, .4), sq=(1, .3), glow=True, ink=0)
-    m.box((-1.0, -4.2, .7), (1.8, 1.4, 1.4), '#7a4a34'); m.box((-1.0, -4.2, 1.9), (1.3, 1.1, 1.0), '#6d80a6'); m.box((-1.0, -4.2, 2.75), (3.2, 1.5, .8), '#8fa3c4'); m.lathe([(.42, 0), (.3, .7), (0, 1.5)], '#8fa3c4', at=(-2.5, -4.2, 2.85), turn=(0, -90, 0), n=10); return m
+    if anvil_too: m.box((-1.0, -4.2, .7), (1.8, 1.4, 1.4), '#7a4a34'); m.box((-1.0, -4.2, 1.9), (1.3, 1.1, 1.0), '#6d80a6'); m.box((-1.0, -4.2, 2.75), (3.2, 1.5, .8), '#8fa3c4'); m.lathe([(.42, 0), (.3, .7), (0, 1.5)], '#8fa3c4', at=(-2.5, -4.2, 2.85), turn=(0, -90, 0), n=10)
+    return m
 def fence(n=4):
     m = Model('Fence', .08)
     for i in range(n+1): m.box((i*3.2, 0, 1.4), (.75, .75, 2.8), CREAM, bevel=.1); smooth_egg(m, (i*3.2, 0, 2.7), .52, SUN)
     for z in (.9, 1.95): m.box((n*1.6, 0, z), (n*3.2, .32, .5), '#ffffff', bevel=.08)
     return m
+def stump():
+    m = Model('Stump', .1); m.lathe([(1.7, 0), (1.45, .5), (1.4, 1.6)], '#9a5a34', n=8); m.lathe([(0, 0), (1.3, .02), (1.3, .12)], '#ffd9a0', at=(0, 0, 1.55), n=5, ink=0); return m
+def anvil_top():
+    """색을 등급에 따라 바꾸는 모루"""
+    m = Model('AnvilTop', .1); m.box((0, 0, .5), (1.7, 1.4, 1.1), '#ffffff'); m.box((.2, 0, 1.45), (4.0, 1.9, 1.0), '#ffffff'); m.lathe([(.5, 0), (.36, .9), (0, 1.9)], '#ffffff', at=(-1.7, 0, 1.55), turn=(0, -90, 0), n=10); return m
+def arch():
+    """목장 입구: 기둥과 간판"""
+    m = Model('Arch', .12)
+    for x in (-1, 1): m.lathe([(1.1, 0), (.8, .6), (.75, 10)], '#d98f45', at=(x*7, 0, 0), n=8); m.box((x*7, 0, 10.2), (2.2, 2.2, .7), CREAM); smooth_egg(m, (x*7, 0, 10.4), 1.15, SUN); [m.ball((x*7+s*.36, -1.12, 12.0), (.12, .1, .18), INK, ink=0) for s in (-1, 1)]
+    m.box((0, 0, 9.0), (13.4, .9, 3.6), '#8a4b2c', bevel=.3); m.box((0, -.42, 9.0), (12.6, .3, 2.9), '#ffe2a0', bevel=.12, ink=.05); m.box((0, .42, 9.0), (12.6, .3, 2.9), '#2b1a4d', bevel=.12, ink=.05)
+    for x in (-4.6, 4.6): m.tube([(x, 0, 10.7), (x, 0, 11.6)], [.16, .16], '#8fa3c4', n=3)
+    m.box((0, 0, 11.7), (14, .7, .7), '#d98f45', bevel=.15); return m
 def altar():
     m = Model('Altar', .1); m.lathe([(0, 0), (5.2, .02), (5.4, .3), (5.4, .7), (5.1, .95), (0, .95)], SUN, n=20, seg=40); m.lathe([(0, 0), (4.4, .02), (4.4, .3), (0, .3)], '#ff5f74', at=(0, 0, .85), n=10, seg=40, ink=0); m.lathe([(0, 0), (3.3, .02), (3.3, .3), (0, .3)], CREAM, at=(0, 0, .95), n=10, seg=40, ink=0)
     for i in range(12): a = i*TAU/12; m.ball((math.cos(a)*4.85, math.sin(a)*4.85, 1.05), .34, '#fff2a0', glow=True)

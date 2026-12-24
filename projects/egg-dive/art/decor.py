@@ -106,6 +106,8 @@ def ledge(i):
     for k in range(8): m.ball((-13+k*3.7, -4.7, -.2), (1.9, .7, 1.0+.5*rng.random()), b, ink=.1) if i not in (3, 6, 7) else m.box((-13+k*3.7, -4.6, -1.4), (2.6, .7, 1.5), b if k % 2 else a, bevel=.2, ink=.1)
     for k in range(6): m.lathe([(1.5, 0), (1.0, 1.6), (0, 3.4)], a, at=(-12+k*4.7+rng.uniform(-.6, .6), rng.uniform(-2, 2), -2.4), turn=(180, 0, 0), n=5, seg=8, smooth=False)
     return m
+def star_sign():
+    m = Model('StarSign', .12); m.slab(star_pts(2.4, 1.1), .9, '#ffe27a', at=(0, 0, 2.4), glow=True); return m
 def nest():
     m = Model('nest', .12)
     for i in range(26): a = i*TAU/13+i*.04; m.box((math.cos(a)*6.4, math.sin(a)*6.4, .8+(i//13)*1.3), (4.4, 1.1, 1.1), ['#d99a4e', '#b8743a', '#e8b46a'][i % 3], turn=((i*13) % 16-8, (i*7) % 14-7, math.degrees(a)+90+(i % 5)*5-10), bevel=.15)
@@ -115,4 +117,4 @@ def nest():
 DECOR = {f.__name__: f for f in (l1_root, l1_acorn, l1_fossil, l2_tall, l2_cluster, l2_lamp, l3_cluster, l3_cart, l3_geode, l4_coral, l4_fish, l4_wheel, l5_fall, l5_rock, l5_grill, l6_column, l6_head, l6_torch, l7_planet1, l7_planet2, l7_astro, l7_stars, nest)}
 DECOR.update({f'ledge{i}': (lambda i=i: ledge(i)) for i in range(1, 8)})
 TOWN = dict(tower1=lambda: tower(26, 9, CORAL, seed=1), tower2=lambda: tower(18, 8, '#7d6bff', '#ffd9b0', seed=2, chimney=False), tower3=lambda: tower(34, 10, '#ffb23e', '#c9f0ff', seed=3), tower4=lambda: tower(22, 8, '#ff6f91', '#ffe9a8', seed=4, chimney=False), tower5=lambda: tower(29, 9, '#35b8d6', '#ffc9d8', seed=5),
-    carton1=lambda: carton(7, seed=1), carton2=lambda: carton(7, seed=2), stall_red=lambda: stall(), stall_blue=lambda: stall(c='#3f8bff'), forge=forge, fence=lambda: fence(4), altar=altar, tree=tree, tree2=lambda: tree('#ff9ac0'), crate=crate, belt=lambda: belt(9), sign_hammer=lambda: hammer(False), boss_yell=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))
+    carton1=lambda: carton(7, seed=1), carton2=lambda: carton(7, seed=2), stall_red=lambda: stall(), stall_blue=lambda: stall(c='#3f8bff'), forge=lambda: forge(False), stump=stump, anvil_top=anvil_top, arch=arch, star_sign=star_sign, fence=lambda: fence(4), altar=altar, tree=tree, tree2=lambda: tree('#ff9ac0'), crate=crate, belt=lambda: belt(9), boss_yell=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))

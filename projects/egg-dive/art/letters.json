@@ -1,0 +1,20 @@
+{
+ "style": {
+  "name": {"size": 46, "ink": 9, "fill": ["#ffffff", "#ffffff"]},
+  "btn": {"size": 56, "ink": 10, "fill": ["#ffffff", "#ffffff"]},
+  "title": {"size": 76, "ink": 13, "fill": ["#ffffff", "#ffe9b0"]},
+  "sfx": {"size": 150, "ink": 24, "fill": ["#fff27a", "#ff9a1e"], "rim": "#ffffff"},
+  "sfxred": {"size": 150, "ink": 24, "fill": ["#ff9a8a", "#ff2f4a"], "rim": "#ffffff"},
+  "sfxblue": {"size": 130, "ink": 22, "fill": ["#ffffff", "#8fe0ff"], "rim": "#ffffff"},
+  "logo": {"size": 230, "ink": 34, "fill": ["#fff27a", "#ff8a1e"], "rim": "#ffffff"}
+ },
+ "items": {
+  "b_smash": ["btn", "내리쳐!", 84], "b_lift": ["btn", "망치 들기!", 74], "b_anvil": ["btn", "모루 강화"], "b_auto": ["btn", "자동"], "b_on": ["btn", "켜짐"], "b_off": ["btn", "꺼짐"], "b_get": ["btn", "받기!"], "b_using": ["btn", "사용 중"], "b_use": ["btn", "사용하기"], "b_start": ["btn", "출근하기!"], "b_skip": ["btn", "건너뛰기"], "b_tap": ["btn", "탭!"], "b_sellrest": ["btn", "남는 펫 팔기"],
+  "m_index": ["name", "도감"], "m_bag": ["name", "펫"], "m_treasure": ["name", "보물"], "m_settings": ["name", "설정"], "m_boss": ["name", "꼬 사장 무전"], "m_new": ["name", "새 펫!"],
+  "t_hammer": ["title", "망치 공방"], "t_trail": ["title", "꼬리빛 가게"], "t_index": ["title", "알 도감"], "t_bag": ["title", "내 펫"], "t_treasure": ["title", "보물 창고"], "t_settings": ["title", "설정"], "t_offline": ["title", "다녀오셨어요!"], "t_ready": ["title", "준비 끝!"],
+  "g_1": ["sfxblue", "빗맞음…", 104], "g_2": ["sfx", "좋아!", 124], "g_3": ["sfx", "훌륭해!", 124], "g_4": ["sfx", "완벽해!!"], "g_5": ["sfxred", "신의 한 방!!!"],
+  "r_1": ["sfxblue", "일반", 104], "r_2": ["sfx", "고급!", 116], "r_3": ["sfxblue", "희귀!!"], "r_4": ["sfxred", "영웅!!"], "r_5": ["sfx", "전 설 !!", 170],
+  "x_bang": ["sfxred", "쾅!!", 210], "x_boom": ["sfx", "콰과광!!", 190], "x_crack": ["sfx", "쩌적!!"], "x_tumble": ["sfx", "와르르르!!"], "x_snore": ["sfxblue", "드르렁~"], "x_yell": ["sfxblue", "야!!", 190], "x_alba": ["sfx", "알바!!!", 170], "x_poke": ["sfxblue", "톡."], "x_spin": ["sfxblue", "빙글빙글~", 110], "x_record": ["sfx", "신기록!!"], "x_heart": ["sfxred", "두근!", 110], "x_new": ["sfx", "새로운 층!!", 120], "x_found": ["sfx", "보물 발견!!", 130], "x_whale": ["sfxblue", "고래다아아!!", 120], "x_launch": ["sfxred", "발사!!"], "x_strike": ["sfx", "스트라이크!!", 120], "x_piano": ["sfxblue", "♪ 도레미파…솔?", 90], "x_grow": ["sfxred", "쿵!", 170],
+  "logo": ["logo", "에그 다이브"], "logo_sub": ["title", "꼬 사장의 알바생"]
+ }
+}

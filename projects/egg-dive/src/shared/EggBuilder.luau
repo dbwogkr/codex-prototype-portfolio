@@ -1,5 +1,6 @@
 --!strict
 -- 층마다 다른 알 7종 + 처음 내리치는 새하얀 알(0번)
+local Art = require(script.Parent.Art)
 local Config = require(script.Parent.Config)
 local Kit = require(script.Parent.Kit)
 
@@ -8,9 +9,14 @@ local V = Vector3.new
 local NEON = Enum.Material.Neon
 
 EggBuilder.Height = 5.2
+local KINDS = { [0] = "plain", "moss", "shroom", "crystal", "lake", "lava", "ruin", "star" }
 
 -- 높이 y 에서의 알 반지름 (아래쪽이 통통한 두 타원체를 겹친 모양)
 function EggBuilder.radiusAt(y: number): number
+	if Art.ready() then -- 조각을 쌓은 알
+		local t = math.clamp(y / 5.4, 0.02, 0.98)
+		return 2.05 * math.sin(math.pi * t ^ 0.82) ^ 0.72 + 0.24
+	end
 	local low = 1 - ((y - 2.15) / 2.15) ^ 2
 	local high = 1 - ((y - 2.7) / 2.5) ^ 2
 	return math.max(if low > 0 then 2.1 * math.sqrt(low) else 0, if high > 0 then 1.88 * math.sqrt(high) else 0)
@@ -90,7 +96,11 @@ local DECOR: { [number]: (k: any, l: any) -> () } = {
 	end,
 }
 
-function EggBuilder.build(layer: number, scale: number?): Model
+-- face: "sleep"(자는 얼굴) 또는 "shock"(놀란 얼굴)
+function EggBuilder.build(layer: number, scale: number?, face: string?): Model
+	if Art.ready() then
+		return Art.model(`egg_{KINDS[layer]}_{face or "sleep"}`, { scale = scale }) :: Model
+	end
 	local k = Kit.new("Egg", nil, nil, scale)
 	local l = Config.Layers[layer]
 	local base = if layer == 0 then Color3.fromRGB(250, 246, 236) elseif layer == 2 then l.eggB else l.eggA

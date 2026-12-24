@@ -181,35 +181,39 @@ function WorldArt.build(parent)
 		k.origin = CFrame.identity
 	end
 	-- 달걀판 벽
-	for i = 0, 53 do
-		local a = math.rad(i * 360 / 54)
-		put(root, if i % 2 == 0 then "carton1" else "carton2", CFrame.new(math.sin(a) * 152, 0, math.cos(a) * 152) * CFrame.Angles(0, a, 0))
+	for i = 0, 48 do
+		local a = math.rad(i * 360 / 49)
+		put(root, if i % 2 == 0 then "carton1" else "carton2", CFrame.new(math.sin(a) * 138, 0, math.cos(a) * 138) * CFrame.Angles(0, a, 0))
 	end
 	for i = 0, 35 do
 		local a = math.rad(i * 10)
-		local wall = solid(k, V(28, 60, 2), Vector3.zero)
-		wall.CFrame = CFrame.Angles(0, a, 0) * CFrame.new(0, 28, 150)
+		local wall = solid(k, V(25, 60, 2), Vector3.zero)
+		wall.CFrame = CFrame.Angles(0, a, 0) * CFrame.new(0, 28, 136)
 		wall.Name = "Border"
 	end
 	-- 알 공장 건물: 두 겹
 	local rng = Random.new(11)
-	for i = 0, 25 do
-		local a = math.rad(i * 360 / 26 + rng:NextNumber(-3, 3))
-		local r = if i % 2 == 0 then 176 else 204
-		put(root, `tower{i % 5 + 1}`, CFrame.new(math.sin(a) * r, 0, math.cos(a) * r) * CFrame.Angles(0, a + math.rad(rng:NextNumber(-12, 12)), 0), rng:NextNumber(1, 1.35))
+	for i = 0, 43 do
+		local a = math.rad(i * 360 / 44 + rng:NextNumber(-1.5, 1.5))
+		local r = if i % 2 == 0 then 156 else 182
+		put(root, `tower{i % 5 + 1}`, CFrame.new(math.sin(a) * r, 0, math.cos(a) * r) * CFrame.Angles(0, a + math.rad(rng:NextNumber(-12, 12)), 0), if i % 2 == 0 then rng:NextNumber(1.15, 1.5) else rng:NextNumber(1.6, 2.1))
 	end
-	for i = 0, 5 do
-		local a = math.rad(i * 60 + 12)
-		put(root, "belt", CFrame.new(math.sin(a) * 162, 24 + i % 3 * 5, math.cos(a) * 162) * CFrame.Angles(0, a, math.rad(i % 2 * 8 - 4)), 1.5)
+	for i = 0, 11 do
+		local a = math.rad(i * 30 + 12)
+		put(root, "belt", CFrame.new(math.sin(a) * 146, 17 + i % 3 * 6, math.cos(a) * 146) * CFrame.Angles(0, a, math.rad(i % 2 * 8 - 4)), 1.4)
 	end
 	-- 목장 사이의 나무와 상자
 	for i = 0, 5 do
 		local a = math.rad(i * 60 + 30)
 		for j = -1, 1 do
-			local cf = CFrame.Angles(0, a, 0) * CFrame.new(j * 9, 0, 128 + math.abs(j) * 8)
+			local cf = CFrame.Angles(0, a, 0) * CFrame.new(j * 9, 0, 116 + math.abs(j) * 8)
 			put(root, if (i + j) % 2 == 0 then "tree" else "tree2", cf * CFrame.Angles(0, i + j, 0), 1.1 + (j + 1) * 0.15)
 		end
-		put(root, "crate", CFrame.Angles(0, a, 0) * CFrame.new(-4, 0, 112) * CFrame.Angles(0, i, 0), 1.2)
+		put(root, "crate", CFrame.Angles(0, a, 0) * CFrame.new(-4, 0, 102) * CFrame.Angles(0, i, 0), 1.2)
+		-- 광장 둘레의 알 상자와 별 간판
+		local rim = CFrame.Angles(0, math.rad(i * 60 + 11), 0)
+		put(root, "crate", rim * CFrame.new(0, 0.2, 31) * CFrame.Angles(0, i * 1.3, 0), 1.1)
+		put(root, "star_sign", CFrame.Angles(0, math.rad(i * 60 - 11), 0) * CFrame.new(0, 0.2, 31), 0.8)
 	end
 	local plots = Instance.new("Folder")
 	plots.Name = "Plots"

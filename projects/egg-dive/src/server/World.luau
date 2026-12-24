@@ -1,0 +1,284 @@
+--!strict
+-- 마을 맵. 완성 파일에는 미리 만들어진 맵이 들어 있고, 없으면 이 코드가 같은 맵을 만듭니다.
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Kit = require(Shared:WaitForChild("Kit"))
+local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
+
+local World = {}
+local V = Vector3.new
+local function C(r: number, g: number, b: number)
+	return Color3.fromRGB(r, g, b)
+end
+local GRASS, GRASS2, PATH = C(126, 206, 96), C(142, 218, 108), C(238, 218, 176)
+local WOOD, WOOD2, CREAM = C(176, 122, 78), C(142, 94, 60), C(255, 246, 226)
+local ACCENTS = { C(255, 120, 130), C(255, 180, 70), C(110, 200, 120), C(90, 185, 255), C(175, 140, 255), C(255, 140, 210) }
+local NEON = Enum.Material.Neon
+
+local function label(part: BasePart, face: Enum.NormalId, text: string, color: Color3, size: number)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Label"
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0
+	local t = Instance.new("TextLabel")
+	t.Name = "Text"
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(1, 1)
+	t.FontFace = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.ExtraBold)
+	t.Text = text
+	t.TextColor3 = color
+	t.TextSize = size
+	t.TextWrapped = true
+	t.Parent = gui
+	local s = Instance.new("UIStroke")
+	s.Color = C(70, 42, 30)
+	s.Thickness = 3
+	s.Parent = t
+	gui.Parent = part
+	return t
+end
+
+local function tree(k: any, x: number, z: number, scale: number, leaf: Color3)
+	k:cyl(V(1.6, 7, 1.6) * scale, V(x, 3.5 * scale, z), WOOD2, { collide = true })
+	k:ball(V(8, 6.5, 8) * scale, V(x, 9 * scale, z), leaf)
+	k:ball(V(6, 5, 6) * scale, V(x + 2.4 * scale, 11 * scale, z + 0.8 * scale), leaf:Lerp(Color3.new(1, 1, 1), 0.14))
+	k:ball(V(5, 4, 5) * scale, V(x - 2.6 * scale, 10.6 * scale, z - scale), leaf:Lerp(Color3.new(1, 1, 1), 0.07))
+end
+
+local function flower(k: any, x: number, z: number, color: Color3)
+	k:block(V(0.16, 0.9, 0.16), V(x, 0.45, z), C(80, 160, 70), { shadow = false })
+	k:ball(V(0.95, 0.4, 0.95), V(x, 0.95, z), color, { shadow = false })
+	k:ball(V(0.4, 0.3, 0.4), V(x, 1.14, z), C(255, 235, 130), { shadow = false })
+end
+
+local function lamp(k: any, x: number, z: number)
+	k:cyl(V(0.5, 7, 0.5), V(x, 3.5, z), WOOD2)
+	k:ball(V(1.7, 1.9, 1.7), V(x, 7.5, z), C(255, 232, 150), { mat = NEON })
+	k:cyl(V(2, 0.35, 2), V(x, 8.5, z), WOOD)
+end
+
+local function stall(k: any, name: string, title: string, color: Color3)
+	k:block(V(17, 0.6, 9), V(0, 0.3, 0), WOOD, { collide = true })
+	k:block(V(16, 3.2, 2), V(0, 2.2, -2.8), CREAM, { collide = true })
+	k:block(V(17, 0.5, 2.8), V(0, 4, -2.8), WOOD, { collide = true })
+	k:block(V(16, 9, 0.6), V(0, 4.8, 3.6), WOOD2, { collide = true })
+	k:pair(function(s)
+		k:block(V(0.8, 10, 0.8), V(s * 7.8, 5, -3.6), CREAM, { collide = true })
+	end)
+	for i = 0, 7 do
+		k:block(V(2.2, 0.5, 9.4), V(-7.7 + i * 2.2, 10.2, -0.6), if i % 2 == 0 then color else CREAM, { rot = V(-14, 0, 0) })
+		k:ball(V(2.2, 1.3, 1), V(-7.7 + i * 2.2, 8.95, -5.2), if i % 2 == 0 then color else CREAM)
+	end
+	local sign = k:block(V(12, 2.9, 0.6), V(0, 13, -2.6), WOOD)
+	label(sign, Enum.NormalId.Front, title, C(255, 250, 230), 88)
+	local pad = k:cyl(V(12, 0.3, 12), V(0, 0.22, -11), color, { mat = NEON, trans = 0.35, shadow = false })
+	pad.Name = name
+	k:cyl(V(13.4, 0.24, 13.4), V(0, 0.16, -11), Color3.new(1, 1, 1), { shadow = false })
+end
+
+local function buildPlot(parent: Instance, index: number): Model
+	-- 7번째부터는 바깥 줄에 만들어, 서버 인원이 많아도 자리가 모자라지 않게 합니다.
+	local ring, spot = (index - 1) // Config.MaxPlots, (index - 1) % Config.MaxPlots
+	local angle = math.rad(spot * 60 + (if ring % 2 == 1 then 30 else 0))
+	local radius = 92 + ring * 80
+	local at = CFrame.new(math.sin(angle) * radius, 0, math.cos(angle) * radius) * CFrame.Angles(0, angle, 0)
+	local k = Kit.new(`Plot{index}`, parent, at)
+	local accent = ACCENTS[(index - 1) % #ACCENTS + 1]
+	-- 로컬 좌표: -Z 가 마을 중심 방향
+	k:block(V(58, 0.5, 52), V(0, 0.05, 0), GRASS2:Lerp(Color3.new(1, 1, 1), 0.12), { collide = true })
+	for x = -26, 26, 6.5 do
+		for _, z in { 25, if math.abs(x) > 8 then -25 else nil } do
+			k:block(V(0.9, 3.4, 0.9), V(x, 1.7, z), CREAM, { collide = true })
+			k:ball(V(1.2, 1.2, 1.2), V(x, 3.6, z), accent)
+		end
+	end
+	for z = -18.5, 18.5, 6.166 do
+		k:pair(function(s)
+			k:block(V(0.9, 3.4, 0.9), V(s * 28.4, 1.7, z), CREAM, { collide = true })
+			k:ball(V(1.2, 1.2, 1.2), V(s * 28.4, 3.6, z), accent)
+		end)
+	end
+	for _, y in { 1.2, 2.4 } do
+		k:block(V(57, 0.5, 0.4), V(0, y, 25), CREAM, { collide = true })
+		k:pair(function(s)
+			k:block(V(0.4, 0.5, 50), V(s * 28.4, y, 0), CREAM, { collide = true })
+			k:block(V(18, 0.5, 0.4), V(s * 19, y, -25), CREAM, { collide = true })
+		end)
+	end
+	-- 입구 아치와 주인 이름
+	k:pair(function(s)
+		k:cyl(V(1.5, 13, 1.5), V(s * 9.4, 6.5, -25), WOOD, { collide = true })
+		k:ball(V(2.6, 2.6, 2.6), V(s * 9.4, 13.4, -25), accent)
+	end)
+	local sign = k:block(V(18, 4.2, 0.9), V(0, 11.4, -25), WOOD)
+	sign.Name = "Sign"
+	label(sign, Enum.NormalId.Front, "빈 목장", C(255, 250, 230), 74)
+	local back = k:block(V(17.4, 3.6, 0.2), V(0, 11.4, -24.5), WOOD2)
+	back.Name = "SignBack"
+	label(back, Enum.NormalId.Back, "", C(150, 255, 150), 66)
+	-- 내리치는 자리
+	local altar = k:cyl(V(13, 0.5, 13), V(-15, 0.4, -12), C(255, 238, 190), { collide = true })
+	altar.Name = "AltarBase"
+	k:cyl(V(10.5, 0.3, 10.5), V(-15, 0.65, -12), accent)
+	k:cyl(V(8, 0.3, 8), V(-15, 0.75, -12), CREAM)
+	for i = 0, 7 do
+		local a = math.rad(i * 45)
+		k:ball(V(1, 1, 1), V(-15 + math.cos(a) * 6.1, 0.85, -12 + math.sin(a) * 6.1), C(255, 220, 110), { mat = NEON })
+	end
+	-- 훈련장: 모루와 화덕
+	k:cyl(V(15, 0.4, 15), V(15, 0.35, -12), C(196, 180, 160), { collide = true })
+	local ring2 = k:cyl(V(13, 0.3, 13), V(15, 0.45, -12), C(255, 196, 90), { mat = NEON, trans = 0.45, shadow = false })
+	ring2.Name = "TrainRing"
+	k:block(V(3.4, 1.2, 2.4), V(15, 1.1, -11), WOOD2, { collide = true })
+	local anvil = k:block(V(2.2, 1.1, 1.6), V(15, 2.2, -11), Config.Anvils[1].color, { collide = true })
+	anvil.Name = "AnvilNeck"
+	local top = k:block(V(4.6, 1, 2.2), V(15, 3.2, -11), Config.Anvils[1].color, { collide = true })
+	top.Name = "AnvilTop"
+	local horn = k:ball(V(2.6, 0.9, 1.7), V(12.4, 3.2, -11), Config.Anvils[1].color)
+	horn.Name = "AnvilHorn"
+	k:block(V(7, 6, 4.4), V(20.5, 3.2, -4), C(196, 92, 76), { collide = true })
+	k:block(V(3.6, 2.8, 0.6), V(20.5, 2.4, -6), C(60, 34, 34))
+	k:ball(V(2.8, 2, 0.8), V(20.5, 2, -6.1), C(255, 150, 50), { mat = NEON })
+	k:block(V(7.8, 0.9, 5.2), V(20.5, 6.5, -4), CREAM, { collide = true })
+	k:block(V(3, 5, 3), V(20.5, 9, -3.6), C(176, 80, 68), { collide = true })
+	-- 표식: 코드가 위치를 찾을 때 씁니다.
+	for name, pos in { Altar = V(-15, 0.9, -12), Train = V(15, 0.6, -15), Ranch = V(0, 0.35, 10), Spawn = V(0, 3.2, -14) } do
+		local m = k:block(V(1, 1, 1), pos, accent, { trans = 1, shadow = false })
+		m.Name = name
+	end
+	flower(k, -25, -21, accent)
+	flower(k, -23, -22.5, C(255, 255, 255))
+	flower(k, 25, -21, C(255, 255, 255))
+	flower(k, 23, 22, accent)
+	local model = k:finish()
+	model:SetAttribute("OwnerId", 0)
+	return model
+end
+
+function World.build(parent: Instance): Model
+	local k = Kit.new("Map", parent)
+	k:cyl(V(620, 4, 620), V(0, -2.2, 0), GRASS, { collide = true, shadow = false })
+	k:cyl(V(660, 10, 660), V(0, -9.3, 0), C(150, 108, 74), { shadow = false })
+	-- 길: 가운데 광장과 목장으로 가는 길
+	k:cyl(V(64, 0.3, 64), V(0, -0.1, 0), PATH, { collide = true, shadow = false })
+	k:cyl(V(52, 0.3, 52), V(0, -0.04, 0), C(250, 234, 198), { collide = true, shadow = false })
+	for i = 0, 5 do
+		k:block(V(11, 0.3, 46), Vector3.zero, PATH, { shadow = false }).CFrame = CFrame.Angles(0, math.rad(i * 60), 0) * CFrame.new(0, -0.08, 50)
+	end
+	-- 광장 한가운데: 거대한 알과 둥지
+	for i = 0, 17 do
+		local a = math.rad(i * 20)
+		k:block(V(7.4, 1.8, 2), V(math.cos(a) * 10.5, 1 + (i % 3) * 0.7, math.sin(a) * 10.5), if i % 2 == 0 then WOOD else C(204, 154, 98), { rot = V((i % 3) * 8, 90 - i * 20 + (i % 2) * 14, 8 - (i % 4) * 5), collide = true })
+	end
+	k:cyl(V(19, 1.6, 19), V(0, 0.8, 0), C(228, 190, 120), { collide = true })
+	local egg = EggBuilder.build(7, 3.3)
+	egg.Name = "GiantEgg"
+	egg:PivotTo(CFrame.new(0, 1.2, 0))
+	egg.Parent = k.model
+	-- 가게
+	for i, shop in { { "HammerPad", "망치 공방", C(255, 110, 120) }, { "TrailPad", "꼬리빛 가게", C(110, 170, 255) } } do
+		local a = math.rad(if i == 1 then 30 else 330)
+		k.origin = CFrame.new(math.sin(a) * 46, 0, math.cos(a) * 46) * CFrame.Angles(0, a, 0)
+		stall(k, shop[1] :: string, shop[2] :: string, shop[3] :: Color3)
+	end
+	k.origin = CFrame.identity
+	for i = 0, 5 do
+		local a = math.rad(i * 60 + 11)
+		lamp(k, math.cos(a) * 34, math.sin(a) * 34)
+	end
+	-- 풍경: 나무, 꽃, 언덕, 구름
+	local rng = Random.new(7)
+	local leaves = { C(96, 190, 92), C(120, 206, 96), C(255, 170, 190), C(86, 176, 128) }
+	for i = 0, 35 do
+		local a = math.rad(i * 10 + 4)
+		local r = 158 + rng:NextNumber(0, 34)
+		tree(k, math.sin(a) * r, math.cos(a) * r, rng:NextNumber(0.9, 1.7), leaves[i % 4 + 1])
+	end
+	for i = 0, 5 do
+		local a = math.rad(i * 60 + 30)
+		tree(k, math.sin(a) * 122, math.cos(a) * 122, 1.15, leaves[i % 4 + 1])
+	end
+	local petals = { C(255, 150, 170), C(255, 255, 255), C(255, 210, 90), C(170, 160, 255) }
+	for i = 1, 70 do
+		local a, r = rng:NextNumber(0, math.pi * 2), rng:NextNumber(126, 154)
+		flower(k, math.sin(a) * r, math.cos(a) * r, petals[i % 4 + 1])
+	end
+	for i = 0, 13 do
+		local a = math.rad(i * 360 / 14)
+		local w = rng:NextNumber(90, 130)
+		k:ball(V(w, rng:NextNumber(50, 90), w), V(math.sin(a) * 268, -6, math.cos(a) * 268), GRASS:Lerp(C(90, 170, 150), rng:NextNumber(0, 0.7)), { shadow = false })
+	end
+	for _ = 1, 16 do
+		local a, r, y = rng:NextNumber(0, math.pi * 2), rng:NextNumber(150, 330), rng:NextNumber(85, 135)
+		local x, z = math.sin(a) * r, math.cos(a) * r
+		for j = -1, 1 do
+			local s = if j == 0 then 26 else 17
+			k:ball(V(s * 1.4, s * 0.75, s), V(x + j * 15, y - math.abs(j) * 2.5, z), C(232, 241, 250), { mat = NEON, shadow = false })
+		end
+	end
+	-- 마을 밖으로 떨어지지 않게 막는 투명한 벽
+	for i = 0, 35 do
+		local a = math.rad(i * 10)
+		local wall = k:block(V(38, 60, 2), Vector3.zero, WOOD, { trans = 1, collide = true, shadow = false })
+		wall.CFrame = CFrame.Angles(0, a, 0) * CFrame.new(0, 28, 206)
+		wall.Name = "Border"
+	end
+	local plots = Instance.new("Folder")
+	plots.Name = "Plots"
+	plots.Parent = k.model
+	for i = 1, Config.MaxPlots do
+		buildPlot(plots, i)
+	end
+	return k:finish()
+end
+
+function World.start()
+	local map = Workspace:FindFirstChild("Map") or World.build(Workspace)
+	World.map = map
+	World.plots = map:FindFirstChild("Plots") :: Folder
+end
+
+-- 비어 있는 목장을 찾고, 모두 찼으면 바깥 줄에 새로 만듭니다.
+function World.claim(player: Player): Model
+	local i = 1
+	while true do
+		local plot = World.plots:FindFirstChild(`Plot{i}`) or buildPlot(World.plots, i)
+		if plot:GetAttribute("OwnerId") == 0 then
+			plot:SetAttribute("OwnerId", player.UserId)
+			plot.Sign.Label.Text.Text = `{player.DisplayName}의 목장`
+			return plot
+		end
+		i += 1
+	end
+end
+
+function World.release(plot: Model)
+	plot:SetAttribute("OwnerId", 0)
+	plot:SetAttribute("Pets", nil)
+	World.setAnvil(plot, 1)
+	local p = plot :: any
+	p.Sign.Label.Text.Text = "빈 목장"
+	p.SignBack.Label.Text.Text = ""
+end
+
+function World.setRate(plot: Model, text: string)
+	(plot :: any).SignBack.Label.Text.Text = text
+end
+
+function World.setAnvil(plot: Model, tier: number)
+	for _, name in { "AnvilNeck", "AnvilTop", "AnvilHorn" } do
+		local part = plot:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = Config.Anvils[tier].color
+			part.Material = if tier >= 5 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		end
+	end
+end
+
+World.map = nil :: any
+World.plots = nil :: any
+return World

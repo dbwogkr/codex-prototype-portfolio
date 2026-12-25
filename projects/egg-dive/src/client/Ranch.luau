@@ -9,6 +9,7 @@ local Format = require(Shared:WaitForChild("Format"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
 local PetBuilder = require(Shared:WaitForChild("PetBuilder"))
 local Hatch = require(script.Parent:WaitForChild("Hatch"))
+local Props = require(script.Parent:WaitForChild("Props"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local Ranch = { plots = {} }
@@ -47,8 +48,7 @@ local function rebuild(entry)
 			model.Parent = folder
 			reuse = { key = key, pet = pet, model = model, scale = scale, pos = nil, angle = math.random() * 6, phase = math.random() * 6, rest = math.random() * 2 }
 		end
-		local column, row = (i - 1) % 5, (i - 1) // 5
-		reuse.home = V(-19 + column * 9.5 + (row % 2) * 3, 0, 15 - row * 8.5)
+		reuse.home = V(pet[5], 0, pet[6])
 		reuse.pos = reuse.pos or reuse.home
 		reuse.target = reuse.target or reuse.home
 		pets[i] = reuse
@@ -59,16 +59,41 @@ local function rebuild(entry)
 	entry.pets = pets
 end
 
+-- 보물 제단: 찾은 보물만 받침대 위에 올립니다.
+local function showTreasures(entry)
+	local found = entry.plot:GetAttribute("Treasures") or ""
+	for i in Config.Treasures do
+		local have = string.sub(found, i, i) == "1"
+		if have and not entry.treasures[i] then
+			local model = Props.treasure(i)
+			model.Parent = folder
+			entry.treasures[i] = model
+		elseif not have and entry.treasures[i] then
+			entry.treasures[i]:Destroy()
+			entry.treasures[i] = nil
+		end
+		local stand = entry.plot:WaitForChild(`Stand{i}`)
+		stand.Label.Text.Text = if have then "" else "?"
+		if entry.treasures[i] then
+			entry.treasures[i]:PivotTo(stand.CFrame * CFrame.new(0, stand.Size.Y / 2 + 0.6, 0))
+		end
+	end
+end
+
 local function watch(plot)
 	if Ranch.plots[plot] then
 		return
 	end
-	local entry = { plot = plot, pets = {}, base = plot:WaitForChild("Ranch").CFrame, tick = math.random(0, 3) }
+	local entry = { plot = plot, pets = {}, treasures = {}, base = plot:WaitForChild("Ranch").CFrame, tick = math.random(0, 3) }
 	Ranch.plots[plot] = entry
 	plot:GetAttributeChangedSignal("Pets"):Connect(function()
 		rebuild(entry)
 	end)
 	rebuild(entry)
+	plot:GetAttributeChangedSignal("Treasures"):Connect(function()
+		showTreasures(entry)
+	end)
+	showTreasures(entry)
 end
 
 local function move(entry, dt)
@@ -77,7 +102,7 @@ local function move(entry, dt)
 		if p.rest > 0 then
 			p.rest -= dt
 			if p.rest <= 0 then
-				p.target = p.home + V(math.random(-5, 5), 0, math.random(-4, 4))
+				p.target = p.home + V(math.random(-4, 4), 0, math.random(-3, 3))
 			end
 		else
 			local delta = p.target - p.pos

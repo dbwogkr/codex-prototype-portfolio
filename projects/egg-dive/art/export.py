@@ -21,7 +21,7 @@ def mesh(pieces, hull=False):
     for p in pieces:
         v = p['v']; F = [t for f in p['f'] for t in tris(f, v)]; F = np.array(F, int)
         a, b, c = v[F[:, 0]], v[F[:, 1]], v[F[:, 2]]; fn = np.cross(b-a, c-a); L = np.linalg.norm(fn, axis=1, keepdims=True); ok = L[:, 0] > 1e-9; F, fn, L = F[ok], fn[ok], L[ok]
-        vn = np.zeros_like(v); [np.add.at(vn, F[:, k], fn) for k in range(3)]; vn /= np.linalg.norm(vn, axis=1, keepdims=True)+1e-12; base = len(P) and sum(len(x) for x in P)
+        vn = np.zeros_like(v); [np.add.at(vn, F[:, k], fn) for k in range(3)]; vn /= np.linalg.norm(vn, axis=1, keepdims=True)+1e-12; flat = np.linalg.norm(vn, axis=1) < .5; away = v[flat]-v.mean(0)+(0, 0, 1e-6); vn[flat] = away/np.linalg.norm(away, axis=1, keepdims=True); base = len(P) and sum(len(x) for x in P)
         if hull: P.append(v+vn*p['ink']); N.append(vn); U.append(np.zeros((len(v), 2))); I.append(F[:, ::-1]+base); continue
         i = cell(p['c'], p['grad']); z0, z1 = v[:, 2].min(), v[:, 2].max(); t = (v[:, 2]-z0)/max(z1-z0, 1e-6)
         uv = np.stack([np.full(len(v), ((i % GRID)+.5)/GRID), ((i//GRID)+1-(.12+.76*t))/GRID], 1)

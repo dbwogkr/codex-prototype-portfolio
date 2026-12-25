@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
 local Kit = require(Shared:WaitForChild("Kit"))
 local Cinematic = require(script.Parent:WaitForChild("Cinematic"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
@@ -38,6 +39,8 @@ local function drawGuide()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local target = Tutorial.target
+	local arrived = target and root and V(root.Position.X - target.X, 0, root.Position.Z - target.Z).Magnitude < 9
+	Hud.point(if Cinematic.active or Panels.current or arrived then nil else target)
 	if not target or not root or Cinematic.active or Panels.current then
 		kit.model.Parent = nil
 		return
@@ -75,9 +78,9 @@ end
 
 local STEPS = {
 	[1] = { done = function(s) return s.smashes >= 1 end },
-	[2] = { done = function(s) return s.petCount >= 1 end },
+	[2] = { at = function() return marker("Ranch") end, done = function(s) return s.placedCount >= 1 end },
 	[3] = { at = function() return marker("Train") end, done = function(s) return s.power >= 3 end, progress = function(s) return (s.power - 1 + s.xp / s.xpNeed) / 2 end },
-	[4] = { at = function() return marker("Train") end, done = function(s) return s.anvil >= 2 end },
+	[4] = { at = function() return marker("AnvilPad") end, done = function(s) return s.anvil >= 2 end },
 	[5] = { done = function(s) return s.smashes >= 2 end },
 	[6] = { at = function() return pad("TrailPad") end, done = function(s) return s.trailOwned >= 1 end },
 	[7] = { done = function() return true end },
@@ -140,7 +143,33 @@ local function advance()
 	working = false
 end
 
+-- 지금 살 수 있는 것이 있으면 그곳으로 안내합니다.
+local function shopping(s)
+	local anvil, trail, hammer = Config.Anvils[s.anvil + 1], Config.Trails[s.trailOwned + 1], Config.Hammers[s.hammerOwned + 1]
+	if s.placedCount >= s.slotsTotal and s.slots < Config.MaxSlots and s.cash >= Formulas.slotCost(s.slots) and s.petCount > s.placedCount then
+		return "목장이 좁다! 초록 발판에서 넓혀!", `${Format.short(Formulas.slotCost(s.slots))} · 펫을 한 마리 더 놓을 수 있어요`, marker("SlotPad")
+	elseif hammer and s.cash >= hammer.cost then
+		return `돈 모았네! {Format.josa(hammer.name, "을", "를")} 사 와!`, `망치 공방 ${Format.short(hammer.cost)} · 행운 약 ×{Formulas.luckText(hammer.dice)}`, pad("HammerPad")
+	elseif trail and s.cash >= trail.cost then
+		return `꼬리빛 가게 가서 '{trail.name}' 사 와!`, `${Format.short(trail.cost)} · 훈련 경험치 ×{trail.mult}`, pad("TrailPad")
+	elseif anvil and s.cash >= anvil.cost then
+		return `{Format.josa(anvil.name, "을", "를")} 들여놓자! 노란 발판이야!`, `${Format.short(anvil.cost)} · 들 때마다 경험치 +{Format.short(anvil.xp)}`, marker("AnvilPad")
+	end
+	return nil
+end
+
 local function nextGoal(s)
+	if s.held then
+		Tutorial.target = marker("Ranch")
+		Hud.goal("펫 들고 어디 가! 목장에 내려놔!", "목장 앞에서 '펫 놓기'를 누르세요 · 놓은 펫만 돈을 벌어요")
+		return
+	end
+	local title, sub, target = shopping(s)
+	if title then
+		Tutorial.target = target
+		Hud.goal(title, sub)
+		return
+	end
 	for i, layer in Config.Layers do
 		if i > s.bestLayer then
 			local need = math.ceil(layer.depth / (4 * Config.Grades[4].mult * (1 + s.boosts.depth)))

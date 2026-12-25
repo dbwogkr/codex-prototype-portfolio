@@ -33,7 +33,10 @@ Config.Layers = {
 Config.BottomDepth = 60000
 Config.LayerIncome = { 1, 5, 28, 170, 1100, 7500, 55000 }
 
--- 희귀도. chance 는 행운 1배일 때의 확률입니다.
+-- 깊은 층일수록 귀한 펫의 확률이 이만큼 더 낮아집니다. (주사위를 곱하는 만큼 행운이 빨리 커지기 때문)
+Config.LayerOdds = { 1, 1.3, 2.6, 7, 26, 110, 520 }
+
+-- 희귀도. chance 는 1층에서 행운 1배일 때의 확률입니다.
 Config.Rarities = {
 	{ name = "일반", chance = 1, income = 1, color = Color3.fromRGB(225, 230, 240) },
 	{ name = "고급", chance = 1 / 5, income = 2.5, color = Color3.fromRGB(110, 225, 110) },
@@ -69,15 +72,22 @@ Config.Pets = {
 	{ "길 잃은 별똥이", "관광객 문어", "고장 난 로봇", "은하 고래", "별의 용" },
 }
 
--- 내리치는 방법. dice 개의 주사위 눈을 모두 더한 값이 행운 배수입니다.
+-- 주사위: 모든 눈을 곱한 값이 행운 배수입니다. 금과 무지개 주사위에는 작은 눈이 없습니다.
+Config.Dice = {
+	white = { faces = { 1, 2, 3, 4, 5, 6 }, color = Color3.fromRGB(255, 255, 255) }, -- 평균 3.5
+	gold = { faces = { 3, 4, 5, 6 }, color = Color3.fromRGB(255, 206, 70) }, -- 평균 4.5
+	rainbow = { faces = { 4, 5, 6 }, color = Color3.fromRGB(255, 150, 220) }, -- 평균 5
+}
+
+-- 내리치는 방법
 Config.Hammers = {
-	{ name = "나무 망치", dice = 1, cost = 0, desc = "힘껏 내려찍어요" },
-	{ name = "프라이팬", dice = 2, cost = 500, desc = "알을 뒤집었다가 쾅!" },
-	{ name = "볼링공", dice = 3, cost = 30_000, desc = "하늘에서 공이 떨어져요" },
-	{ name = "피아노", dice = 4, cost = 1_500_000, desc = "그랜드 피아노 한 대 분량" },
-	{ name = "로켓 주먹", dice = 5, cost = 60_000_000, desc = "지구 한 바퀴 돌고 와요" },
-	{ name = "고래 낙하", dice = 6, cost = 2_500_000_000, desc = "배치기 한 방" },
-	{ name = "거인의 손가락", dice = 8, cost = 120_000_000_000, desc = "하늘이 열리고, 톡." },
+	{ name = "나무 망치", dice = { "white" }, cost = 0, desc = "힘껏 내려찍어요" },
+	{ name = "프라이팬", dice = { "gold" }, cost = 500, desc = "알을 뒤집었다가 쾅!" },
+	{ name = "볼링공", dice = { "gold", "white" }, cost = 30_000, desc = "하늘에서 공이 떨어져요" },
+	{ name = "피아노", dice = { "gold", "gold", "white" }, cost = 1_500_000, desc = "그랜드 피아노 한 대 분량" },
+	{ name = "로켓 주먹", dice = { "gold", "gold", "gold", "white" }, cost = 60_000_000, desc = "지구 한 바퀴 돌고 와요" },
+	{ name = "고래 낙하", dice = { "gold", "gold", "gold", "gold", "white" }, cost = 2_500_000_000, desc = "배치기 한 방" },
+	{ name = "거인의 손가락", dice = { "rainbow", "rainbow", "gold", "gold", "gold", "gold" }, cost = 120_000_000_000, desc = "하늘이 열리고, 톡." },
 }
 
 -- 꼬리빛: 떨어질 때 남는 빛. 훈련 경험치를 곱해 줍니다.
@@ -114,6 +124,24 @@ Config.Treasures = {
 }
 Config.TreasureChance = 1 / 25
 Config.TreasurePity = 45 -- 이 횟수 안에는 반드시 나옵니다.
+
+-- 날씨: 쉬는 시간이 지나면 순서대로 찾아옵니다.
+Config.WeatherGap = 240
+Config.WeatherLength = 60
+Config.Weathers = {
+	{ name = "알 소나기", kind = "luck", amount = 2, desc = "행운 2배", color = Color3.fromRGB(150, 225, 255) },
+	{ name = "황금 바람", kind = "cash", amount = 2, desc = "버는 돈 2배", color = Color3.fromRGB(255, 214, 90) },
+	{ name = "별똥별 밤", kind = "variant", amount = 3, desc = "황금·유리·무지개 확률 3배", color = Color3.fromRGB(200, 150, 255) },
+}
+
+-- 순위표 3개. 점수는 정수로 저장합니다.
+Config.Boards = {
+	{ key = "depth", title = "가장 깊이 내려간 알바", unit = "m" },
+	{ key = "rate", title = "가장 잘 버는 목장", unit = "$" },
+	{ key = "luck", title = "행운의 주인공", unit = "x" },
+}
+Config.BoardStore = "EggDive_rank_v1_"
+Config.BoardSeconds = 120 -- 순위표를 새로 읽고 쓰는 간격
 
 Config.BaseSlots = 4
 Config.MaxSlots = 14

@@ -8,6 +8,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
+local Layout = require(Shared:WaitForChild("Layout"))
+local Boards = require(script.Parent:WaitForChild("Boards"))
 local Data = require(script.Parent:WaitForChild("Data"))
 local World = require(script.Parent:WaitForChild("World"))
 
@@ -34,6 +36,7 @@ type Session = {
 	tokenAt: number,
 	offline: number,
 	placed: { any },
+	held: number?,
 	rate: number,
 	boosts: Formulas.Boosts,
 	stats: { [string]: IntValue | StringValue },
@@ -56,7 +59,22 @@ local function petIncome(pet: any): number
 	return Formulas.petIncome(pet.l, pet.r, pet.v, pet.z)
 end
 
--- 가장 잘 버는 펫을 자동으로 목장에 놓고, 초당 수입을 다시 계산합니다.
+---------------------------------------------------------------- 날씨
+local weather = 0 -- 0 이면 맑음
+local function weatherBonus(kind: string): number
+	local w = Config.Weathers[weather]
+	return if w and w.kind == kind then w.amount else 1
+end
+local function announceWeather(seconds: number)
+	net:SetAttribute("Weather", weather)
+	net:SetAttribute("WeatherAt", workspace:GetServerTimeNow() + seconds)
+end
+
+local function slotsOf(s: Session): number
+	return s.data.slots + s.boosts.slots
+end
+
+-- 목장에 놓인 펫과 초당 수입을 다시 계산하고 마을에 보이게 합니다.
 local function refresh(s: Session)
 	local d = s.data
 	s.boosts = Formulas.boosts(d.treasures, count(d.seen))
@@ -64,22 +82,74 @@ local function refresh(s: Session)
 		local x, y = petIncome(a), petIncome(b)
 		return if x == y then a.id < b.id else x > y
 	end)
-	local slots = d.slots + s.boosts.slots
+	local slots = slotsOf(s)
 	local placed, total, show = {}, 0, {}
-	for i = 1, math.min(#d.pets, slots) do
-		local pet = d.pets[i]
-		placed[i] = pet
-		total += petIncome(pet)
-		show[i] = { pet.l, pet.r, pet.v, pet.z }
+	for _, pet in d.pets do
+		if pet.at then
+			if #placed >= slots then
+				pet.at = nil
+				continue
+			end
+			table.insert(placed, pet)
+			total += petIncome(pet)
+			table.insert(show, { pet.l, pet.r, pet.v, pet.z, pet.at[1], pet.at[2] })
+		end
 	end
 	s.placed = placed
 	s.rate = total * (1 + s.boosts.cash)
+	d.bestRate = math.max(d.bestRate, s.rate)
 	s.plot:SetAttribute("Pets", HttpService:JSONEncode(show))
 	s.plot:SetAttribute("Trail", d.trail)
+	local found = ""
+	for i in Config.Treasures do
+		found ..= if d.treasures[tostring(i)] then "1" else "0"
+	end
+	s.plot:SetAttribute("Treasures", found)
 	World.setAnvil(s.plot, d.anvil)
-	World.setRate(s.plot, `초당 ${Format.short(s.rate)}`);
+	World.setRate(s.plot, `초당 ${Format.short(s.rate)}`)
+	World.setSlots(s.plot, `{slots} → {slots + 1}칸`, if d.slots >= Config.MaxSlots then "최대" else `${Format.short(Formulas.slotCost(d.slots))}`)
+	World.setTreasure(s.plot, `{s.player.DisplayName}의 보물 {count(d.treasures)} / {#Config.Treasures}`);
 	(s.stats.power :: IntValue).Value = d.power;
 	(s.stats.best :: IntValue).Value = math.floor(d.bestDepth)
+end
+
+local function findPet(s: Session, id: any): any
+	for _, pet in s.data.pets do
+		if pet.id == id then
+			return pet
+		end
+	end
+	return nil
+end
+
+local function release(s: Session)
+	s.held = nil
+	s.plot:SetAttribute("Held", nil)
+end
+
+-- 빈자리에 놓고, 자리가 없으면 가장 약한 펫과 바꿉니다. 놓았으면 true
+local function placeAuto(s: Session, pet: any, swap: boolean): boolean
+	if #s.placed < slotsOf(s) then
+		local used = {}
+		for _, p in s.placed do
+			used[`{p.at[1]},{p.at[2]}`] = true
+		end
+		for i = 1, 30 do
+			local x, z = Layout.spot(i)
+			if not used[`{x},{z}`] then
+				pet.at = { x, z }
+				return true
+			end
+		end
+		pet.at = { 0, 0 }
+		return true
+	end
+	local weak = s.placed[#s.placed]
+	if swap and weak and petIncome(weak) < petIncome(pet) then
+		pet.at, weak.at = weak.at, nil
+		return true
+	end
+	return false
 end
 
 local function snapshot(s: Session, withPets: boolean): any
@@ -90,7 +160,7 @@ local function snapshot(s: Session, withPets: boolean): any
 		slots = d.slots, slotsTotal = d.slots + s.boosts.slots, seen = d.seen, treasures = d.treasures,
 		bestDepth = d.bestDepth, bestLayer = d.bestLayer, smashes = d.smashes, tutorial = d.tutorial, introSeen = d.introSeen,
 		auto = d.auto, giftSeconds = d.giftSeconds, settings = d.settings, boosts = s.boosts, petCount = #d.pets,
-		pets = if withPets then d.pets else nil, plot = s.plot.Name,
+		pets = if withPets then d.pets else nil, plot = s.plot.Name, placedCount = #s.placed, held = s.held,
 	}
 end
 
@@ -139,15 +209,10 @@ local function resolveSmash(s: Session, grade: number): any
 
 	local depth = Formulas.depth(d.power, Config.Grades[grade].mult, s.boosts.depth)
 	local layer = Formulas.layerAt(depth)
-	local faces, sum = Formulas.rollDice(Config.Hammers[d.hammer].dice, roll)
-	local luck = sum * (1 + s.boosts.luck)
-	local pet = {
-		id = d.nextId,
-		l = layer,
-		r = Formulas.rollTier(Config.Rarities, luck, 1, roll),
-		v = Formulas.rollTier(Config.Variants, luck, 0.5, roll),
-		z = Formulas.rollTier(Config.Sizes, luck, 0.5, roll),
-	}
+	local faces, product = Formulas.rollDice(Config.Hammers[d.hammer].dice, roll)
+	local luck = product * (1 + s.boosts.luck) * weatherBonus("luck")
+	local pr, pv, pz = Formulas.rollPet(layer, luck, weatherBonus("variant"), roll)
+	local pet: any = { id = d.nextId, l = layer, r = pr, v = pv, z = pz }
 	if first then -- 첫 펫은 튜토리얼에서 설명하기 좋도록 고정
 		pet.r, pet.v, pet.z = 2, 1, 1
 	end
@@ -173,13 +238,15 @@ local function resolveSmash(s: Session, grade: number): any
 	local previousBest, previousLayer = d.bestDepth, d.bestLayer
 	d.bestDepth = math.max(d.bestDepth, depth)
 	d.bestLayer = math.max(d.bestLayer, layer)
+	d.bestLuck = math.max(d.bestLuck, luck)
 	table.insert(d.pets, pet)
+	release(s)
 	refresh(s)
 	local income = petIncome(pet)
 	return {
 		grade = grade, depth = depth, layer = layer, faces = faces, luck = luck, pet = pet, income = income * (1 + s.boosts.cash),
-		odds = Formulas.oddsOf(pet.r, pet.v, pet.z), isNew = isNew, treasure = treasure, previousBest = previousBest,
-		newLayer = layer > previousLayer and layer > 1, placed = table.find(s.placed, pet) ~= nil,
+		odds = Formulas.oddsOf(pet.l, pet.r, pet.v, pet.z), isNew = isNew, treasure = treasure, previousBest = previousBest,
+		newLayer = layer > previousLayer and layer > 1, weather = weather,
 		wait = s.readyAt - os.clock(), hammer = d.hammer, trail = d.trail,
 	}
 end
@@ -229,6 +296,8 @@ function handlers.smashAuto(s)
 		return false, "가방이 꽉 찼어요. 펫을 팔아 주세요"
 	end
 	local result = resolveSmash(s, 3)
+	result.placed = placeAuto(s, findPet(s, result.pet.id), true)
+	refresh(s)
 	s.readyAt += 1
 	result.wait += 1
 	sync(s, true)
@@ -255,6 +324,9 @@ local SHOPS = { hammer = { Config.Hammers, "hammerOwned", "hammer" }, trail = { 
 function handlers.buy(s, arg)
 	local d = s.data
 	if arg == "anvil" then
+		if not near(s, "AnvilPad", 16) then
+			return false, "모루 앞 발판으로 가 주세요"
+		end
 		local item = Config.Anvils[d.anvil + 1]
 		if not item then
 			return false, "가장 좋은 모루예요"
@@ -308,12 +380,75 @@ function handlers.equip(s, arg)
 	return true, nil
 end
 
+-- 펫을 머리 위로 듭니다. 놓여 있던 펫도 다시 들 수 있습니다.
+function handlers.hold(s, id)
+	local pet = findPet(s, id)
+	if not pet then
+		return false, "펫을 찾지 못했어요"
+	end
+	pet.at = nil
+	s.held = pet.id
+	s.plot:SetAttribute("Held", HttpService:JSONEncode({ pet.l, pet.r, pet.v, pet.z }))
+	refresh(s)
+	sync(s, true)
+	return true, nil
+end
+
+-- 가방에 도로 넣기
+function handlers.stow(s)
+	release(s)
+	sync(s, true)
+	return true, nil
+end
+
+-- 들고 있는 펫을 목장에 놓습니다. arg = { x, z } (목장 기준 위치)
+function handlers.place(s, arg)
+	local pet = findPet(s, s.held)
+	if not pet then
+		return false, "들고 있는 펫이 없어요"
+	elseif type(arg) ~= "table" or type(arg.x) ~= "number" or type(arg.z) ~= "number" or arg.x ~= arg.x or arg.z ~= arg.z then
+		return false, "잘못된 요청이에요"
+	elseif not near(s, "Ranch", 60) then
+		return false, "내 목장으로 가 주세요"
+	end
+	if #s.placed >= slotsOf(s) then
+		if arg.swap ~= true then
+			return false, "full"
+		end
+		s.placed[#s.placed].at = nil -- 가장 약한 펫을 가방으로
+	end
+	local x, z = Layout.clampSpot(arg.x, arg.z)
+	pet.at = { math.floor(x * 10 + 0.5) / 10, math.floor(z * 10 + 0.5) / 10 }
+	release(s)
+	refresh(s)
+	sync(s, true)
+	return true, nil
+end
+
+-- 잘 버는 펫부터 목장을 채웁니다.
+function handlers.best(s)
+	release(s)
+	for _, pet in s.data.pets do
+		pet.at = nil
+	end
+	for i = 1, math.min(#s.data.pets, slotsOf(s)) do -- refresh 가 수입 순으로 정렬해 둔 목록입니다.
+		local x, z = Layout.spot(i)
+		s.data.pets[i].at = { x, z }
+	end
+	refresh(s)
+	sync(s, true)
+	return true, nil
+end
+
 -- 목장에 놓인 펫은 팔리지 않습니다. arg 가 숫자면 그 펫만, "rest" 면 가방에 남은 펫을 모두 팝니다.
 function handlers.sell(s, arg)
 	local d = s.data
 	local busy = {}
 	for _, pet in s.placed do
 		busy[pet.id] = true
+	end
+	if s.held then
+		busy[s.held] = true -- 들고 있는 펫도 팔리지 않습니다.
 	end
 	local keep, sold, earned = {}, 0, 0
 	for _, pet in d.pets do
@@ -392,7 +527,14 @@ end
 -- 튜토리얼 단계는 실제로 해낸 경우에만 넘어갑니다. "skip" 이면 남은 단계를 건너뜁니다.
 local TUTORIAL_DONE: { [number]: (d: any) -> boolean } = {
 	[1] = function(d) return d.smashes >= 1 end,
-	[2] = function(d) return #d.pets >= 1 end,
+	[2] = function(d)
+		for _, pet in d.pets do
+			if pet.at then
+				return true
+			end
+		end
+		return false
+	end,
 	[3] = function(d) return d.power >= 3 end,
 	[4] = function(d) return d.anvil >= 2 end,
 	[5] = function(d) return d.smashes >= 2 end,
@@ -476,6 +618,14 @@ local function onJoin(player: Player)
 		trainTokens = 4, callTokens = 30, tokenAt = os.clock(), offline = 0, placed = {}, rate = 0,
 		boosts = Formulas.boosts({}, 0), stats = { power = power, best = best },
 	}
+	if not d.arranged then -- 예전 기록: 잘 버는 펫을 자동으로 놓아 줍니다.
+		d.arranged = true
+		refresh(s)
+		for i = 1, math.min(#d.pets, slotsOf(s)) do
+			local x, z = Layout.spot(i)
+			d.pets[i].at = { x, z }
+		end
+	end
 	refresh(s)
 	if d.lastSeen > 0 then
 		local away = math.clamp(os.time() - d.lastSeen, 0, Config.OfflineMaxHours * 3600)
@@ -505,6 +655,10 @@ Players.PlayerRemoving:Connect(function(player)
 		s.data.cash += s.offline
 		s.data.lastSeen = os.time()
 		World.release(s.plot)
+		task.spawn(function()
+			Boards.save(player.UserId, { s.data.bestDepth, s.data.bestRate, s.data.bestLuck })
+			Boards.forget(player.UserId)
+		end)
 		s.profile:EndSession()
 	end
 end)
@@ -514,13 +668,40 @@ task.spawn(function()
 	while true do
 		task.wait(1)
 		for player, s in sessions do
-			s.data.cash += s.rate
+			s.data.cash += s.rate * weatherBonus("cash")
 			s.data.giftSeconds = math.min(s.data.giftSeconds + 1, Config.GiftSeconds)
 			s.data.lastSeen = os.time()
 			s.trainTokens = math.min(s.trainTokens + Config.TrainRate, Config.TrainRate + 2)
 			s.callTokens = math.min(s.callTokens + 15, 30)
 			push:FireClient(player, "cash", s.data.cash, s.rate, s.data.giftSeconds)
 		end
+	end
+end)
+
+-- 날씨: 맑음 → 특별한 날씨 → 맑음 … 을 되풀이합니다.
+announceWeather(Config.WeatherGap)
+task.spawn(function()
+	local nextOne = rng:NextInteger(1, #Config.Weathers)
+	while true do
+		task.wait(Config.WeatherGap)
+		weather = nextOne
+		nextOne = nextOne % #Config.Weathers + 1
+		announceWeather(Config.WeatherLength)
+		task.wait(Config.WeatherLength)
+		weather = 0
+		announceWeather(Config.WeatherGap)
+	end
+end)
+
+-- 순위표
+task.spawn(function()
+	task.wait(3)
+	while true do
+		for player, s in table.clone(sessions) do
+			Boards.save(player.UserId, { s.data.bestDepth, s.data.bestRate, s.data.bestLuck })
+		end
+		Boards.refresh(World.map)
+		task.wait(Config.BoardSeconds)
 	end
 end)
 

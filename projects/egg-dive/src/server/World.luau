@@ -7,6 +7,8 @@ local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Kit = require(Shared:WaitForChild("Kit"))
 local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
+local Fixtures = require(script.Parent:WaitForChild("Fixtures"))
+local Layout = require(Shared:WaitForChild("Layout"))
 local WorldArt = require(script.Parent:WaitForChild("WorldArt"))
 
 local World = {}
@@ -83,79 +85,72 @@ local function stall(k: any, name: string, title: string, color: Color3)
 end
 
 local function buildPlot(parent: Instance, index: number): Model
-	-- 7번째부터는 바깥 줄에 만들어, 서버 인원이 많아도 자리가 모자라지 않게 합니다.
-	local ring, spot = (index - 1) // Config.MaxPlots, (index - 1) % Config.MaxPlots
-	local angle = math.rad(spot * 60 + (if ring % 2 == 1 then 30 else 0))
-	local radius = 92 + ring * 80
-	local at = CFrame.new(math.sin(angle) * radius, 0, math.cos(angle) * radius) * CFrame.Angles(0, angle, 0)
-	local k = Kit.new(`Plot{index}`, parent, at)
+	local k = Kit.new(`Plot{index}`, parent, Layout.plot(index))
 	local accent = ACCENTS[(index - 1) % #ACCENTS + 1]
+	local W, D = Layout.Half.X, Layout.Half.Z
 	-- 로컬 좌표: -Z 가 마을 중심 방향
-	k:block(V(58, 0.5, 52), V(0, 0.05, 0), GRASS2:Lerp(Color3.new(1, 1, 1), 0.12), { collide = true })
-	for x = -26, 26, 6.5 do
-		for _, z in { 25, if math.abs(x) > 8 then -25 else nil } do
+	k:block(V(W * 2 + 1, 0.5, D * 2 + 1), V(0, 0.05, 0), GRASS2:Lerp(Color3.new(1, 1, 1), 0.12), { collide = true })
+	k:block(V(W * 2, 0.4, Layout.Yard), V(0, 0.05, -D - Layout.Yard / 2 - 0.5), PATH, { collide = true })
+	for i = 0, 8 do
+		local x = -W + i * W / 4
+		for _, z in { D, if math.abs(x) > 8 then -D else nil } do
 			k:block(V(0.9, 3.4, 0.9), V(x, 1.7, z), CREAM, { collide = true })
 			k:ball(V(1.2, 1.2, 1.2), V(x, 3.6, z), accent)
 		end
 	end
-	for z = -18.5, 18.5, 6.166 do
-		k:pair(function(s)
-			k:block(V(0.9, 3.4, 0.9), V(s * 28.4, 1.7, z), CREAM, { collide = true })
-			k:ball(V(1.2, 1.2, 1.2), V(s * 28.4, 3.6, z), accent)
+	for i = 1, 6 do
+		k:pair(function(side)
+			k:block(V(0.9, 3.4, 0.9), V(side * W, 1.7, -D + i * D * 2 / 7), CREAM, { collide = true })
+			k:ball(V(1.2, 1.2, 1.2), V(side * W, 3.6, -D + i * D * 2 / 7), accent)
 		end)
 	end
 	for _, y in { 1.2, 2.4 } do
-		k:block(V(57, 0.5, 0.4), V(0, y, 25), CREAM, { collide = true })
-		k:pair(function(s)
-			k:block(V(0.4, 0.5, 50), V(s * 28.4, y, 0), CREAM, { collide = true })
-			k:block(V(18, 0.5, 0.4), V(s * 19, y, -25), CREAM, { collide = true })
+		k:block(V(W * 2, 0.5, 0.4), V(0, y, D), CREAM, { collide = true })
+		k:pair(function(side)
+			k:block(V(0.4, 0.5, D * 2), V(side * W, y, 0), CREAM, { collide = true })
+			k:block(V(W - 8, 0.5, 0.4), V(side * (W + 8) / 2, y, -D), CREAM, { collide = true })
 		end)
 	end
 	-- 입구 아치와 주인 이름
-	k:pair(function(s)
-		k:cyl(V(1.5, 13, 1.5), V(s * 9.4, 6.5, -25), WOOD, { collide = true })
-		k:ball(V(2.6, 2.6, 2.6), V(s * 9.4, 13.4, -25), accent)
+	k:pair(function(side)
+		k:cyl(V(1.5, 13, 1.5), V(side * 8, 6.5, -D), WOOD, { collide = true })
+		k:ball(V(2.6, 2.6, 2.6), V(side * 8, 13.4, -D), accent)
 	end)
-	local sign = k:block(V(18, 4.2, 0.9), V(0, 11.4, -25), WOOD)
+	local sign = k:block(V(16, 4.2, 0.9), V(0, 11.4, -D), WOOD)
 	sign.Name = "Sign"
 	label(sign, Enum.NormalId.Front, "빈 목장", C(255, 250, 230), 74)
-	local back = k:block(V(17.4, 3.6, 0.2), V(0, 11.4, -24.5), WOOD2)
+	local back = k:block(V(15.4, 3.6, 0.2), V(0, 11.4, -D + 0.5), WOOD2)
 	back.Name = "SignBack"
 	label(back, Enum.NormalId.Back, "", C(150, 255, 150), 66)
 	-- 내리치는 자리
-	local altar = k:cyl(V(13, 0.5, 13), V(-15, 0.4, -12), C(255, 238, 190), { collide = true })
-	altar.Name = "AltarBase"
-	k:cyl(V(10.5, 0.3, 10.5), V(-15, 0.65, -12), accent)
-	k:cyl(V(8, 0.3, 8), V(-15, 0.75, -12), CREAM)
+	local at = Layout.Markers.Altar
+	k:cyl(V(13, 0.5, 13), V(at.X, 0.4, at.Z), C(255, 238, 190), { collide = true })
+	k:cyl(V(10.5, 1, 10.5), V(at.X, 0.7, at.Z), accent, { collide = true })
+	k:cyl(V(8, 1.1, 8), V(at.X, 0.85, at.Z), CREAM, { collide = true })
 	for i = 0, 7 do
 		local a = math.rad(i * 45)
-		k:ball(V(1, 1, 1), V(-15 + math.cos(a) * 6.1, 0.85, -12 + math.sin(a) * 6.1), C(255, 220, 110), { mat = NEON })
+		k:ball(V(1, 1, 1), V(at.X + math.cos(a) * 6.1, 0.85, at.Z + math.sin(a) * 6.1), C(255, 220, 110), { mat = NEON })
 	end
 	-- 훈련장: 모루와 화덕
-	k:cyl(V(15, 0.4, 15), V(15, 0.35, -12), C(196, 180, 160), { collide = true })
-	local ring2 = k:cyl(V(13, 0.3, 13), V(15, 0.45, -12), C(255, 196, 90), { mat = NEON, trans = 0.45, shadow = false })
+	local tx, tz = Layout.Markers.Train.X, Layout.Markers.Train.Z + 4.5
+	local ring2 = k:cyl(V(11, 0.3, 11), V(tx, 0.4, tz - 1.5), C(255, 196, 90), { mat = NEON, trans = 0.45, shadow = false })
 	ring2.Name = "TrainRing"
-	k:block(V(3.4, 1.2, 2.4), V(15, 1.1, -11), WOOD2, { collide = true })
-	local anvil = k:block(V(2.2, 1.1, 1.6), V(15, 2.2, -11), Config.Anvils[1].color, { collide = true })
+	k:block(V(3.4, 1.2, 2.4), V(tx, 1.1, tz), WOOD2, { collide = true })
+	local anvil = k:block(V(2.2, 1.1, 1.6), V(tx, 2.2, tz), Config.Anvils[1].color, { collide = true })
 	anvil.Name = "AnvilNeck"
-	local top = k:block(V(4.6, 1, 2.2), V(15, 3.2, -11), Config.Anvils[1].color, { collide = true })
+	local top = k:block(V(4.6, 1, 2.2), V(tx, 3.2, tz), Config.Anvils[1].color, { collide = true })
 	top.Name = "AnvilTop"
-	local horn = k:ball(V(2.6, 0.9, 1.7), V(12.4, 3.2, -11), Config.Anvils[1].color)
+	local horn = k:ball(V(2.6, 0.9, 1.7), V(tx - 2.6, 3.2, tz), Config.Anvils[1].color)
 	horn.Name = "AnvilHorn"
-	k:block(V(7, 6, 4.4), V(20.5, 3.2, -4), C(196, 92, 76), { collide = true })
-	k:block(V(3.6, 2.8, 0.6), V(20.5, 2.4, -6), C(60, 34, 34))
-	k:ball(V(2.8, 2, 0.8), V(20.5, 2, -6.1), C(255, 150, 50), { mat = NEON })
-	k:block(V(7.8, 0.9, 5.2), V(20.5, 6.5, -4), CREAM, { collide = true })
-	k:block(V(3, 5, 3), V(20.5, 9, -3.6), C(176, 80, 68), { collide = true })
-	-- 표식: 코드가 위치를 찾을 때 씁니다.
-	for name, pos in { Altar = V(-15, 0.9, -12), Train = V(15, 0.6, -15), Ranch = V(0, 0.35, 10), Spawn = V(0, 3.2, -14) } do
-		local m = k:block(V(1, 1, 1), pos, accent, { trans = 1, shadow = false })
-		m.Name = name
-	end
-	flower(k, -25, -21, accent)
-	flower(k, -23, -22.5, C(255, 255, 255))
-	flower(k, 25, -21, C(255, 255, 255))
-	flower(k, 23, 22, accent)
+	local fx, fz = 19, -D - 4.5
+	k:block(V(7, 6, 4.4), V(fx, 3.2, fz), C(196, 92, 76), { collide = true })
+	k:block(V(3.6, 2.8, 0.6), V(fx, 2.4, fz - 2), C(60, 34, 34))
+	k:ball(V(2.8, 2, 0.8), V(fx, 2, fz - 2.1), C(255, 150, 50), { mat = NEON })
+	k:block(V(7.8, 0.9, 5.2), V(fx, 6.5, fz), CREAM, { collide = true })
+	k:block(V(3, 5, 3), V(fx, 9, fz + 0.4), C(176, 80, 68), { collide = true })
+	Fixtures.plot(k, accent)
+	flower(k, -W + 2, D - 3, accent)
+	flower(k, W - 2, D - 3, C(255, 255, 255))
 	local model = k:finish()
 	model:SetAttribute("OwnerId", 0)
 	return model
@@ -168,8 +163,8 @@ function World.build(parent: Instance): Model
 	-- 길: 가운데 광장과 목장으로 가는 길
 	k:cyl(V(64, 0.3, 64), V(0, -0.1, 0), PATH, { collide = true, shadow = false })
 	k:cyl(V(52, 0.3, 52), V(0, -0.04, 0), C(250, 234, 198), { collide = true, shadow = false })
-	for i = 0, 5 do
-		k:block(V(11, 0.3, 46), Vector3.zero, PATH, { shadow = false }).CFrame = CFrame.Angles(0, math.rad(i * 60), 0) * CFrame.new(0, -0.08, 50)
+	for i = 1, Config.MaxPlots do
+		k:block(V(11, 0.3, 52), Vector3.zero, PATH, { shadow = false }).CFrame = Layout.plot(i) * CFrame.new(0, -0.08, -68)
 	end
 	-- 광장 한가운데: 거대한 알과 둥지
 	for i = 0, 17 do
@@ -183,13 +178,14 @@ function World.build(parent: Instance): Model
 	egg.Parent = k.model
 	-- 가게
 	for i, shop in { { "HammerPad", "망치 공방", C(255, 110, 120) }, { "TrailPad", "꼬리빛 가게", C(110, 170, 255) } } do
-		local a = math.rad(if i == 1 then 30 else 330)
-		k.origin = CFrame.new(math.sin(a) * 46, 0, math.cos(a) * 46) * CFrame.Angles(0, a, 0)
+		-- 가게는 목장 맞은편에서 목장을 바라봅니다.
+		k.origin = WorldArt.shop(i)
 		stall(k, shop[1] :: string, shop[2] :: string, shop[3] :: Color3)
 	end
 	k.origin = CFrame.identity
+	Fixtures.boards(k)
 	for i = 0, 5 do
-		local a = math.rad(i * 60 + 11)
+		local a = math.rad(i * 36)
 		lamp(k, math.cos(a) * 34, math.sin(a) * 34)
 	end
 	-- 풍경: 나무, 꽃, 언덕, 구름
@@ -197,16 +193,17 @@ function World.build(parent: Instance): Model
 	local leaves = { C(96, 190, 92), C(120, 206, 96), C(255, 170, 190), C(86, 176, 128) }
 	for i = 0, 35 do
 		local a = math.rad(i * 10 + 4)
-		local r = 158 + rng:NextNumber(0, 34)
+		local r = 172 + rng:NextNumber(0, 34)
 		tree(k, math.sin(a) * r, math.cos(a) * r, rng:NextNumber(0.9, 1.7), leaves[i % 4 + 1])
 	end
 	for i = 0, 5 do
-		local a = math.rad(i * 60 + 30)
-		tree(k, math.sin(a) * 122, math.cos(a) * 122, 1.15, leaves[i % 4 + 1])
+		local a = math.rad(({ 108, 144, 180, 216, 252, 180 })[i + 1])
+		local far = if i == 5 then 146 else 118
+		tree(k, math.sin(a) * far, math.cos(a) * far, 1.15, leaves[i % 4 + 1])
 	end
 	local petals = { C(255, 150, 170), C(255, 255, 255), C(255, 210, 90), C(170, 160, 255) }
 	for i = 1, 70 do
-		local a, r = rng:NextNumber(0, math.pi * 2), rng:NextNumber(126, 154)
+		local a, r = rng:NextNumber(0, math.pi * 2), rng:NextNumber(160, 172)
 		flower(k, math.sin(a) * r, math.cos(a) * r, petals[i % 4 + 1])
 	end
 	for i = 0, 13 do
@@ -226,7 +223,7 @@ function World.build(parent: Instance): Model
 	for i = 0, 35 do
 		local a = math.rad(i * 10)
 		local wall = k:block(V(38, 60, 2), Vector3.zero, WOOD, { trans = 1, collide = true, shadow = false })
-		wall.CFrame = CFrame.Angles(0, a, 0) * CFrame.new(0, 28, 206)
+		wall.CFrame = CFrame.Angles(0, a, 0) * CFrame.new(0, 28, 212)
 		wall.Name = "Border"
 	end
 	local plots = Instance.new("Folder")
@@ -272,6 +269,19 @@ function World.release(plot: Model)
 	local p = plot :: any
 	p.Sign.Label.Text.Text = "빈 목장"
 	p.SignBack.Label.Text.Text = ""
+	plot:SetAttribute("Held", nil)
+	plot:SetAttribute("Treasures", nil)
+	World.setSlots(plot, "", "")
+	World.setTreasure(plot, "")
+end
+
+function World.setSlots(plot: Model, count: string, price: string)
+	local gui = (plot :: any).SlotSign.Label
+	gui.Count.Text, gui.Price.Text = count, price
+end
+
+function World.setTreasure(plot: Model, text: string)
+	(plot :: any).TreasureSign.Label.Text.Text = text
 end
 
 function World.setRate(plot: Model, text: string)

@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Art = require(Shared:WaitForChild("Art"))
+local Config = require(Shared:WaitForChild("Config"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 
 local UI = {}
@@ -302,9 +303,9 @@ local PIPS = {
 	[5] = { { 0.25, 0.25 }, { 0.75, 0.25 }, { 0.5, 0.5 }, { 0.25, 0.75 }, { 0.75, 0.75 } },
 	[6] = { { 0.27, 0.22 }, { 0.73, 0.22 }, { 0.27, 0.5 }, { 0.73, 0.5 }, { 0.27, 0.78 }, { 0.73, 0.78 } },
 }
--- 주사위 한 면
-function UI.die(props)
-	return UI.panel(props, WHITE, props.Size.X.Offset / 150)
+-- 주사위 한 면. kind = white / gold / rainbow
+function UI.die(props, kind)
+	return UI.panel(props, Config.Dice[kind or "white"].color, props.Size.X.Offset / 150)
 end
 function UI.pips(face, n)
 	for _, c in face:GetChildren() do

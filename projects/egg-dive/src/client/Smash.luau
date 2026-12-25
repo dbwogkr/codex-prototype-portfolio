@@ -3,9 +3,11 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
 local Cinematic = require(script.Parent:WaitForChild("Cinematic"))
+local Carry = require(script.Parent:WaitForChild("Carry"))
 local Dive = require(script.Parent:WaitForChild("Dive"))
 local Hammers = require(script.Parent:WaitForChild("Hammers"))
 local Hatch = require(script.Parent:WaitForChild("Hatch"))
+local Hud = require(script.Parent:WaitForChild("Hud"))
 local Net = require(script.Parent:WaitForChild("Net"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local Stage = require(script.Parent:WaitForChild("Stage"))
@@ -13,7 +15,8 @@ local Story = require(script.Parent:WaitForChild("Story"))
 local Tap = require(script.Parent:WaitForChild("Tap"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
-local Smash = { busy = false, readyAt = 0, combo = 0, onDone = {} }
+-- hatching: 장면에서 나간 뒤 부화를 기다리는 동안의 정보 { from, untilTime }
+local Smash = { busy = false, readyAt = 0, combo = 0, onDone = {}, hatching = nil }
 local plots = nil
 
 local screen = UI.screen("Smash", 42)
@@ -76,6 +79,14 @@ local function showGrade(cut, grade)
 	end
 end
 
+-- 부화한 펫을 머리 위로 들고, 자리가 없으면 물어봅니다.
+local function deliver(result)
+	Carry.take(result.pet.id)
+	if Net.state.placedCount >= Net.state.slotsTotal and Carry.onFull then
+		Carry.onFull()
+	end
+end
+
 local function done(result)
 	Smash.busy = false
 	for _, fn in Smash.onDone do
@@ -99,7 +110,9 @@ function Smash.start(guide)
 	end
 	local began = os.clock()
 	local cut = Cinematic.begin({ skip = false })
+	cut:allowExit()
 	local st, result, failure = nil, nil, nil
+	local hitAt = 0
 	local success, err = xpcall(function()
 		st = Stage.new(cut, Smash.plot())
 		local index = Net.state.hammer
@@ -135,8 +148,14 @@ function Smash.start(guide)
 				task.wait()
 			end
 		end)
-		local at = Tap.wait(11)
+		local at = Tap.wait(11, function()
+			return cut.exited
+		end)
 		stopped = true
+		if cut.exited then -- 치기 전에 나가면 없던 일로
+			return
+		end
+		hitAt = os.clock()
 		local elapsed = (at or os.clock()) - began
 		local pos = Formulas.gaugePos(elapsed, info.period)
 		marker.Position = UDim2.new(0.5, 0, 1 - pos, 0)
@@ -176,18 +195,18 @@ function Smash.start(guide)
 		st:impact(result.hammer + (if result.grade >= 4 then 2 else 0), Config.Grades[result.grade].color)
 		tool:Destroy()
 		cut:flash(Color3.fromRGB(40, 26, 20), 0.05, 0.3)
-		-- 여기서부터 건너뛸 수 있습니다.
-		cut:allowSkip()
-		Dive.play(cut, result)
-		if Hatch.tier(result.pet) >= 4 then
-			cut.skipped = false -- 영웅·전설 장면은 건너뛰던 중에도 보여 줍니다.
+		if not cut.exited then
+			Dive.play(cut, result)
 		end
-		Hatch.play(cut, st, result)
-		cut.skipped = false
-		if result.treasure then
+		if not cut.exited then
+			Hatch.play(cut, st, result)
+		end
+		if result.treasure and not cut.exited then
 			Hatch.treasure(cut, st, result.treasure)
+			result.treasureSeen = true
 		end
-		if result.isNew and result.pet.l == 7 and result.pet.r == 5 then
+		if result.isNew and result.pet.l == 7 and result.pet.r == 5 and not cut.exited then
+			result.reunited = true
 			Story.reunion(cut, st, Smash.plot())
 		end
 	end, function(message)
@@ -204,8 +223,45 @@ function Smash.start(guide)
 	if not success then
 		warn("컷신 오류:", err)
 	end
+	if not result then
+		done(nil)
+		return failure
+	end
+	if cut.exited and not result.revealed then
+		-- 밖에서 기다리는 시간: 장면을 끝까지 본 것과 비슷하게
+		local total = 7 + result.layer * 0.5 + Hatch.tier(result.pet) * 1.1
+		local wait = math.max(2.5, total - (os.clock() - hitAt))
+		Smash.hatching = { from = os.clock(), untilTime = os.clock() + wait }
+		task.wait(wait)
+		Smash.hatching = nil
+		local tier = Hatch.tier(result.pet)
+		if tier >= 3 then
+			Hud.shout(`r_{result.pet.r}`, Config.Rarities[result.pet.r].name)
+		end
+		Sound.play(if tier >= 4 then "fanfare" elseif tier >= 2 then "chimeBig" else "chime")
+		Hud.toast(`{string.gsub(Hatch.richName(result.pet), "<[^>]+>", "")} · {Hatch.odds(result.odds)}`, Config.Rarities[tier].color:Lerp(UI.Ink, 0.45))
+	end
+	if result.newLayer and cut.exited then
+		Hud.toast(`새로운 층! {Config.Layers[result.layer].name}`, UI.Purple)
+	end
+	if result.treasure and not result.treasureSeen then
+		Sound.play("win")
+		Hud.toast(`보물 발견! {Config.Treasures[result.treasure].name} · {Config.Treasures[result.treasure].desc}`, UI.Purple)
+	end
+	if result.isNew and result.pet.l == 7 and result.pet.r == 5 and not result.reunited then
+		-- 결말은 놓치지 않게, 나가 있었어도 보여 줍니다.
+		local scene = Cinematic.begin({ skip = false })
+		local stage = Stage.new(scene, Smash.plot())
+		local good, trouble = xpcall(Story.reunion, debug.traceback, scene, stage, Smash.plot())
+		scene:finish()
+		stage:restore()
+		if not good then
+			warn("결말 장면 오류:", trouble)
+		end
+	end
+	deliver(result)
 	done(result)
-	return failure
+	return nil
 end
 
 -- 자동 내리치기: 컷신 없이 결과만 알려 줍니다.

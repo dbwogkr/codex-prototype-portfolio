@@ -28,7 +28,7 @@ caption.UIStroke.Transparency = 1
 local effects = UI.screen("Effects", 48)
 local lines = UI.make("ImageLabel", { Name = "Lines", BackgroundTransparency = 1, Image = Art.single("speed") or "", ImageTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = effects })
 local letters = UI.group({ Name = "Letters", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = effects })
-local radio = UI.autoScale(UI.group({ Name = "Radio", Position = UDim2.new(0, 26, 0.115, 0), Size = UDim2.fromOffset(480, 110), ZIndex = 3, Parent = effects }))
+local radio = UI.autoScale(UI.group({ Name = "Radio", Position = UDim2.new(0, 26, 0.13, 0), Size = UDim2.fromOffset(480, 110), ZIndex = 3, Parent = effects }))
 
 local tint = UI.make("ColorCorrectionEffect", { Name = "CutTint", Parent = Lighting })
 local blur = UI.make("BlurEffect", { Name = "CutBlur", Size = 0, Parent = Lighting })
@@ -89,6 +89,16 @@ function Cut:allowSkip()
 	UI.button({ Size = UDim2.fromScale(1, 1), Parent = holder }, UI.Deep, "건너뛰기 ▶▶", function()
 		self.skipped = true
 	end, 20)
+	self.skipButton = holder
+end
+
+-- 내리치기 장면에서 나가기: 알은 계속 떨어지고, 마을을 돌아다니며 기다립니다.
+function Cut:allowExit()
+	local holder = UI.autoScale(UI.group({ Name = "Exit", Position = UDim2.new(0, 18, 0, 14), Size = UDim2.fromOffset(132, 54), ZIndex = 30, Parent = screen }))
+	UI.button({ Size = UDim2.fromScale(1, 1), Parent = holder }, UI.Red, "나가기", function()
+		self.skipped = true
+		self.exited = true
+	end, 24, "b_exit")
 	self.skipButton = holder
 end
 

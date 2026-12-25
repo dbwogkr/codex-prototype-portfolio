@@ -1,33 +1,35 @@
--- 기본 화면: 돈과 힘(왼쪽 위), 꼬 사장의 무전(위 가운데), 버튼 줄(아래), 선물과 자동(오른쪽)
+-- 기본 화면: 힘과 돈(왼쪽 아래), 꼬 사장의 무전(위 가운데), 메뉴(양옆), 큰 버튼(아래 가운데)
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
 local Net = require(script.Parent:WaitForChild("Net"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
-local Hud = { onMain = nil, onSide = nil, onAuto = nil, onMenu = nil, onSkipTutorial = nil }
+local Hud = { onMain = nil, onAuto = nil, onMenu = nil, onSkipTutorial = nil }
 local screen = UI.screen("Hud", 10)
 local toastScreen = UI.screen("Toast", 60)
 local LEFT = Enum.TextXAlignment.Left
+local ARROW_TURN = if Art.hasImages then -90 else 0 -- 화살표 그림이 오른쪽을 보게 하는 회전값
 
----------------------------------------------------------------- 왼쪽 위: 돈과 힘
-local stats = UI.autoScale(UI.group({ Name = "Stats", Position = UDim2.new(0, 22, 0, 62), Size = UDim2.fromOffset(330, 130), Parent = screen }))
-local cashPill = UI.pill({ Position = UDim2.fromOffset(22, 4), Size = UDim2.fromOffset(262, 56), Parent = stats }, UI.Night, 0.8)
-local cashText = UI.text({ Name = "Cash", Text = "$0", TextColor3 = UI.Yellow, TextSize = 36, TextXAlignment = LEFT, Size = UDim2.fromOffset(130, 52), Position = UDim2.fromOffset(56, 1), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = cashPill }, 3.5)
-local rateText = UI.text({ Name = "Rate", TextColor3 = Color3.fromRGB(157, 255, 138), TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 52), Position = UDim2.new(1, -106, 0, 1), ZIndex = 3, Parent = cashPill }, 2.5)
-UI.icon("i_coin", { Position = UDim2.fromOffset(-14, -10), Size = UDim2.fromOffset(84, 84), ZIndex = 4, Parent = stats }, "💰")
-local powerPill = UI.pill({ Position = UDim2.fromOffset(22, 72), Size = UDim2.fromOffset(212, 50), Parent = stats }, UI.Night, 0.8)
+---------------------------------------------------------------- 왼쪽 아래: 힘과 돈
+local STATS_HOME = UDim2.new(0, 18, 1, -16)
+local stats = UI.autoScale(UI.group({ Name = "Stats", AnchorPoint = Vector2.new(0, 1), Position = STATS_HOME, Size = UDim2.fromOffset(330, 124), Parent = screen }))
+local powerPill = UI.pill({ Position = UDim2.fromOffset(22, 4), Size = UDim2.fromOffset(212, 50), Parent = stats }, UI.Night, 0.8)
 local powerText = UI.text({ Name = "Power", Text = "힘 1", TextSize = 28, TextXAlignment = LEFT, Size = UDim2.fromOffset(150, 36), Position = UDim2.fromOffset(56, 1), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = powerPill }, 3)
 local _, xpFill = UI.bar({ Name = "Xp", Position = UDim2.fromOffset(52, 33), Size = UDim2.fromOffset(146, 13), ZIndex = 2, Parent = powerPill }, Color3.fromRGB(70, 48, 116), UI.Orange)
-local powerIcon = UI.icon("i_arm", { Position = UDim2.fromOffset(-10, 58), Size = UDim2.fromOffset(76, 76), ZIndex = 4, Parent = stats }, "💪")
+local powerIcon = UI.icon("i_arm", { Position = UDim2.fromOffset(-10, -10), Size = UDim2.fromOffset(76, 76), ZIndex = 4, Parent = stats }, "💪")
+local cashPill = UI.pill({ Position = UDim2.fromOffset(22, 62), Size = UDim2.fromOffset(282, 56), Parent = stats }, UI.Night, 0.8)
+local cashText = UI.text({ Name = "Cash", Text = "$0", TextColor3 = UI.Yellow, TextSize = 36, TextXAlignment = LEFT, Size = UDim2.fromOffset(130, 52), Position = UDim2.fromOffset(56, 1), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = cashPill }, 3.5)
+local rateText = UI.text({ Name = "Rate", TextColor3 = Color3.fromRGB(157, 255, 138), TextSize = 19, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 52), Position = UDim2.new(1, -116, 0, 1), ZIndex = 3, Parent = cashPill }, 2.5)
+local cashIcon = UI.icon("i_coin", { Position = UDim2.fromOffset(-14, 48), Size = UDim2.fromOffset(84, 84), ZIndex = 4, Parent = stats }, "💰")
 
----------------------------------------------------------------- 아래: 버튼 줄
-local dock = UI.autoScale(UI.group({ Name = "Menu", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(720, 104), Parent = screen }))
+---------------------------------------------------------------- 메뉴 버튼: 왼쪽에 도감·보물·설정, 오른쪽에 펫
 local badges = {}
-for _, item in { { "index", "i_book", "📖", "도감", UI.Blue, 0 }, { "bag", "i_paw", "🐾", "펫", UI.Pink, 104 }, { "treasure", "i_chest", "💎", "보물", UI.Purple, 520 }, { "settings", "i_gear", "⚙️", "설정", UI.Gray, 624 } } do
-	local b = UI.button({ Name = item[1], Position = UDim2.fromOffset(item[6], 8), Size = UDim2.fromOffset(96, 96), Parent = dock }, item[5], item[4], function()
+local function menuButton(parent, item, y)
+	local b = UI.button({ Name = item[1], Position = UDim2.fromOffset(6, y), Size = UDim2.fromOffset(96, 96), Parent = parent }, item[5], item[4], function()
 		if Hud.onMenu then
 			Hud.onMenu(item[1])
 		end
@@ -42,7 +44,14 @@ for _, item in { { "index", "i_book", "📖", "도감", UI.Blue, 0 }, { "bag", "
 	UI.text({ Name = "Count", Text = "N", TextSize = 20, ZIndex = 6, Parent = badge }, 2)
 	badges[item[1]] = badge
 end
-local mainBox = UI.group({ Name = "Main", Position = UDim2.fromOffset(212, -14), Size = UDim2.fromOffset(296, 118), Parent = dock })
+local leftMenu = UI.autoScale(UI.group({ Name = "LeftMenu", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.44, 0), Size = UDim2.fromOffset(108, 324), Parent = screen }))
+menuButton(leftMenu, { "index", "i_book", "📖", "도감", UI.Blue }, 0)
+menuButton(leftMenu, { "treasure", "i_chest", "💎", "보물", UI.Purple }, 108)
+menuButton(leftMenu, { "settings", "i_gear", "⚙️", "설정", UI.Gray }, 216)
+
+---------------------------------------------------------------- 아래 가운데: 큰 버튼과 자동
+local dock = UI.autoScale(UI.group({ Name = "Dock", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(420, 118), Parent = screen }))
+local mainBox = UI.group({ Name = "Main", Position = UDim2.fromOffset(50, 0), Size = UDim2.fromOffset(320, 118), Parent = dock })
 local mainButton, _ = UI.button({ Name = "Big", Size = UDim2.fromScale(1, 1), Parent = mainBox }, UI.Orange, "내리쳐!", function()
 	if Hud.onMain then
 		Hud.onMain()
@@ -52,24 +61,22 @@ local mainIcon = UI.icon("i_tool1", { AnchorPoint = Vector2.new(0.5, 0.5), Posit
 local keyChip = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -12, 0, 6), Size = UDim2.fromOffset(38, 36), ZIndex = 6, Parent = mainButton }, UI.Night, 0.45)
 UI.text({ Text = "E", TextSize = 19, ZIndex = 7, Parent = keyChip }, 0)
 keyChip.Visible = UserInputService.KeyboardEnabled
-
--- 모루 강화: 훈련장에 있을 때만 큰 버튼 위에 나타남
-local sideBox = UI.group({ Name = "Side", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(360, -26), Size = UDim2.fromOffset(330, 78), Visible = false, Parent = dock })
-local sideButton = UI.button({ Name = "Side", Size = UDim2.fromScale(1, 1), Parent = sideBox }, UI.Blue, "모루 강화", function()
-	if Hud.onSide then
-		Hud.onSide()
+local priceTag = UI.pill({ Name = "PriceTag", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(260, 50), Visible = false, ZIndex = 7, Parent = mainButton }, UI.Night, 0.7)
+local priceText = UI.text({ Name = "Price", TextColor3 = UI.Yellow, TextSize = 27, Weight = Enum.FontWeight.Heavy, ZIndex = 8, Parent = priceTag }, 3)
+local autoButton = UI.button({ Name = "Auto", Position = UDim2.fromOffset(384, 14), Size = UDim2.fromOffset(98, 98), Visible = false, Parent = dock }, UI.Gray, "자동", function()
+	if Hud.onAuto then
+		Hud.onAuto()
 	end
-end, 26, "b_anvil")
-local sideWord = sideButton:FindFirstChild("Word")
-if sideWord then
-	sideWord.Position = UDim2.new(0.42, 0, 0.5, -4)
+end, 22, "b_auto")
+UI.icon("i_auto", { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 34), Size = UDim2.fromOffset(64, 64), ZIndex = 2, Parent = autoButton }, "🔁")
+local autoText = UI.text({ Name = "Price", TextSize = 21, TextColor3 = UI.Yellow, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, -28), Parent = autoButton }, 3)
+autoButton.Label.Position = UDim2.fromScale(0, 0.3)
+if autoButton:FindFirstChild("Word") then
+	autoButton.Word.Position = UDim2.new(0.5, 0, 1, -26)
 end
-sideButton.Label.Size = UDim2.new(0.84, 0, 1, -6)
-UI.icon("i_anvil", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(18, 30), Size = UDim2.fromOffset(84, 84), ZIndex = 5, Parent = sideButton }, "⚒️")
-local sidePrice = UI.text({ Name = "Price", TextColor3 = UI.Yellow, TextSize = 30, Size = UDim2.fromOffset(110, 70), Position = UDim2.new(1, -114, 0, 0), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = sideButton }, 3)
 
----------------------------------------------------------------- 오른쪽: 선물, 자동
-local right = UI.autoScale(UI.group({ Name = "Right", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.48, 0), Size = UDim2.fromOffset(120, 270), Parent = screen }))
+---------------------------------------------------------------- 오른쪽: 선물, 펫, 날씨
+local right = UI.autoScale(UI.group({ Name = "Right", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.46, 0), Size = UDim2.fromOffset(120, 380), Parent = screen }))
 local giftButton = UI.make("TextButton", { Name = "Gift", Text = "", BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 130), Parent = right })
 local giftIcon = UI.icon("i_gift", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(60, 50), Size = UDim2.fromOffset(112, 112), Parent = giftButton }, "🎁")
 local giftPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(104, 44), ZIndex = 3, Parent = giftButton }, UI.Night, 0.6)
@@ -85,16 +92,45 @@ giftButton.Activated:Connect(function()
 		Hud.toast(`선물 상자에서 ${Format.short(reward)} 을 받았어요!`, UI.Green)
 	end
 end)
-local autoButton = UI.button({ Name = "Auto", Position = UDim2.fromOffset(12, 160), Size = UDim2.fromOffset(98, 102), Visible = false, Parent = right }, UI.Gray, "자동", function()
-	if Hud.onAuto then
-		Hud.onAuto()
+menuButton(right, { "bag", "i_paw", "🐾", "펫", UI.Pink }, 146)
+local sky = UI.group({ Name = "Weather", Position = UDim2.fromOffset(0, 262), Size = UDim2.fromOffset(120, 100), Parent = right })
+local skyIcon = UI.icon("i_egg_plain", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(60, 26), Size = UDim2.fromOffset(62, 62), Parent = sky }, "🌦️")
+local skyName = UI.text({ Name = "Name", TextSize = 19, Size = UDim2.new(1, 60, 0, 24), Position = UDim2.fromOffset(-30, 54), Weight = Enum.FontWeight.Heavy, Parent = sky }, 3)
+local skyTime = UI.text({ Name = "Time", TextSize = 22, TextColor3 = UI.Yellow, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 76), Weight = Enum.FontWeight.Heavy, Parent = sky }, 3)
+local WEATHER_ICON = { "i_egg_plain", "i_coin", "u_star5" }
+local shownWeather = nil
+function Hud.weather(name, index, seconds, active)
+	if shownWeather ~= name then
+		shownWeather = name
+		local z = skyIcon.ZIndex
+		skyIcon:Destroy()
+		skyIcon = UI.icon(WEATHER_ICON[index], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(60, 26), Size = UDim2.fromOffset(62, 62), ImageColor3 = if index == 3 then UI.Yellow else Color3.new(1, 1, 1), ZIndex = z, Parent = sky }, "🌦️")
+		skyName.Text = name
+		skyName.TextColor3 = if active then UI.Yellow else Color3.new(1, 1, 1)
 	end
-end, 22, "b_auto")
-UI.icon("i_auto", { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 34), Size = UDim2.fromOffset(64, 64), ZIndex = 2, Parent = autoButton }, "🔁")
-local autoText = UI.text({ Name = "Price", TextSize = 21, TextColor3 = UI.Yellow, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, 2), Parent = autoButton }, 3)
-autoButton.Label.Position = UDim2.fromScale(0, 0.3)
-if autoButton:FindFirstChild("Word") then
-	autoButton.Word.Position = UDim2.new(0.5, 0, 1, -26)
+	skyTime.Text = Format.clock(seconds)
+end
+
+---------------------------------------------------------------- 화면 가장자리 화살표: 가야 할 곳이 화면 밖일 때
+local arrow = UI.autoScale(UI.group({ Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(92, 92), Visible = false, ZIndex = 9, Parent = screen }))
+UI.icon("u_arrow", { Name = "Icon", Size = UDim2.fromScale(1, 1), ImageColor3 = UI.Yellow, ZIndex = 9, Parent = arrow }, "➡️")
+function Hud.point(target)
+	local camera = workspace.CurrentCamera
+	if not target then
+		arrow.Visible = false
+		return
+	end
+	local at, visible = camera:WorldToViewportPoint(target)
+	local size = camera.ViewportSize
+	if visible and at.X > size.X * 0.14 and at.X < size.X * 0.86 then
+		arrow.Visible = false
+		return
+	end
+	local rightSide = camera.CFrame:PointToObjectSpace(target).X > 0
+	local bounce = math.abs(math.sin(os.clock() * 5)) * 0.012
+	arrow.Visible = true
+	arrow.Position = UDim2.fromScale(if rightSide then 0.845 + bounce else 0.155 - bounce, 0.52)
+	arrow.Icon.Rotation = if rightSide then ARROW_TURN else ARROW_TURN + 180
 end
 
 ---------------------------------------------------------------- 위 가운데: 꼬 사장의 무전 (할 일은 여기에서만 안내)
@@ -158,6 +194,19 @@ function Hud.toast(text, color)
 	task.delay(2.6, f.Destroy, f)
 end
 
+-- 화면 가운데에 크게 찍히는 만화 글자
+function Hud.shout(word, text)
+	local holder = UI.autoScale(UI.group({ Name = "Shout", Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromOffset(2, 2), Parent = toastScreen }))
+	local label = UI.word(word, text, 190, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 7, Parent = holder }, 900)
+	UI.pop(label, 2.4, 0.26)
+	UI.tween(label, 0.6, { Rotation = -5 }, Enum.EasingStyle.Elastic)
+	task.delay(1.5, function()
+		UI.tween(label.Pop, 0.16, { Scale = 0.01 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		task.wait(0.18)
+		holder:Destroy()
+	end)
+end
+
 function Hud.clearToasts()
 	for _, c in toastList:GetChildren() do
 		if c:IsA("Frame") then
@@ -169,11 +218,15 @@ end
 -- 창이 열려 있는 동안 겹치는 부분을 숨깁니다.
 function Hud.compact(on)
 	dock.Visible = not on
+	leftMenu.Visible = not on
 	goalBox.Visible = not on
 	right.Visible = not on
 	powerPill.Visible = not on
 	powerIcon.Visible = not on
-	stats.Position = if on then UDim2.new(0.5, -150, 0, 8) else UDim2.new(0, 22, 0, 62)
+	stats.AnchorPoint = if on then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+	stats.Position = if on then UDim2.new(0.5, 0, 0, 8) else STATS_HOME
+	cashPill.Position = UDim2.fromOffset(22, if on then 4 else 62)
+	cashIcon.Position = UDim2.fromOffset(-14, if on then -10 else 48)
 end
 
 Hud.screen = screen
@@ -188,38 +241,40 @@ function Hud.badge(name, value)
 	end
 end
 
--- mode: "smash" / "train" / "wait"(대기 시간)
-local mode = nil
-function Hud.main(newMode, text)
-	if newMode == "wait" then
-		UI.relabel(mainButton, text)
-	elseif newMode == "train" then
-		UI.relabel(mainButton, "망치 들기!", "b_lift", 50)
-	else
-		UI.relabel(mainButton, "내리쳐!", "b_smash", 66)
-	end
+-- 큰 버튼의 쓰임: { 글자, 그림 글자, 글자 높이, 색 }
+local MODES = {
+	smash = { "내리쳐!", "b_smash", 66, UI.Orange },
+	train = { "망치 들기!", "b_lift", 50, UI.Coral },
+	place = { "펫 놓기", "b_place", 62, UI.Green },
+	anvil = { "모루 사기", "b_upgrade", 54, UI.Blue },
+	slot = { "자리 넓히기", "b_expand", 48, UI.Green },
+	wait = { nil, nil, 0, UI.Gray },
+}
+local shown = nil
+-- text: 기다리는 시간처럼 바뀌는 글자, price: 버튼 위에 띄울 값, poor: 돈이 모자라면 회색
+function Hud.main(mode, text, price, poor)
+	local m = MODES[mode]
+	UI.relabel(mainButton, text or m[1], m[2], m[3])
 	local word = mainButton:FindFirstChild("Word")
 	if word then
 		word.Position = UDim2.new(0.61, 0, 0.5, -5)
 	end
 	mainButton.Label.Position = UDim2.fromScale(0.1, 0)
-	if mode ~= newMode then
-		mode = newMode
-		UI.paint(mainButton, if newMode == "wait" then UI.Gray elseif newMode == "train" then UI.Coral else UI.Orange)
-	end
-end
-
-function Hud.side(price, affordable)
-	sideBox.Visible = price ~= nil
-	if price then
-		sidePrice.Text = price
-		UI.paint(sideButton, if affordable then UI.Blue else UI.Gray)
+	mainButton.Label.TextSize = if mode == "wait" then 32 else 40
+	priceTag.Visible = price ~= nil
+	priceText.Text = price or ""
+	local key = `{mode}{poor}`
+	if shown ~= key then
+		shown = key
+		UI.paint(mainButton, if poor then UI.Gray else m[4])
 	end
 end
 
 function Hud.auto(visible, owned, on, price, affordable)
 	autoButton.Visible = visible
 	autoText.Text = if owned then (if on then "켜짐" else "꺼짐") else price
+	mainBox.Position = UDim2.fromOffset(if visible then 0 else 50, 0)
+	autoButton.Position = UDim2.fromOffset(330, 14)
 	UI.paint(autoButton, if owned then (if on then UI.Green else UI.Gray) else (if affordable then UI.Blue else UI.Gray))
 end
 

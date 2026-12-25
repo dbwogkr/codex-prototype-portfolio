@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
 local here = script.Parent
 local Net = require(here:WaitForChild("Net"))
 local UI = require(here:WaitForChild("UI"))
@@ -23,6 +24,8 @@ local Tutorial = require(here:WaitForChild("Tutorial"))
 local Intro = require(here:WaitForChild("Intro"))
 local Cinematic = require(here:WaitForChild("Cinematic"))
 local Props = require(here:WaitForChild("Props"))
+local Carry = require(here:WaitForChild("Carry"))
+local Weather = require(here:WaitForChild("Weather"))
 local Hatch = require(here:WaitForChild("Hatch"))
 
 local player = Players.LocalPlayer
@@ -56,11 +59,12 @@ Sound.setTrack(state.settings.music)
 task.spawn(Shaft.build)
 local plot = Smash.plot()
 Ranch.start(plot.Parent, plot)
+Carry.start(plot.Parent, plot)
 Smash.readyAt = os.clock() + extra.wait
 
 ---------------------------------------------------------------- 가게 앞 안내판
 local function board(part, height)
-	local gui = UI.make("BillboardGui", { Name = "Board", Size = UDim2.fromOffset(290, 84), StudsOffsetWorldSpace = Vector3.new(0, height, 0), MaxDistance = 110, LightInfluence = 0, Adornee = part, Parent = part })
+	local gui = UI.make("BillboardGui", { Name = "Board", Size = UDim2.fromOffset(330, 84), StudsOffsetWorldSpace = Vector3.new(0, height, 0), MaxDistance = 110, LightInfluence = 0, Adornee = part, Parent = part })
 	local a = UI.text({ Name = "Top", TextSize = 24, Size = UDim2.new(1, 0, 0, 34), Parent = gui }, 3)
 	local b = UI.text({ Name = "Price", TextSize = 32, Size = UDim2.new(1, 0, 0, 42), Position = UDim2.fromOffset(0, 34), Parent = gui }, 3.5)
 	return function(item, cash, note)
@@ -71,8 +75,8 @@ local function board(part, height)
 end
 local map = Workspace:WaitForChild("Map")
 local hammerPad, trailPad = map:WaitForChild("HammerPad"), map:WaitForChild("TrailPad")
-local trainSpot = plot:WaitForChild("Train")
-local hammerBoard, trailBoard, anvilBoard = board(hammerPad, 5), board(trailPad, 5), board(plot:WaitForChild("AnvilTop"), 5)
+local trainSpot, anvilPad, slotPad = plot:WaitForChild("Train"), plot:WaitForChild("AnvilPad"), plot:WaitForChild("SlotPad")
+local hammerBoard, trailBoard, anvilBoard = board(hammerPad, 5), board(trailPad, 5), board(anvilPad, 4.6)
 
 ---------------------------------------------------------------- 훈련
 local swingTool = Props.tool(1, 0.8)
@@ -144,17 +148,32 @@ end
 ---------------------------------------------------------------- 버튼과 상태 표시
 local function refreshButtons(s)
 	local left = Smash.readyAt - os.clock()
+	local hatching = Smash.hatching
 	if zone == "train" then
 		Hud.main("train")
+	elseif zone == "anvil" then
 		local item = Config.Anvils[s.anvil + 1]
-		Hud.side(if item then `${Format.short(item.cost)}` else nil, item ~= nil and s.cash >= item.cost)
-	else
-		if left > 0.1 then
-			Hud.main("wait", `{math.ceil(left)}초`)
+		if item then
+			Hud.main("anvil", nil, `{item.name} ${Format.short(item.cost)}`, s.cash < item.cost)
 		else
-			Hud.main("smash")
+			Hud.main("wait", "최고 모루예요")
 		end
-		Hud.side(nil)
+	elseif zone == "slot" then
+		local cost = Formulas.slotCost(s.slots)
+		if s.slots < Config.MaxSlots then
+			Hud.main("slot", nil, `{s.slotsTotal} → {s.slotsTotal + 1}칸  ${Format.short(cost)}`, s.cash < cost)
+		else
+			Hud.main("wait", "가장 넓은 목장!")
+		end
+	elseif s.held and Carry.near() then
+		Hud.main("place")
+	elseif hatching then
+		local passed = (os.clock() - hatching.from) / (hatching.untilTime - hatching.from)
+		Hud.main("wait", `{if passed < 0.35 then "알 떨어지는 중" else "부화 중"} {Format.clock(hatching.untilTime - os.clock())}`)
+	elseif left > 0.1 then
+		Hud.main("wait", `{math.ceil(left)}초`)
+	else
+		Hud.main("smash")
 	end
 	Hud.auto(s.tutorial > 7, s.auto, autoOn, `${Format.short(Config.AutoSmashCost)}`, s.cash >= Config.AutoSmashCost)
 end
@@ -163,9 +182,9 @@ local seenCount = nil
 local function onState(s)
 	Hud.refresh(s)
 	refreshButtons(s)
-	hammerBoard(Config.Hammers[s.hammerOwned + 1], s.cash, `주사위 {(Config.Hammers[s.hammerOwned + 1] or { dice = 0 }).dice}개`)
+	hammerBoard(Config.Hammers[s.hammerOwned + 1], s.cash, `주사위 {#(Config.Hammers[s.hammerOwned + 1] or { dice = {} }).dice}개`)
 	trailBoard(Config.Trails[s.trailOwned + 1], s.cash, `경험치 ×{(Config.Trails[s.trailOwned + 1] or { mult = 0 }).mult}`)
-	anvilBoard(Config.Anvils[s.anvil + 1], s.cash, `경험치 +{Format.short((Config.Anvils[s.anvil + 1] or { xp = 0 }).xp)}`)
+	anvilBoard(Config.Anvils[s.anvil + 1], s.cash, `들 때마다 경험치 +{Format.short((Config.Anvils[s.anvil + 1] or { xp = 0 }).xp)}`)
 	local n = 0
 	for _ in s.seen do
 		n += 1
@@ -174,7 +193,7 @@ local function onState(s)
 		Hud.badge("index", "N")
 	end
 	seenCount = n
-	Hud.badge("bag", if s.petCount >= Config.BagLimit - 15 then "!" else nil)
+	Hud.badge("bag", if s.petCount >= Config.BagLimit - 15 then "!" elseif s.petCount > s.placedCount and s.placedCount < s.slotsTotal then s.slotsTotal - s.placedCount else nil)
 	if not Cinematic.active then
 		Tutorial.refresh(s)
 	end
@@ -191,8 +210,30 @@ local function press()
 	if Cinematic.active or Panels.current then
 		return
 	end
+	local s = Net.state
 	if zone == "train" then
 		lift(false)
+		return
+	elseif zone == "anvil" then
+		local item = Config.Anvils[s.anvil + 1]
+		if item then
+			local ok, value = Net.call("buy", "anvil")
+			Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
+			Hud.toast(if ok then `{item.name} 완성! 경험치 +{Format.short(item.xp)}` else value, if ok then UI.Green else UI.Red)
+		end
+		return
+	elseif zone == "slot" then
+		local ok, value = Net.call("buy", "slot")
+		Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
+		Hud.toast(if ok then "목장이 한 칸 넓어졌어요!" else value, if ok then UI.Green else UI.Red)
+		return
+	elseif s.held and Carry.near() then
+		local ok, value = Carry.place()
+		if not ok and value then
+			Hud.toast(value, UI.Red)
+		end
+		return
+	elseif Smash.busy then
 		return
 	end
 	local problem = Smash.start(Tutorial.smashGuide())
@@ -201,11 +242,13 @@ local function press()
 	end
 end
 Hud.onMain = press
-Hud.onSide = function()
-	local item = Config.Anvils[Net.state.anvil + 1]
-	local ok, value = Net.call("buy", "anvil")
-	Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
-	Hud.toast(if ok then `{item.name} 완성! 경험치 +{Format.short(item.xp)}` else value, if ok then UI.Green else UI.Red)
+Carry.onFull = function()
+	Panels.full(function(swap)
+		local ok, value = Carry.place(swap)
+		if not ok and value then
+			Hud.toast(value, UI.Red)
+		end
+	end)
 end
 Hud.onAuto = function()
 	if Net.state.auto then
@@ -245,7 +288,7 @@ task.spawn(function()
 		if root and not Cinematic.active then
 			local p = root.Position
 			local before = zone
-			zone = if flatDistance(p, trainSpot.Position) < 8 then "train" else nil
+			zone = if flatDistance(p, anvilPad.Position) < 4.6 then "anvil" elseif flatDistance(p, slotPad.Position) < 4.6 then "slot" elseif flatDistance(p, trainSpot.Position) < 5.5 then "train" else nil
 			swingTool.Parent = if zone == "train" then Workspace else nil
 			if zone ~= before and zone == "train" then
 				swingTool:PivotTo(anvilHome * CFrame.new(0, 0, 3.4) * CFrame.Angles(math.rad(40), 0, 0))
@@ -281,6 +324,7 @@ Tutorial.start()
 Net.onChange(onState)
 Hud.show(true)
 task.spawn(autoLoop)
+Weather.start()
 if extra.offline > 0 then
 	Panels.popup("다녀오셨어요!", { `자리를 비운 동안 펫들이 ${Format.short(extra.offline)} 을 벌었어요` }, "받기", function()
 		Net.call("offline")

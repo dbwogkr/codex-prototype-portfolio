@@ -13,7 +13,7 @@ local PLACE = process.env.PLACE -- 지정하면 원본 코드 대신 완성 파�
 if PLACE then E.loadPlace(PLACE) print("완성 파일로 시험: " .. PLACE) else E.addFolder("src/shared", E.service("ReplicatedStorage"), "Shared") end
 if process.env.ART then -- 그림과 모형을 올린 상태를 흉내 냅니다.
 	local ids = { sheets = {}, comic = {}, single = {}, palette = {}, models = {} }
-	for i = 1, 12 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
+	for i = 1, 13 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
 	for i = 1, 5 do ids.palette[i] = 9400 + i end for i, n in { "Pets", "Eggs", "Props", "World" } do ids.models[n] = 9500 + i E.assets[9500 + i] = n end
 	if process.env.ART == "broken" then E.assets[9504] = nil end -- 마을 묶음만 실패하는 상황
 	local sh = E.service("ReplicatedStorage").Shared
@@ -30,6 +30,10 @@ Data.load = function(p)
 		d.pets = { { id = 1, l = 2, r = 3, v = 2, z = 3 } }
 	end
 	return profile
+end
+if process.env.ART == "boards" then -- 순위표 모양 확인용 가짜 점수
+	E.storeAccess = true
+	for n, key in { "depth", "rate", "luck" } do local t = {} E.stores["EggDive_rank_v1_" .. key] = t for i = 1, 12 do t[tostring(1000 + i)] = { v = tostring(math.floor(({ 41234, 9.1e8, 11200 })[n] / i ^ 1.4)) } end end
 end
 E.run(server.Main, "server")
 E.advance(1)
@@ -129,7 +133,9 @@ assert(state().tutorial == 1, "튜토리얼 1단계가 아님")
 local length = E.play.smash(0.95, { 0.2, 0.9, 1.25, 1.5, 2.2, 3, 3.8, 4.6, 5.6, 6.4, 7.2, 8, 8.6, 9.4 }, "smash1")
 print(string.format("첫 판 길이 %.1f초, 펫 %d마리, 최고 깊이 %.1f", length, state().petCount, state().bestDepth))
 assert(state().petCount == 1 and state().pets[1].r == 2, "첫 펫 고정 보상이 다름")
-run(2) shot("first_pet")
+assert(state().held == state().pets[1].id and state().rate == 0, "부화한 펫을 들고 있어야 함") run(0.5) shot("holding")
+assert(ws:FindFirstChild("Held"), "머리 위에 펫이 보이지 않음")
+click("펫 놓기") run(2) assert(state().placedCount == 1 and not ws:FindFirstChild("Held"), "펫을 놓지 못함") shot("first_pet")
 guard = 0
 while cutting() or state().tutorial < 3 do run(0.1) guard += 1 assert(guard < 200, `튜토리얼 2단계에서 멈춤 ({state().tutorial})`) end
 run(0.6) shot("hud_step3")
@@ -140,11 +146,12 @@ while state().tutorial == 3 do click("망치 들기!") run(0.3) guard += 1 if gu
 print("훈련 횟수", guard, "힘", state().power)
 run(1)
 assert(state().cash >= 50, "모루 살 돈이 없음")
-click("모루 강화") run(1)
+goto_(E.requireAs("client", client.Smash).plot().AnvilPad.Position) run(0.4) shot("anvil_pad") click("모루 사기") run(1)
 assert(state().anvil == 2 and state().tutorial == 5, `모루 단계 실패 anvil={state().anvil} tut={state().tutorial}`)
 goto_(E.requireAs("client", client.Smash).plot().Altar.Position + V(0, 0, 0)) run(0.6)
 E.play.smash(0.5)
 run(1.5)
+click("펫 놓기") run(0.5) assert(state().placedCount == 2, "두 번째 펫을 놓지 못함")
 assert(state().tutorial == 6, `5단계 실패 {state().tutorial}`)
 goto_(ws.Map.TrailPad.Position) run(1.2)
 shot("shop_trail")
@@ -157,13 +164,14 @@ assert(state().tutorial == 8, `튜토리얼이 끝나지 않음 {state().tutoria
 shot("hud_free")
 print("튜토리얼 완료 t=" .. math.floor(E.now) .. "초")
 for _, name in { "index", "bag", "treasure", "settings" } do
-	E.fire(gui.Hud.Menu[name], "Activated") run(0.6) shot("panel_" .. name)
-	E.fire(gui.Hud.Menu[name], "Activated") run(0.2)
+	E.fire(gui.Hud:FindFirstChild(name, true), "Activated") run(0.6) shot("panel_" .. name)
+	E.fire(gui.Hud:FindFirstChild(name, true), "Activated") run(0.2)
 end
 goto_(ws.Map.HammerPad.Position) run(1) shot("shop_hammer") goto_(V(0, 3, -30)) run(0.5)
-cam().CFrame = rbx.CFrame.lookAt(V(120, 80, 130), V(0, 0, 0)) shot("map_wide", { noGui = true, free = true })
+cam().CFrame = rbx.CFrame.lookAt(V(70, 95, -150), V(0, 0, 40)) shot("map_wide", { noGui = true, free = true })
+cam().CFrame = rbx.CFrame.lookAt(V(0, 26, 40), V(0, 8, -40)) shot("map_south", { noGui = true, free = true })
 local own = E.requireAs("client", client.Smash).plot()
-cam().CFrame = rbx.CFrame.lookAt((own.Ranch.CFrame * rbx.CFrame.new(0, 30, -72)).Position, own.Ranch.Position) shot("map_plot", { noGui = true, free = true })
+cam().CFrame = rbx.CFrame.lookAt((own.Ranch.CFrame * rbx.CFrame.new(-6, 24, -66)).Position, own.Ranch.Position) shot("map_plot", { noGui = true, free = true })
 E.leave(me) run(1)
 check("퇴장")
 for w in E.warnings do print("경고:", w) end

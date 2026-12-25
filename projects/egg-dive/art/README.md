@@ -26,7 +26,7 @@ python upload.py upload <로블록스 사용자 번호>
 
 - `export.py`: 모형 묶음 4개(.glb), 색표 5장, `ArtData.luau`
 - `ui.js`, `ui.html`, `letters.json`: 글자와 버튼 그림
-- `pack.py`: 그림 238개를 12장으로 모으고 `ArtSprites.luau` 작성
+- `pack.py`: 그림 257개를 13장으로 모으고 `ArtSprites.luau` 작성
 - `upload.py`: 로블록스에 올리고 `ArtIds.luau` 작성. API 키는 파일에 적지 않습니다.
 - `remote.py`, `check.luau`: 올린 모형을 로블록스 서버에서 검사
 - `lib.py`: 도형, 외곽선, 색, 카메라

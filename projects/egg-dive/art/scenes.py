@@ -63,6 +63,6 @@ def scene(name, out):
     elif name == 'p3':
         stage(760, 760, 26); boss('yell').build((0, 0, 0), (0, 0, 24)); camera((1.7, -9.2, 2.2), (-.3, 0, 4.15), 46)
     elif name == 'p4':
-        stage(1300, 620, 26); floor(90, '#ffb469', '#ffa650'); disc(6.2, '#2a1238', .02, (4.4, 0), .25); disc(7.2, '#7a4226', -.12, (4.4, 0), .2); worker(hold=True).build((-3.6, 0, 0), (0, 0, 62), 1.25); hammer(False).build((-2.6, -1.3, 4.8), (0, -58, 14), 1.05); egg('moss', 'shock').build((4.4, 0, .6), (0, 8, -10), .95); boss('yell').build((13.5, 6, 0), (0, 0, -34), 1.15); camera((1.8, -27, 7), (3.0, 0, 5.2), 46)
+        stage(1300, 620, 26); floor(90, '#ffb469', '#ffa650'); disc(6.2, '#2a1238', .02, (4.4, 0), .25); disc(7.2, '#7a4226', -.12, (4.4, 0), .2); hammer(False).build((-2.6, -1.3, 4.8), (0, -58, 14), 1.05); egg('moss', 'shock').build((4.4, 0, .6), (0, 8, -10), .95); boss('yell').build((13.5, 6, 0), (0, 0, -34), 1.15); camera((1.8, -27, 7), (3.0, 0, 5.2), 46)
     render(f'{out}/s_{name}.png')
 if __name__ == '__main__': scene(sys.argv[1], sys.argv[2])

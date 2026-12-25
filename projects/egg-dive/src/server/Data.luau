@@ -18,13 +18,16 @@ Data.Template = {
 	trail = 0,
 	trailOwned = 0,
 	slots = Config.BaseSlots,
-	pets = {} :: { any },
+	pets = {} :: { any }, -- 목장에 놓인 펫은 at = { x, z } 를 가집니다.
 	nextId = 1,
 	seen = {} :: { [string]: boolean },
 	treasures = {} :: { [string]: boolean },
 	tries = {} :: { [string]: number },
 	bestDepth = 0,
 	bestLayer = 0,
+	bestLuck = 0,
+	bestRate = 0,
+	arranged = false, -- 펫 자리를 직접 정하는 방식으로 옮겼는지
 	smashes = 0,
 	tutorial = 1,
 	introSeen = false,

@@ -4,6 +4,7 @@ local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local EggBuilder = require(Shared:WaitForChild("EggBuilder"))
 local Format = require(Shared:WaitForChild("Format"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
 local PetBuilder = require(Shared:WaitForChild("PetBuilder"))
 local Props = require(script.Parent:WaitForChild("Props"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
@@ -96,7 +97,7 @@ local function card(result)
 		table.insert(list, { "새 펫!", UI.Pink, 122 })
 	end
 	pills(p, 92, list)
-	UI.text({ Text = if result.placed then "목장에 놓았어요  ·  눌러서 계속" else "가방에 넣었어요  ·  눌러서 계속", TextSize = 19, TextColor3 = Color3.fromRGB(120, 96, 140), Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 148), Weight = Enum.FontWeight.Bold, ZIndex = 3, Parent = p }, 0)
+	UI.text({ Text = "눌러서 계속", TextSize = 19, TextColor3 = Color3.fromRGB(120, 96, 140), Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 148), Weight = Enum.FontWeight.Bold, ZIndex = 3, Parent = p }, 0)
 	UI.pop(p, 0.5, 0.35)
 end
 
@@ -255,8 +256,6 @@ function Hatch.play(cut, st, result)
 		m.Parent = cut.folder
 		return m
 	end
-	-- 검은 실루엣 + 확률이 올라가는 숫자
-	local shape = make(true, shown)
 	local middle = PetBuilder.height(pet.l, pet.r) * shown * 0.5 + 1
 	st:lift(-40) -- 플레이어는 잠시 화면 밖으로
 	cut:bars(false)
@@ -270,28 +269,80 @@ function Hatch.play(cut, st, result)
 	cut:look(eye, focus, 60)
 	local size = 3 * (extent * scale * 3.15 + 14) -- 넓은 화면에서도 가장자리가 보이지 않게
 	local wall = cut:sunburst(at(0, middle, 0), 7 + extent, size, Color3.fromRGB(58, 34, 110), Color3.fromRGB(84, 54, 150))
-	local oddsPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(440, 84), Parent = oddsBox }, UI.Night, 0.95)
-	local odds = UI.text({ Text = "", TextSize = 48, Size = UDim2.new(1, 0, 1, -8), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = oddsPill }, 4)
-	local length = if tier <= 1 and not result.isNew then 0.45 else 0.5 + tier * 0.3
-	local tick = 0
-	if tier >= 3 then
+	local oddsPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(500, 84), Parent = oddsBox }, UI.Night, 0.95)
+	local odds = UI.text({ Text = "", TextSize = 44, Size = UDim2.new(1, 0, 1, -8), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = oddsPill }, 4)
+
+	-- 룰렛: 이 층의 펫 그림자가 돌아가다 하나로 멈춥니다.
+	local shape = nil
+	local function silhouette(rarity)
+		if shape then
+			shape:Destroy()
+		end
+		local fit = extent / PetBuilder.extent(pet.l, rarity) * shown
+		shape = PetBuilder.build(pet.l, rarity, { scale = fit, silhouette = true })
+		shape:PivotTo(spot * CFrame.Angles(0, math.rad(math.random(-35, 35)), 0))
+		shape.Parent = cut.folder
+		local chance = Formulas.oddsOf(pet.l, rarity, 1, 1)
+		odds.Text = `{Config.Rarities[rarity].name} · {if rarity == 1 then "흔함" else Hatch.odds(chance)}`
+		odds.TextColor3 = Config.Rarities[rarity].color
+		UI.pop(oddsPill, 1.12, 0.14)
+		Sound.play("click", 0.8 + rarity * 0.14, 0.8)
+	end
+	local spins = 4 + math.min(tier, 4)
+	local before = pet.r
+	for i = 1, spins do
+		if cut.skipped then
+			break
+		end
+		local rarity = pet.r
+		if i < spins then
+			-- 바로 앞과 다른 펫. 마지막 직전에는 결과와 다른 펫이 지나가게 합니다.
+			repeat
+				rarity = math.random(1, 5)
+			until rarity ~= before and (i < spins - 1 or rarity ~= pet.r)
+		end
+		before = rarity
+		silhouette(rarity)
+		cut:wait(0.09 + 0.3 * (i / spins) ^ 2.2)
+	end
+	if cut.skipped then
+		silhouette(pet.r)
+	end
+
+	-- 황금·유리 같은 변형이나 큰 크기면 어두워지며 확률이 치솟습니다.
+	local special = if pet.v > 1 then `v_{pet.v}` elseif pet.z > 1 then `z_{pet.z}` else nil
+	local start = Formulas.oddsOf(pet.l, pet.r, 1, 1)
+	if special or pet.r >= 4 then
+		local length = 0.7 + tier * 0.28
+		cut:mood(0.2, { Brightness = -0.16, TintColor = WHITE:Lerp(best, 0.2) })
 		cut:sfx("x_heart", "두근!", { x = 0.2, y = 0.5, h = 130, rot = -10, time = length * 0.45 })
 		task.delay(length * 0.5 / cut.speed, function()
 			if not cut.done then
 				cut:sfx("x_heart", "두근!", { x = 0.8, y = 0.5, h = 160, rot = 9, time = length * 0.45 })
 			end
 		end)
-	end
-	cut:anim(length, function(t)
-		shape:PivotTo(spot * CFrame.Angles(0, t * math.pi * 2 * math.ceil(length), 0))
-		local value = math.max(1, result.odds ^ t)
-		odds.Text = if result.odds < 2 then "두근두근…" elseif value < 2 then "1분의 1" else Hatch.odds(value)
-		odds.TextColor3 = WHITE:Lerp(best, t)
-		if t - tick > 0.09 then
-			tick = t
-			Sound.play("click", 0.8 + t * 0.9, 0.7)
+		local tick = 0
+		local from = if special then start else 1
+		cut:anim(length, function(t)
+			shape:PivotTo(spot * CFrame.new(math.sin(t * 70) * 0.06 * t, 0, 0) * CFrame.Angles(0, t * math.pi * 2, 0))
+			odds.Text = Hatch.odds(math.max(2, from * (result.odds / from) ^ t))
+			odds.TextColor3 = WHITE:Lerp(best, t)
+			if t - tick > 0.07 then
+				tick = t
+				Sound.play("click", 0.8 + t * 0.9, 0.7)
+			end
+		end, E.Quad)
+		if special then
+			local words = { v = Config.Variants[pet.v].name, z = Config.Sizes[pet.z].name }
+			cut:flash(best, 0, 0.3, 0.8)
+			cut:sfx(special, `{words[string.sub(special, 1, 1)]}!!`, { x = 0.5, y = 0.46, h = 220, rot = -6, time = 0.75 })
+			Sound.play("chimeBig", 1.2)
+			cut:shake(1.2, 0.35)
+			cut:wait(0.7)
 		end
-	end, E.Quad)
+	else
+		cut:wait(0.25)
+	end
 	shape:Destroy()
 	if wall then
 		wall:Destroy()
@@ -299,7 +350,7 @@ function Hatch.play(cut, st, result)
 
 	-- 공개: 희귀도 색 햇살과 큰 글자
 	clear(oddsBox)
-	local word = UI.word(`r_{tier}`, Config.Rarities[tier].name, 128 + tier * 8, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 60), Rotation = 8, Parent = oddsBox }, 900)
+	local word = UI.word(`r_{pet.r}`, Config.Rarities[pet.r].name, 128 + pet.r * 8, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 60), Rotation = 8, Parent = oddsBox }, 900)
 	UI.pop(word, 2.6, 0.3)
 	UI.tween(word, 0.7, { Rotation = -4 }, E.Elastic)
 	local model = make(false, shown)
@@ -334,17 +385,23 @@ function Hatch.play(cut, st, result)
 		end
 	end
 	-- 기뻐하며 깡충: 눌러서 닫거나 잠시 뒤 자동으로 닫힙니다.
-	local start = os.clock()
+	local began = os.clock()
 	local hop = cut:also(function()
 		while not cut.done do
-			local t = os.clock() - start
+			local t = os.clock() - began
 			local y = math.abs(math.sin(t * 5)) * (if tier >= 3 then 1.5 else 0.8)
 			model:PivotTo(spot * CFrame.new(0, y, 0) * CFrame.Angles(0, math.sin(t * 2.5) * 0.35, math.sin(t * 5) * 0.05))
 			task.wait()
 		end
 	end)
-	task.wait(0.35)
-	Tap.wait((if tier >= 3 or result.isNew then 4 else 1.7) / cut.speed)
+	result.revealed = true
+	local function left()
+		return cut.exited
+	end
+	if not left() then
+		task.wait(0.35)
+	end
+	Tap.wait((if tier >= 3 or result.isNew then 4 else 1.7) / cut.speed, left)
 	task.cancel(hop)
 	clear(oddsBox)
 	clear(cardBox)
@@ -429,7 +486,9 @@ function Hatch.treasure(cut, st, index)
 		end
 	end)
 	task.wait(0.4)
-	Tap.wait(5 / cut.speed)
+	Tap.wait(5 / cut.speed, function()
+		return cut.exited
+	end)
 	task.cancel(spin)
 	clear(cardBox)
 	cut:bars(true)

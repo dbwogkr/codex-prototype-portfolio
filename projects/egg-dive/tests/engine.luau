@@ -638,6 +638,7 @@ local function keyInfo(md, ids) return { CreatedTime = 0, UpdatedTime = 0, Versi
 methods.DataStoreService = {
 	GetDataStore = function(_, name) local s = new("DataStore") E.stores[name] = E.stores[name] or {} state[s].data = E.stores[name] return s end,
 	GetRequestBudgetForRequestType = function() return 100 end,
+	GetOrderedDataStore = function(_, name) local s = new("OrderedDataStore") E.stores[name] = E.stores[name] or {} state[s].data = E.stores[name] return s end,
 }
 methods.GlobalDataStore = {
 	SetAsync = function(s, k, v) storeCall() state[s].data[k] = { v = serde.encode("json", v) } end,
@@ -653,25 +654,36 @@ methods.GlobalDataStore = {
 	end,
 }
 
+methods.OrderedDataStore = {
+	GetSortedAsync = function(s, ascending, size)
+		storeCall() assert(type(ascending) == "boolean" and size >= 1 and size <= 100)
+		local list = {}
+		for k, d in state[s].data do local v = serde.decode("json", d.v) assert(type(v) == "number" and v % 1 == 0 and math.abs(v) < 2 ^ 63, "순위표에는 정수만 저장됩니다") table.insert(list, { key = k, value = v }) end
+		table.sort(list, function(a, b) return if ascending then a.value < b.value else a.value > b.value end)
+		while #list > size do table.remove(list) end
+		return { GetCurrentPage = function() return list end, IsFinished = true }
+	end,
+}
 ---------------------------------------------------------------- 플레이어
 local players = service("Players")
 methods.Players = {
 	GetPlayers = function() local out = {} for _, c in state[players].children do if state[c].class == "Player" then table.insert(out, c) end end return out end,
 	GetPlayerByUserId = function(_, id) for _, p in players:GetPlayers() do if p.UserId == id then return p end end return nil end,
 	GetPlayerFromCharacter = function(_, ch) for _, p in players:GetPlayers() do if p.Character == ch then return p end end return nil end,
+	GetNameFromUserIdAsync = function(_, id) assert(type(id) == "number") return "User" .. id end,
 	GetUserThumbnailAsync = function() return "rbxthumb://type=AvatarHeadShot&id=1&w=150&h=150", true end,
 }
 methods.Player = { Kick = function(p, m) state[p].kicked = m or "" E.leave(p) end, LoadCharacterAsync = function() end }
 local function makeCharacter(name)
 	local ch = new("Model") state[ch].props.Name = name
 	local function part(n, size, pos, color)
-		local p = new("MeshPart") state[p].props.Name = n state[p].props.Size = size state[p].props.CFrame = rbx.CFrame.new(pos) state[p].props.Color = color or rbx.Color3.fromRGB(40, 40, 60) p.Parent = ch return p
+		local p = new("MeshPart") state[p].props.Name = n state[p].props.Size = size state[p].props.CFrame = rbx.CFrame.new(pos) state[p].props.Color = color or rbx.Color3.fromRGB(150, 156, 172) p.Parent = ch return p
 	end
 	local v = rbx.Vector3.new
 	local root = part("HumanoidRootPart", v(2, 2, 1), v(0, 3, 0)) state[root].props.Transparency = 1
-	local skin = rbx.Color3.fromRGB(245, 205, 150)
+	local skin = rbx.Color3.fromRGB(205, 210, 220) -- 실제 게임에서는 접속한 사람의 아바타가 나옵니다.
 	part("Head", v(1.2, 1.2, 1.2), v(0, 4.6, 0), skin)
-	local ut = part("UpperTorso", v(2, 1.6, 1), v(0, 3.2, 0), rbx.Color3.fromRGB(70, 130, 240)) part("LowerTorso", v(2, 0.4, 1), v(0, 2.2, 0))
+	local ut = part("UpperTorso", v(2, 1.6, 1), v(0, 3.2, 0), rbx.Color3.fromRGB(176, 182, 196)) part("LowerTorso", v(2, 0.4, 1), v(0, 2.2, 0))
 	for _, s in { { "Right", 1 }, { "Left", -1 } } do
 		local ua = part(s[1] .. "UpperArm", v(0.9, 1.2, 0.9), v(1.5 * s[2], 3.4, 0), skin) part(s[1] .. "LowerArm", v(0.9, 1, 0.9), v(1.5 * s[2], 2.5, 0), skin) part(s[1] .. "Hand", v(0.9, 0.3, 0.9), v(1.5 * s[2], 1.9, 0), skin)
 		part(s[1] .. "UpperLeg", v(0.95, 1.2, 0.95), v(0.5 * s[2], 1.6, 0)) part(s[1] .. "LowerLeg", v(0.95, 1, 0.95), v(0.5 * s[2], 0.7, 0)) part(s[1] .. "Foot", v(0.95, 0.3, 0.95), v(0.5 * s[2], 0.15, 0))
@@ -872,7 +884,7 @@ function E.signs(p) -- 면에 붙은 화면(간판, 햇살 벽)
 			if cl == "Frame" or cl == "ImageLabel" or cl == "TextLabel" then
 				local img = cl == "ImageLabel"
 				table.insert(list, { z = c.ZIndex, bg = if c.BackgroundTransparency < 1 then rgb(c.BackgroundColor3) else nil, im = if img then c.Image else nil, ic = if img then rgb(c.ImageColor3) else nil, it = if img then c.ImageTransparency else nil, ro = if img then { c.ImageRectOffset.X, c.ImageRectOffset.Y, c.ImageRectSize.X, c.ImageRectSize.Y } else nil, st = if img then c.ScaleType.Name else nil, ts = if img then { c.TileSize.X.Scale, c.TileSize.X.Offset, c.TileSize.Y.Scale, c.TileSize.Y.Offset } else nil,
-					sz = { c.Size.X.Scale, c.Size.Y.Scale }, r = c.Rotation, tx = if cl == "TextLabel" then c.Text else nil, tc = if cl == "TextLabel" then rgb(c.TextColor3) else nil, th = if cl == "TextLabel" then c.TextSize else nil })
+					sz = { c.Size.X.Scale, c.Size.Y.Scale }, r = c.Rotation, tx = if cl == "TextLabel" then c.Text else nil, tc = if cl == "TextLabel" then rgb(c.TextColor3) else nil, th = if cl == "TextLabel" then c.TextSize else nil, ps = { c.Position.X.Scale, c.Position.X.Offset, c.Position.Y.Scale, c.Position.Y.Offset, c.Size.X.Offset, c.Size.Y.Offset, c.AnchorPoint.X, c.AnchorPoint.Y }, ta = if cl == "TextLabel" then { c.TextXAlignment.Name, c.TextYAlignment.Name, c.LineHeight } else nil })
 			end
 		end
 		table.insert(out, { f = g.Face.Name, px = if g.SizingMode.Name == "PixelsPerStud" then g.PixelsPerStud else 0, cs = { g.CanvasSize.X, g.CanvasSize.Y }, ch = list })

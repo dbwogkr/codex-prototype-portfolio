@@ -1,4 +1,6 @@
 -- 오프닝: 만화책 네 컷이 펼쳐지고, 마지막 컷 속으로 빨려 들어가면 게임 속 세상입니다. (약 21초, 건너뛰기 가능)
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
@@ -37,7 +39,12 @@ local function shout(parent, x, y, word, text, height, rot)
 	return label
 end
 
+local function avatar()
+	return `rbxthumb://type=Avatar&id={Players.LocalPlayer.UserId}&w=420&h=420`
+end
+
 local function comicBook(cut)
+	pcall(ContentProvider.PreloadAsync, ContentProvider, { avatar() })
 	comic:ClearAllChildren()
 	comic.Enabled = true
 	local paper = UI.make("Frame", { BackgroundColor3 = UI.Cream, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = comic })
@@ -102,6 +109,9 @@ local function comicBook(cut)
 	cut:wait(0.75)
 	-- 4컷: 첫 출근
 	p = panel(4)
+	-- 알바생은 따로 그리지 않고, 지금 접속한 사람의 아바타를 그대로 보여 줍니다.
+	local me = UI.make("ImageLabel", { Name = "Avatar", BackgroundTransparency = 1, Image = avatar(), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(150, 330), Size = UDim2.fromOffset(292, 292), ZIndex = 4, Parent = p })
+	UI.pop(me, 0.8, 0.35)
 	cut:wait(0.35)
 	narration(p, 14, 262, 296, "c_cap2", "첫 출근 3분 만의 일이었다.", 1)
 	cut:wait(0.55)
@@ -264,7 +274,7 @@ function Intro.firstPet(pet, base)
 				task.wait()
 			end
 		end)
-		cut:boss("오, 진짜로 깨웠네? 목장에 데려다 놨다!")
+		cut:boss("오, 진짜로 깨웠네? 잘 놨다!")
 		Sound.play("horn")
 		cut:confetti(at + V(0, 7, 0), 40, 20)
 		cut:wait(2.4)

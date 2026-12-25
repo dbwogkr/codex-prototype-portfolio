@@ -41,39 +41,42 @@ local function banner(index, seconds, cut)
 	end)
 end
 
--- 주사위: 모두 함께 구르다가 하나씩 멈추며 합이 커집니다.
+-- 주사위: 모두 함께 구르다가 하나씩 멈추며, 눈을 곱해 행운이 커집니다.
 function Dive.dice(cut, result)
 	UI.reset(diceBox)
 	local n = #result.faces
+	local kinds = Config.Hammers[result.hammer].dice
 	local faces, stopped = {}, {}
 	for i = 1, n do
-		faces[i] = UI.die({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(92, 96), Position = UDim2.new(0.5, (i - (n + 1) / 2) * 102, 0, 40), Parent = diceBox })
+		faces[i] = UI.die({ AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(92, 96), Position = UDim2.new(0.5, (i - (n + 1) / 2) * 102, 0, 40), Parent = diceBox }, kinds[i])
 	end
 	local sumPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 102), Size = UDim2.fromOffset(300, 74), Parent = diceBox }, UI.Night, 0.9)
 	UI.icon("i_clover", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 12, 0.5, -4), Size = UDim2.fromOffset(98, 98), Rotation = -10, ZIndex = 4, Parent = sumPill }, "🍀")
-	local sumLabel = UI.text({ Text = "행운 ×0", TextColor3 = UI.Yellow, TextSize = 44, Position = UDim2.fromOffset(22, -3), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = sumPill }, 4)
+	local sumLabel = UI.text({ Text = "행운 ×1", TextColor3 = UI.Yellow, TextSize = 44, Position = UDim2.fromOffset(22, -3), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = sumPill }, 4)
 	Sound.play("dice")
 	local start, last = os.clock(), 0
 	local roll = 0.6 / cut.speed
 	local gap = (if n > 4 then 0.12 else 0.17) / cut.speed
-	local sum = 0
+	local total = 1
 	while not cut.skipped and #stopped < n do
 		local now = os.clock() - start
 		if now - last > 0.05 then
 			last = now
 			for i = #stopped + 1, n do
-				UI.pips(faces[i], math.random(1, 6))
+				local list = Config.Dice[kinds[i]].faces
+				UI.pips(faces[i], list[math.random(1, #list)])
 				faces[i].Rotation = math.random(-22, 22)
 			end
 		end
 		if now > roll + #stopped * gap then
 			local i = #stopped + 1
 			stopped[i] = true
-			sum += result.faces[i]
+			total *= result.faces[i]
 			UI.pips(faces[i], result.faces[i])
 			faces[i].Rotation = 0
 			UI.pop(faces[i], 1.35, 0.3)
-			sumLabel.Text = `행운 ×{sum}`
+			sumLabel.Text = `행운 ×{Format.short(total)}`
+			UI.pop(sumPill, 1.12 + i * 0.04, 0.25)
 			Sound.play("dice", 0.9 + i * 0.08)
 			if result.faces[i] == 6 then
 				Sound.play("chime", 1.3, 0.6)
@@ -81,10 +84,10 @@ function Dive.dice(cut, result)
 		end
 		task.wait()
 	end
-	local bonus = result.luck - sum
-	if bonus > 0.5 then
-		sumPill.Size = UDim2.fromOffset(500, 74)
-		sumLabel.Text = `행운 ×{Format.short(result.luck)} (보물 +{Format.short(bonus)})`
+	cut:wait(0.12)
+	if result.luck > total * 1.01 then -- 보물과 날씨 효과
+		sumPill.Size = UDim2.fromOffset(520, 74)
+		sumLabel.Text = `행운 ×{Format.short(result.luck)} ({if result.weather == 1 then "알 소나기!" else "보물 효과!"})`
 	end
 	UI.pop(sumLabel, 1.3, 0.3)
 	cut:wait(0.35)

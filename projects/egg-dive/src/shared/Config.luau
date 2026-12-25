@@ -3,7 +3,7 @@
 local Config = {}
 
 Config.GameName = "에그 다이브"
-Config.MaxPlots = 6
+Config.MaxPlots = 5
 Config.DataStoreName = "EggDive_v1"
 
 -- 층: depth(m)부터 시작. 알은 떨어진 가장 깊은 층의 알로 바뀝니다.
@@ -157,6 +157,8 @@ Config.OfflineRate = 0.5
 Config.OfflineMaxHours = 8
 Config.GiftSeconds = 300
 Config.GiftIncomeSeconds = 180
+Config.StampSeconds = { 120, 180, 240, 360, 480, 600, 1200 } -- 출근 도장: 초당 수입의 몇 초어치
+Config.StampMinimum = { 100, 150, 200, 300, 400, 500, 1000 }
 Config.SellSeconds = 45 -- 펫 판매가 = 초당 수입 × 이 값
 Config.TutorialReward = 400
 

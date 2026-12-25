@@ -140,6 +140,7 @@ local function workplace(cut, plot)
 	local st = Stage.new(cut, plot)
 	local tool = st:tool(1)
 	st:egg(1, 0.8)
+	st:move(0, 1)
 	st:grip(tool, 30)
 	local boss = Story.boss("yell", 1)
 	if boss then
@@ -149,7 +150,7 @@ local function workplace(cut, plot)
 		while not cut.done do
 			local t = os.clock()
 			if boss then
-				boss:PivotTo(st.A * CFrame.new(0.5, math.abs(math.sin(t * 9)) * 0.8 - 1.4, -8.6) * CFrame.Angles(0, math.rad(-125), math.sin(t * 9) * 0.06))
+				boss:PivotTo(st.A * CFrame.new(0.5, math.abs(math.sin(t * 9)) * 0.8, -8.2) * CFrame.Angles(0, math.rad(-125), math.sin(t * 9) * 0.06))
 			end
 			st:grip(tool, 30 + math.sin(t * 5) * 6)
 			task.wait()
@@ -157,14 +158,14 @@ local function workplace(cut, plot)
 	end)
 	Sound.scene("lobby")
 	Sound.play("fanfare")
-	cut:look(st:at(14, 4.2, -2), st:at(0, 3.6, -1.6), 60)
-	cut:pan(3.6, st:at(21, 5.5, -5), st:at(0, 6.6, -1.6), 60, E.Quad)
+	cut:look(st:at(13.4, 4.2, -2), st:at(0, 3.6, -1.6), 60)
+	cut:pan(3.6, st:at(19, 5.2, -5), st:at(0, 8.2, -1.6), 62, E.Quad)
 	cut:wait(0.4)
-	cut:sfx("logo", Config.GameName, { x = 0.5, y = 0.27, h = 230, rot = -3, time = 2.7 })
+	cut:sfx("logo", Config.GameName, { x = 0.5, y = 0.24, h = 210, rot = -3, time = 2.7 })
 	cut:shake(0.6, 0.3)
 	cut:confetti(st:at(0, 9, 0), 50, 34)
 	cut:wait(0.45)
-	cut:sfx("logo_sub", "꼬 사장의 알바생", { x = 0.5, y = 0.47, h = 92, rot = 2, time = 2.2 })
+	cut:sfx("logo_sub", "꼬 사장의 알바생", { x = 0.5, y = 0.43, h = 80, rot = 2, time = 2.2 })
 	Sound.play("chimeBig")
 	cut:wait(2.6)
 	tool:Destroy()
@@ -261,15 +262,16 @@ function Intro.firstPet(pet, base)
 	end
 	local cut = Cinematic.begin({ speed = 1 })
 	local ok, err = xpcall(function()
-		local toward = base.LookVector
 		local began = os.clock()
 		local at = pet.model:GetPivot().Position
+		-- 카메라는 목장 안에: 입구 쪽 펫은 안쪽에서, 안쪽 펫은 입구 쪽에서 봅니다.
+		local toward = base.LookVector * (if base:PointToObjectSpace(at).Z < 3 then -1 else 1)
 		cut:also(function() -- 돌아다니는 펫을 따라갑니다.
 			while not cut.done do
 				local t = math.min(1, (os.clock() - began) / 1.8)
 				local ease = 1 - (1 - t) ^ 3
 				at = at:Lerp(pet.model:GetPivot().Position, 0.12)
-				cut.cf = CFrame.lookAt(at + toward * (26 - 14 * ease) + V(7 - 3 * ease, 13 - 8.5 * ease, 0), at + V(0, 1.8, 0))
+				cut.cf = CFrame.lookAt(at + toward * (19 - 8 * ease) + V(5 - 2 * ease, 10 - 6 * ease, 0), at + V(0, 1.8, 0))
 				cut.fov = 58 - 8 * ease
 				task.wait()
 			end

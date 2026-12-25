@@ -65,12 +65,12 @@ Smash.readyAt = os.clock() + extra.wait
 ---------------------------------------------------------------- 가게 앞 안내판
 local function board(part, height)
 	local gui = UI.make("BillboardGui", { Name = "Board", Size = UDim2.fromOffset(330, 84), StudsOffsetWorldSpace = Vector3.new(0, height, 0), MaxDistance = 110, LightInfluence = 0, Adornee = part, Parent = part })
-	local a = UI.text({ Name = "Top", TextSize = 24, Size = UDim2.new(1, 0, 0, 34), Parent = gui }, 3)
-	local b = UI.text({ Name = "Price", TextSize = 32, Size = UDim2.new(1, 0, 0, 42), Position = UDim2.fromOffset(0, 34), Parent = gui }, 3.5)
+	local price = UI.text({ Name = "Price", TextSize = 46, Weight = Enum.FontWeight.Heavy, Size = UDim2.new(1, 0, 0, 50), Parent = gui }, 4.5)
+	local effect = UI.text({ Name = "Top", TextSize = 25, TextColor3 = Color3.fromRGB(120, 215, 255), Weight = Enum.FontWeight.Heavy, Size = UDim2.new(1, 0, 0, 32), Position = UDim2.fromOffset(0, 50), Parent = gui }, 3.5)
 	return function(item, cash, note)
-		a.Text = if item then `{item.name} · {note}` else "모두 모았어요!"
-		b.Text = if item then `${Format.short(item.cost)}` else ""
-		b.TextColor3 = if item and cash >= item.cost then UI.Green else Color3.fromRGB(255, 140, 140)
+		price.Text = if item then `${Format.short(item.cost)}` else ""
+		price.TextColor3 = if item and cash >= item.cost then UI.Green else Color3.fromRGB(255, 140, 140)
+		effect.Text = if item then note else "모두 모았어요!"
 	end
 end
 local map = Workspace:WaitForChild("Map")
@@ -169,9 +169,9 @@ local function refreshButtons(s)
 		Hud.main("place")
 	elseif hatching then
 		local passed = (os.clock() - hatching.from) / (hatching.untilTime - hatching.from)
-		Hud.main("wait", `{if passed < 0.35 then "알 떨어지는 중" else "부화 중"} {Format.clock(hatching.untilTime - os.clock())}`)
+		Hud.main("wait", `<font size="24" color="#FFD84A">{if passed < 0.35 then "알 떨어지는 중" else "부화 중"}</font>\n{Format.clock(hatching.untilTime - os.clock())}`)
 	elseif left > 0.1 then
-		Hud.main("wait", `{math.ceil(left)}초`)
+		Hud.main("wait", `<font size="24" color="#FFD84A">다음 알 준비 중</font>\n{math.ceil(left)}초`)
 	else
 		Hud.main("smash")
 	end
@@ -200,6 +200,17 @@ local function onState(s)
 end
 
 Hud.onMenu = function(name)
+	if name == "home" then -- 내 목장으로
+		local character = player.Character
+		if character and not Smash.busy then
+			Panels.close()
+			character:PivotTo(plot.Spawn.CFrame)
+			Sound.play("whoosh", 1.3)
+		end
+		return
+	elseif name == "shop" then
+		name = if Panels.current == "hammer" then "trail" else "hammer"
+	end
 	if name == "index" then
 		Hud.badge("index", nil)
 	end
@@ -248,7 +259,19 @@ Carry.onFull = function()
 		if not ok and value then
 			Hud.toast(value, UI.Red)
 		end
+	end, function()
+		task.wait(0.2)
+		press()
 	end)
+end
+Hud.onHotbar = function(id, held)
+	Net.call(if held then "stow" else "hold", id)
+end
+Hud.onOffer = function()
+	local item = Config.Anvils[Net.state.anvil + 1]
+	local ok, value = Net.call("buy", "anvil")
+	Sound.play(if ok then "win" else "swish", if ok then 1 else 0.6)
+	Hud.toast(if ok then `{item.name} 완성! 경험치 +{Format.short(item.xp)}` else value, if ok then UI.Green else UI.Red)
 end
 Hud.onAuto = function()
 	if Net.state.auto then
@@ -279,6 +302,11 @@ end
 local function flatDistance(a, b)
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
 end
+-- 올라서면 창이 열리는 발판들
+local PADS = {
+	{ hammerPad, "hammer", 5.4 }, { trailPad, "trail", 5.4 }, { map:WaitForChild("StampPad"), "stamp", 5 }, { map:WaitForChild("SellPad"), "bag", 4.6 },
+	{ map:WaitForChild("TreasurePad"), "treasure", 5.4 }, { map:WaitForChild("GiftPad"), "gift", 4.6 },
+}
 local autoPanel = nil
 task.spawn(function()
 	while true do
@@ -293,9 +321,16 @@ task.spawn(function()
 			if zone ~= before and zone == "train" then
 				swingTool:PivotTo(anvilHome * CFrame.new(0, 0, 3.4) * CFrame.Angles(math.rad(40), 0, 0))
 			end
-			local shop = if flatDistance(p, hammerPad.Position) < 6.5 then "hammer" elseif flatDistance(p, trailPad.Position) < 6.5 then "trail" else nil
+			local shop = nil
+			for _, spot in PADS do
+				if flatDistance(p, spot[1].Position) < spot[3] then
+					shop = spot[2]
+				end
+			end
 			if shop ~= autoPanel then
-				if shop then
+				if shop == "gift" then
+					Hud.gift()
+				elseif shop then
 					Panels.open(shop)
 				elseif Panels.current == autoPanel then
 					Panels.close()

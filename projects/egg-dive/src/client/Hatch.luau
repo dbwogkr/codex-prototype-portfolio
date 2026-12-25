@@ -14,13 +14,17 @@ local UI = require(script.Parent:WaitForChild("UI"))
 local Hatch = {}
 local V = Vector3.new
 local E = Enum.EasingStyle
-local IN = Enum.EasingDirection.In
 local NEON = Enum.Material.Neon
 local WHITE = Color3.new(1, 1, 1)
 
 local screen = UI.screen("Hatch", 45)
-local oddsBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.03, 0), Size = UDim2.fromOffset(900, 150), Parent = screen }))
-local cardBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.965, 0), Size = UDim2.fromOffset(690, 196), Parent = screen }))
+-- 가장자리를 어둡게 하는 막과, 확률이 치솟을 때 화면을 덮는 어둠
+local vignette = UI.make("ImageLabel", { Name = "Vignette", BackgroundTransparency = 1, Image = Art.single("vignette") or "", ImageTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = screen })
+local dark = UI.make("Frame", { Name = "Dark", BackgroundColor3 = Color3.fromRGB(6, 3, 14), BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Parent = screen })
+-- 글자는 펫 위쪽, 화면 가운데 위: 이름은 높이 21%, 그 아래 줄은 29%
+local nameBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.212), Size = UDim2.fromOffset(760, 76), ZIndex = 3, Parent = screen }))
+local subBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.292), Size = UDim2.fromOffset(760, 50), ZIndex = 3, Parent = screen }))
+local cardBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.965, 0), Size = UDim2.fromOffset(690, 196), ZIndex = 3, Parent = screen }))
 
 local clear = UI.reset
 
@@ -70,60 +74,59 @@ local function pills(parent, y, items)
 	end
 end
 
--- 펫 이름: 변형과 크기를 앞에 붙입니다.
-local function nameplate(parent, pet)
-	local g = UI.group({ Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 10), ZIndex = 3, Parent = parent })
+-- 이름 한 줄: "커다란 황금 별의 용"
+local function nameplate(pet)
+	clear(nameBox)
+	local fit = UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = nameBox })
+	local g = UI.group({ Size = UDim2.fromScale(1, 1), Parent = fit })
 	UI.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
 	local size, variant = Config.Sizes[pet.z].name, Config.Variants[pet.v]
-	local long = if size ~= "" and variant.name ~= "" then 31 else 42
 	for i, w in { { size, Color3.fromRGB(255, 176, 122) }, { variant.name, variant.color } } do
 		if w[1] ~= "" then
-			UI.text({ LayoutOrder = i, Text = w[1], TextColor3 = w[2], TextSize = long, Size = UDim2.fromOffset((utf8.len(w[1]) - select(2, string.gsub(w[1], " ", "")) * 0.7) * long * 0.94 + 8, 70), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = g }, 4)
+			UI.text({ LayoutOrder = i, Text = w[1], TextColor3 = w[2], TextSize = 46, Size = UDim2.fromOffset((utf8.len(w[1]) - select(2, string.gsub(w[1], " ", "")) * 0.7) * 44 + 8, 70), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = g }, 4.5)
 		end
 	end
-	UI.word(`n_p{pet.l}_{pet.r}`, Config.Pets[pet.l][pet.r], 76, { LayoutOrder = 3, ZIndex = 4, Parent = g }, if long == 31 then 330 elseif size ~= "" then 400 else 470)
+	UI.word(`n_p{pet.l}_{pet.r}`, Config.Pets[pet.l][pet.r], 72, { LayoutOrder = 3, ZIndex = 4, Parent = g }, 420)
+	-- 긴 이름은 오른쪽 위 알 카드에 닿지 않게 줄입니다.
+	local width = -12
+	for _, c in g:GetChildren() do
+		if c:IsA("GuiObject") then
+			width += c.Size.X.Offset + 12
+		end
+	end
+	UI.make("UIScale", { Name = "Fit", Scale = math.min(1, 560 / width), Parent = fit })
+	UI.pop(g, 0.4, 0.3)
 end
 
-local function card(result)
-	UI.reset(cardBox)
-	local pet = result.pet
-	local p = UI.panel({ Size = UDim2.fromScale(1, 1), Parent = cardBox }, UI.Cream, 0.95)
-	nameplate(p, pet)
-	local list = {
-		{ Hatch.odds(result.odds), UI.Purple, math.max(170, utf8.len(Hatch.odds(result.odds)) * 23 + 44) },
-		{ `초당 +${Format.short(result.income)}`, UI.Green, 210 },
-	}
-	if result.isNew then
-		table.insert(list, { "새 펫!", UI.Pink, 122 })
-	end
-	pills(p, 92, list)
-	UI.text({ Text = "눌러서 계속", TextSize = 19, TextColor3 = Color3.fromRGB(120, 96, 140), Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 148), Weight = Enum.FontWeight.Bold, ZIndex = 3, Parent = p }, 0)
-	UI.pop(p, 0.5, 0.35)
+local function line(box, text, color, size)
+	clear(box)
+	local label = UI.text({ RichText = true, Text = text, TextColor3 = color, TextSize = size, Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = box }, 4)
+	return label
 end
 
 -- 알이 땅에서 튀어나와 금이 가고 터질 때까지
 local function crackOpen(cut, st, result, tier)
 	local layer = result.layer
+	local color = Config.Rarities[tier].color
+	st:move(-60, 0) -- 플레이어는 잠시 화면 밖으로
+	st:hide("Gate")
+	st:blur(16.4, 0.6)
+	st:shot("egg")
 	local egg = st:egg(layer, 1, "shock")
-	st:lift(0)
-	st:arms(160)
-	cut:look(st:at(2.5, 4.5, -12), st:at(0, 6, 0), 76)
 	Sound.scene("silent")
 	st:crater(Config.Layers[layer].glow)
-	cut:burst(st:at(0, 0.5, 0), { count = 14, colors = { Config.Layers[layer].accent, Color3.fromRGB(150, 112, 78) }, size = 1.1, speed = 16, up = 34 })
-	cut:anim(0.32, function(t)
-		egg:PivotTo(st.A * CFrame.new(0, 12 * t, 0) * CFrame.Angles(0, t * 6.28, 0))
-	end, E.Quad)
-	cut:anim(0.3, function(t)
-		egg:PivotTo(st.A * CFrame.new(0, 12 * (1 - t), 0))
-	end, E.Quad, IN)
+	cut:burst(st:at(0, 0.5, 0), { count = 14, colors = { Config.Layers[layer].accent, Color3.fromRGB(150, 112, 78) }, size = 0.8, speed = 14, up = 22 })
+	cut:ring(st:at(0, 0.3, 0), WHITE, 9, 0.45)
 	Sound.play("boom", 1.5, 0.5)
-	cut:shake(1, 0.3)
-	cut:ring(st:at(0, 0.3, 0), WHITE, 10, 0.4)
+	cut:shake(0.7, 0.3)
+	cut:anim(0.34, function(t)
+		egg:PivotTo(st.A * CFrame.new(0, 1.7 * math.sin(t * math.pi), 0) * CFrame.Angles(0, 0, math.sin(t * 9) * 0.1 * (1 - t)))
+	end)
 
 	local cracks = EggBuilder.cracks(cut.folder, st.A, WHITE)
 	for _, c in cracks do
 		c.Transparency = 1
+		c:SetAttribute("Local", st.A:ToObjectSpace(c.CFrame))
 	end
 	local function pose(cf)
 		egg:PivotTo(cf)
@@ -131,164 +134,83 @@ local function crackOpen(cut, st, result, tier)
 			c.CFrame = cf * c:GetAttribute("Local")
 		end
 	end
-	for _, c in cracks do
-		c:SetAttribute("Local", st.A:ToObjectSpace(c.CFrame))
-	end
-
-	local beats = if tier <= 1 and not result.isNew then 2 else 2 + tier
+	-- 금이 갈수록 뒤에서 빛살이 세지고 알이 커집니다.
+	local rays = cut:rays(st:at(0, 2.7, 0), 6, 34, color:Lerp(WHITE, 0.55))
+	local beats = if tier <= 1 then 2 else math.min(4, 1 + tier)
 	for beat = 1, beats do
-		local color = Config.Rarities[math.clamp(math.floor(beat / beats * tier + 0.5), 1, tier)].color
-		local last = beat == beats
-		cut:pan(0.25, st:at(2.4 - beat * 0.3, 3.6, -13 + beat * 0.75), st:at(0, 2.9, 0), 54 - beat * 2)
 		Sound.play(`crack{(beat - 1) % 3 + 1}`, 0.85 + beat * 0.09)
-		cut:sfx("x_crack", "쩌적!!", { x = if beat % 2 == 1 then 0.22 else 0.79, y = 0.3 + beat % 3 * 0.12, h = 96 + beat * 16, rot = if beat % 2 == 1 then -9 else 8, time = 0.4 })
 		if tier >= 3 then
 			Sound.play("chime", 0.6 + beat * 0.16, 0.6)
 		end
-		local upTo = math.floor(#cracks * beat / beats)
-		for i = 1, upTo do
+		cut:sfx("x_crack", "쩌적!!", { x = if beat % 2 == 1 then 0.2 else 0.78, y = 0.42 + beat % 3 * 0.12, h = 84 + beat * 14, rot = if beat % 2 == 1 then -9 else 8, time = 0.36 })
+		for i = 1, math.floor(#cracks * beat / beats) do
 			cracks[i].Transparency = 0
-			cracks[i].Color = color:Lerp(WHITE, 0.35)
+			cracks[i].Color = color:Lerp(WHITE, 0.45)
 		end
-		if tier >= 2 then
-			cut:burst(st:at(0, 3, -1.4), { count = 5 + tier, colors = { color, WHITE }, size = 0.55, speed = 12, up = 14, mat = NEON, life = 0.7 })
+		if rays then
+			rays.set(0.9 - 0.55 * beat / beats)
 		end
-		cut:shake(0.35 + beat * 0.2, 0.25)
-		local swing = math.rad(5 + beat * 2)
-		cut:anim(0.34, function(t)
-			pose(st.A * CFrame.Angles(0, 0, math.sin(t * math.pi * 4) * swing * (1 - t)))
+		cut:burst(st:at(0, 3, -1.4), { count = 5 + tier, colors = { color, WHITE }, size = 0.4, speed = 10, up = 12, mat = NEON, life = 0.6 })
+		cut:shake(0.25 + beat * 0.15, 0.25)
+		local side = if beat % 2 == 1 then 1 else -1
+		local grow = 0.5 * beat / beats
+		cut:anim(0.5, function(t)
+			pose(st.A * CFrame.new(0, grow * 0.6, -grow * 2.4 * t) * CFrame.Angles(0, 0, side * math.rad(9) * math.sin(t * math.pi) + math.sin(t * 40) * 0.02))
 		end)
-		if not last then
-			cut:wait(math.max(0.06, 0.22 - beat * 0.03))
-		end
 	end
-	return egg, cracks, pose
-end
-
--- 영웅 이상: 밤이 되고 빛기둥이 솟습니다.
-local function ascend(cut, st, tier, pose)
-	local color = Config.Rarities[tier].color
-	Sound.play("drum")
-	Sound.play("riser", 0.8)
-	st:lift(-40)
-	cut:mood(0.7, { Brightness = -0.08, Saturation = 0.2, TintColor = WHITE:Lerp(color, 0.22) }, 0)
-	local k = cut:kit("Ascend", st.A)
-	local rays = {}
-	for i = 1, 9 do
-		rays[i] = k:block(V(0.6, 40, 0.6), V(0, 0, 0), color:Lerp(WHITE, 0.3), { mat = NEON, trans = 0.45, shadow = false })
-	end
-	local pillar = k:cyl(V(1, 160, 1), V(0, 80, 0), color, { mat = NEON, trans = 1, shadow = false })
-	cut.camToken = nil
-	cut:anim(if tier >= 5 then 2.2 else 1.6, function(t)
-		local a = -math.pi / 2 + t * math.pi * 2
-		cut.cf = CFrame.lookAt(st:at(math.cos(a) * (11 + t * 3), 3 + t * 2.5, math.sin(a) * (11 + t * 3)), st:at(0, 3.4, 0))
-		cut.fov = 56 + 8 * t
-		pose(st.A * CFrame.new(0, t * 1.8, 0) * CFrame.Angles(math.sin(t * 60) * 0.05 * t, t * 3, math.cos(t * 55) * 0.05 * t))
-		for i, r in rays do
-			r.CFrame = st.A * CFrame.new(0, 3 + t * 1.8, 0) * CFrame.Angles(i * 0.9 + t * 1.6, i * 1.7 + t * 2.2, 0) * CFrame.new(0, 21, 0)
-			r.Transparency = 0.85 - 0.5 * t
-		end
-	end, E.Sine)
-	if tier >= 5 and not cut.skipped then
-		-- 전설: 마을 전체에서 보이는 빛기둥
-		Sound.play("boom", 0.6)
-		cut:look(st:at(-30, 34, -120), st:at(0, 26, 0), 60)
-		cut:shake(2, 1.2)
-		cut:say("마을 전체가 환해졌어요")
-		cut:anim(1.3, function(t)
-			pillar.Size = V(160, 2 + 16 * t, 2 + 16 * t)
-			pillar.Transparency = 0.55 - 0.35 * t
-			cut.cf = CFrame.lookAt(st:at(-30 + t * 12, 34, -120 + t * 16), st:at(0, 26 + t * 10, 0))
-		end, E.Quad)
-		cut:say(nil)
-		pillar.Transparency = 1
-	end
-	cut:look(st:at(1, 5, -12.5), st:at(0, 4.6, 0), 52)
-	return k
+	return egg, cracks, rays
 end
 
 function Hatch.play(cut, st, result)
 	local pet = result.pet
 	local tier = Hatch.tier(pet)
 	local best = Config.Rarities[tier].color
-	clear(oddsBox)
+	clear(nameBox)
+	clear(subBox)
 	clear(cardBox)
-	local egg, cracks, pose = crackOpen(cut, st, result, tier)
-	local extra = nil
-	if tier >= 4 then
-		extra = ascend(cut, st, tier, pose)
-	elseif tier == 3 then
-		cut:mood(0.3, { Brightness = -0.1, TintColor = WHITE:Lerp(best, 0.15) })
-		cut:wait(0.3)
-	end
-	-- 터짐
+	local egg, cracks, rays = crackOpen(cut, st, result, tier)
+	-- 터짐: 하얗게 번쩍인 뒤 그림자가 남습니다.
 	cut:flash(WHITE, 0.08, 0.5)
 	Sound.play("boom", 1.2)
 	Sound.play("crack3", 0.8)
-	cut:shake(1.5 + tier * 0.5, 0.6)
+	cut:shake(1 + tier * 0.4, 0.5)
 	local layer = Config.Layers[result.layer]
-	cut:burst(st:at(0, 3, 0), { count = 26, colors = { layer.eggA, layer.eggB, layer.eggC }, size = 0.85, speed = 22, up = 28, life = 1 })
+	cut:burst(st:at(0, 3, 0), { count = 22, colors = { layer.eggA, layer.eggB, layer.eggC }, size = 0.8, speed = 18, up = 22, life = 1 })
 	egg:Destroy()
 	for _, c in cracks do
 		c:Destroy()
 	end
-	if extra then
-		extra.model:Destroy()
+	if rays then
+		rays.part:Destroy()
 	end
 
+	-- 같은 자리를 비스듬히 위에서: 뒤에 마을이 보입니다.
 	local scale = Config.Sizes[pet.z].scale
 	local shown = math.min(scale, 1.35)
-	-- 하늘 높이에 따로 차린 무대: 희귀도 색 받침대와 화면을 가득 채우는 햇살
-	local A = st.A + V(0, 420, 0)
-	local function at(x, y, z)
-		return (A * CFrame.new(x, y, z)).Position
-	end
-	local podium = cut:kit("Podium", A)
-	podium:cyl(V(9.2, 0.7, 9.2), V(0, 0.3, 0), UI.Ink, { shadow = false })
-	podium:cyl(V(8.6, 0.9, 8.6), V(0, 0.45, 0), UI.shade(best, -0.18))
-	podium:cyl(V(12.6, 0.7, 12.6), V(0, -0.5, 0), UI.Ink, { shadow = false })
-	podium:cyl(V(12, 0.8, 12), V(0, -0.45, 0), UI.shade(best, -0.45))
-	podium:cyl(V(7.8, 0.2, 7.8), V(0, 0.98, 0), best:Lerp(WHITE, 0.45), { mat = NEON, shadow = false })
-	local spot = A * CFrame.new(0, 1.05, 0)
-	local function make(silhouette, s)
-		local m = PetBuilder.build(pet.l, pet.r, { variant = pet.v, scale = s, silhouette = silhouette })
-		m:PivotTo(spot)
-		m.Parent = cut.folder
-		return m
-	end
-	local middle = PetBuilder.height(pet.l, pet.r) * shown * 0.5 + 1
-	st:lift(-40) -- 플레이어는 잠시 화면 밖으로
-	cut:bars(false)
-	-- 펫 크기에 맞춰 글자와 카드 사이에 꽉 차게
 	local extent = PetBuilder.extent(pet.l, pet.r)
-	local function frame(s)
-		local d = math.max(7.5, extent * s * 2.15)
-		return at(d * 0.05, 1.05 + PetBuilder.height(pet.l, pet.r) * s * 0.62, -d), at(0, 1.05 + PetBuilder.height(pet.l, pet.r) * s * 0.42, 0)
-	end
-	local eye, focus = frame(shown)
-	cut:look(eye, focus, 60)
-	local size = 3 * (extent * scale * 3.15 + 14) -- 넓은 화면에서도 가장자리가 보이지 않게
-	local wall = cut:sunburst(at(0, middle, 0), 7 + extent, size, Color3.fromRGB(58, 34, 110), Color3.fromRGB(84, 54, 150))
-	local oddsPill = UI.pill({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(500, 84), Parent = oddsBox }, UI.Night, 0.95)
-	local odds = UI.text({ Text = "", TextSize = 44, Size = UDim2.new(1, 0, 1, -8), Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = oddsPill }, 4)
+	st:blur(nil)
+	st:reveal(extent * shown)
+	UI.tween(vignette, 0.2, { ImageTransparency = 0.15 })
+	local spot = st.A * CFrame.new(0, 0.05, 0)
+	local facing = CFrame.Angles(0, math.rad(-14), 0)
+	local shadowKit = cut:kit("Shade", st.A)
+	shadowKit:cyl(V(extent * shown * 1.1, 0.08, extent * shown * 1.1), V(0, 0.12, 0), Color3.new(0, 0, 0), { trans = 0.72, shadow = false })
 
-	-- 룰렛: 이 층의 펫 그림자가 돌아가다 하나로 멈춥니다.
+	-- 룰렛: 이 층의 펫 그림자가 바뀌다 하나로 멈춥니다.
 	local shape = nil
 	local function silhouette(rarity)
 		if shape then
 			shape:Destroy()
 		end
-		local fit = extent / PetBuilder.extent(pet.l, rarity) * shown
-		shape = PetBuilder.build(pet.l, rarity, { scale = fit, silhouette = true })
-		shape:PivotTo(spot * CFrame.Angles(0, math.rad(math.random(-35, 35)), 0))
+		shape = PetBuilder.build(pet.l, rarity, { scale = extent / PetBuilder.extent(pet.l, rarity) * shown, silhouette = true })
+		shape:PivotTo(spot * facing * CFrame.Angles(0, math.rad(math.random(-30, 30)), 0))
 		shape.Parent = cut.folder
-		local chance = Formulas.oddsOf(pet.l, rarity, 1, 1)
-		odds.Text = `{Config.Rarities[rarity].name} · {if rarity == 1 then "흔함" else Hatch.odds(chance)}`
-		odds.TextColor3 = Config.Rarities[rarity].color
-		UI.pop(oddsPill, 1.12, 0.14)
+		local info = Config.Rarities[rarity]
+		UI.pop(line(nameBox, info.name, info.color, 50), 1.25, 0.14)
+		line(subBox, if rarity == 1 then "흔함" else Hatch.odds(Formulas.oddsOf(pet.l, rarity, 1, 1)), WHITE, 32)
 		Sound.play("click", 0.8 + rarity * 0.14, 0.8)
 	end
-	local spins = 4 + math.min(tier, 4)
+	local spins = 5 + math.min(tier, 3)
 	local before = pet.r
 	for i = 1, spins do
 		if cut.skipped then
@@ -303,120 +225,136 @@ function Hatch.play(cut, st, result)
 		end
 		before = rarity
 		silhouette(rarity)
-		cut:wait(0.09 + 0.3 * (i / spins) ^ 2.2)
+		cut:wait(0.18 + 0.4 * (i / spins) ^ 2)
 	end
 	if cut.skipped then
 		silhouette(pet.r)
 	end
 
-	-- 황금·유리 같은 변형이나 큰 크기면 어두워지며 확률이 치솟습니다.
+	-- 황금·유리 같은 변형이나 큰 크기, 귀한 펫이면 화면이 어두워지며 확률이 치솟습니다.
 	local special = if pet.v > 1 then `v_{pet.v}` elseif pet.z > 1 then `z_{pet.z}` else nil
-	local start = Formulas.oddsOf(pet.l, pet.r, 1, 1)
 	if special or pet.r >= 4 then
-		local length = 0.7 + tier * 0.28
-		cut:mood(0.2, { Brightness = -0.16, TintColor = WHITE:Lerp(best, 0.2) })
-		cut:sfx("x_heart", "두근!", { x = 0.2, y = 0.5, h = 130, rot = -10, time = length * 0.45 })
+		clear(subBox)
+		local start = if special then Formulas.oddsOf(pet.l, pet.r, 1, 1) else 1
+		local length = 1 + tier * 0.45
+		UI.tween(dark, 0.25, { BackgroundTransparency = 0.38 })
+		Sound.play("riser", 0.9)
+		local odds = line(nameBox, "", WHITE, 56)
+		cut:sfx("x_heart", "두근!", { x = 0.24, y = 0.55, h = 110, rot = -10, time = length * 0.42 })
 		task.delay(length * 0.5 / cut.speed, function()
 			if not cut.done then
-				cut:sfx("x_heart", "두근!", { x = 0.8, y = 0.5, h = 160, rot = 9, time = length * 0.45 })
+				cut:sfx("x_heart", "두근!", { x = 0.76, y = 0.55, h = 130, rot = 9, time = length * 0.42 })
 			end
 		end)
 		local tick = 0
-		local from = if special then start else 1
 		cut:anim(length, function(t)
-			shape:PivotTo(spot * CFrame.new(math.sin(t * 70) * 0.06 * t, 0, 0) * CFrame.Angles(0, t * math.pi * 2, 0))
-			odds.Text = Hatch.odds(math.max(2, from * (result.odds / from) ^ t))
-			odds.TextColor3 = WHITE:Lerp(best, t)
-			if t - tick > 0.07 then
+			shape:PivotTo(spot * facing * CFrame.new(math.sin(t * 70) * 0.05 * t, 0, 0))
+			odds.Text = Hatch.odds(math.max(2, start * (result.odds / start) ^ (t ^ 1.6)))
+			if t - tick > 0.06 then
 				tick = t
 				Sound.play("click", 0.8 + t * 0.9, 0.7)
 			end
-		end, E.Quad)
-		if special then
-			local words = { v = Config.Variants[pet.v].name, z = Config.Sizes[pet.z].name }
-			cut:flash(best, 0, 0.3, 0.8)
-			cut:sfx(special, `{words[string.sub(special, 1, 1)]}!!`, { x = 0.5, y = 0.46, h = 220, rot = -6, time = 0.75 })
-			Sound.play("chimeBig", 1.2)
-			cut:shake(1.2, 0.35)
-			cut:wait(0.7)
-		end
-	else
+		end)
+		UI.pop(odds, 1.4, 0.25)
 		cut:wait(0.25)
+		clear(nameBox)
+		UI.tween(dark, 0.05, { BackgroundTransparency = 1 })
+	else
+		cut:wait(0.15)
 	end
 	shape:Destroy()
-	if wall then
-		wall:Destroy()
-	end
 
-	-- 공개: 희귀도 색 햇살과 큰 글자
-	clear(oddsBox)
-	local word = UI.word(`r_{pet.r}`, Config.Rarities[pet.r].name, 128 + pet.r * 8, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 60), Rotation = 8, Parent = oddsBox }, 900)
-	UI.pop(word, 2.6, 0.3)
-	UI.tween(word, 0.7, { Rotation = -4 }, E.Elastic)
-	local model = make(false, shown)
-	local deep = UI.shade(best, if tier == 1 then -0.32 else -0.3)
-	local rays = cut:sunburst(at(0, middle, 0), 7 + extent * scale, size, deep, UI.shade(best, 0.06))
-	cut:lines(0.7)
-	cut:flash(best, 0.03, 0.4)
-	cut:ring(at(0, 0.4, 0), best, 13, 0.5)
-	cut:mood(0.4, { Brightness = 0, Saturation = 0.12, TintColor = WHITE }, if tier >= 4 then nil else cut.clock)
+	-- 공개: 하얀 번쩍임 뒤 빛기둥 속에 펫이 서 있습니다.
+	cut:flash(WHITE, 0.12, 0.35)
+	local function make(s)
+		local m = PetBuilder.build(pet.l, pet.r, { variant = pet.v, scale = s })
+		m:PivotTo(spot * facing)
+		m.Parent = cut.folder
+		return m
+	end
+	local model = make(shown)
+	-- 황금·유리 같은 변형이면 먼저 "유리!!" 하고 외친 다음 이름과 빛기둥이 나옵니다.
+	if special and not cut.skipped then
+		local words = { v = Config.Variants[pet.v].name, z = Config.Sizes[pet.z].name }
+		cut:sfx(special, `{words[string.sub(special, 1, 1)]}!!`, { x = 0.5, y = 0.22, h = 120, rot = -4, time = 0.8 })
+		cut:burst(st:at(0, 1 + extent * shown * 0.4, 0), { count = 24, colors = { best, WHITE }, size = 0.4, speed = 11, up = 12, mat = NEON, life = 0.9 })
+		Sound.play("chimeBig", 1.2)
+		cut:shake(1, 0.35)
+		cut:wait(0.85)
+		cut:flash(WHITE, 0, 0.25, 0.6)
+	end
+	local beam = cut:kit("Beam", st.A)
+	local wide = extent * shown * 0.95
+	beam:cyl(V(wide, 60, wide), V(0, 30, 1.5), best:Lerp(WHITE, 0.6), { mat = NEON, trans = 0.72, shadow = false })
+	beam:cyl(V(wide * 0.55, 60, wide * 0.55), V(0, 30, 1.5), WHITE, { mat = NEON, trans = 0.6, shadow = false })
+	beam:cyl(V(wide * 1.5, 0.1, wide * 1.5), V(0, 0.16, 0), best:Lerp(WHITE, 0.5), { mat = NEON, trans = 0.45, shadow = false })
+	local halo = cut:rays(st:at(0, 1 + extent * shown * 0.5, 0), 4, extent * shown * 5, best:Lerp(WHITE, 0.4))
+	if halo then
+		halo.set(if tier >= 3 then 0.55 else 0.8)
+	end
+	nameplate(pet)
+	line(subBox, `<font color="{hex(Config.Rarities[pet.r].color)}">{Config.Rarities[pet.r].name}</font>  ·  {Hatch.odds(result.odds)}`, WHITE, 36)
+	cut:ring(st:at(0, 0.4, 0), best, 11, 0.5)
 	Sound.play(if tier >= 4 then "fanfare" elseif tier >= 2 or result.isNew then "chimeBig" else "chime")
 	if tier >= 4 then
 		Sound.play("cheer")
 	end
 	if tier >= 3 then
 		Sound.play("horn")
-		cut:confetti(at(0, 8, 0), 30 + tier * 14, 26)
+		cut:lines(0.7)
+		cut:confetti(st:at(0, 8, 0), 30 + tier * 14, 22)
 	end
-	card(result)
+	if result.isNew then
+		cut:sfx("m_new", "새 펫!", { x = 0.5, y = 0.84, h = 60, rot = -3, time = 1.6 })
+	end
+	result.revealed = true
 	-- 큰 펫은 쿵, 쿵 하고 단계적으로 부풉니다.
 	if scale > shown then
 		local steps = 3
 		for i = 1, steps do
 			local s = shown + (scale - shown) * i / steps
 			model:Destroy()
-			model = make(false, s)
-			cut:sfx("x_grow", "쿵!", { x = 0.2 + i % 2 * 0.6, y = 0.4, h = 120 + i * 40, rot = -8 + i * 5, time = 0.3 })
-			local from, toward = frame(s)
-			cut:pan(0.2, from, toward, 60)
+			model = make(s)
+			cut:sfx("x_grow", "쿵!", { x = 0.2 + i % 2 * 0.6, y = 0.55, h = 110 + i * 34, rot = -8 + i * 5, time = 0.3 })
+			st:reveal(extent * s, 0.2)
 			Sound.play("boom", 1.4 - i * 0.2)
 			cut:shake(1 + i * 0.6, 0.3)
 			cut:wait(0.26)
 		end
 	end
-	-- 기뻐하며 깡충: 눌러서 닫거나 잠시 뒤 자동으로 닫힙니다.
 	local began = os.clock()
 	local hop = cut:also(function()
 		while not cut.done do
 			local t = os.clock() - began
-			local y = math.abs(math.sin(t * 5)) * (if tier >= 3 then 1.5 else 0.8)
-			model:PivotTo(spot * CFrame.new(0, y, 0) * CFrame.Angles(0, math.sin(t * 2.5) * 0.35, math.sin(t * 5) * 0.05))
+			local y = math.abs(math.sin(t * 5)) * (if tier >= 3 then 0.9 else 0.45)
+			model:PivotTo(spot * facing * CFrame.new(0, y, 0) * CFrame.Angles(0, math.sin(t * 2.5) * 0.3, math.sin(t * 5) * 0.05))
 			task.wait()
 		end
 	end)
-	result.revealed = true
 	local function left()
 		return cut.exited
 	end
-	if not left() then
-		task.wait(0.35)
-	end
-	Tap.wait((if tier >= 3 or result.isNew then 4 else 1.7) / cut.speed, left)
+	Tap.wait((if tier >= 3 then 3 elseif result.isNew then 2.4 else 1.6) / cut.speed, left)
 	task.cancel(hop)
-	clear(oddsBox)
-	clear(cardBox)
-	cut:bars(true)
-	if rays then
-		rays:Destroy()
-	end
+	clear(nameBox)
+	clear(subBox)
+	UI.tween(vignette, 0.2, { ImageTransparency = 1 })
 	model:Destroy()
-	podium.model:Destroy()
-	st:lift(0)
+	beam.model:Destroy()
+	shadowKit.model:Destroy()
+	if halo then
+		halo.part:Destroy()
+	end
+	st:move(0, 0)
 end
 
 function Hatch.close()
-	clear(oddsBox)
+	clear(nameBox)
+	clear(subBox)
 	clear(cardBox)
+	-- 진행 중이던 어두워지는 움직임까지 덮어써야 나간 뒤 화면이 어둡게 남지 않습니다.
+	UI.tween(vignette, 0.1, { ImageTransparency = 1 })
+	UI.tween(dark, 0.1, { BackgroundTransparency = 1 })
 end
 
 -- 보물 상자가 구멍에서 딸려 나옵니다.

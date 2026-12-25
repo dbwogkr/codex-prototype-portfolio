@@ -33,6 +33,8 @@ Data.Template = {
 	introSeen = false,
 	auto = false,
 	giftSeconds = 0,
+	stampDay = 0, -- 마지막으로 출근 도장을 받은 날 (한국 날짜, 1970년부터의 일수)
+	stampCount = 0,
 	lastSeen = 0,
 	settings = { music = 1, musicVolume = 0.5, sfxVolume = 0.8, fast = false },
 }

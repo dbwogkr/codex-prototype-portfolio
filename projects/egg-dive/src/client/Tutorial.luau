@@ -31,9 +31,9 @@ for i = 1, 9 do
 		chevrons[i][s] = kit:block(V(0.5, 0.14, 2), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
 	end
 end
-local stem = kit:block(V(1.1, 2.6, 1.1), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
-local headA = kit:wedge(V(1.1, 1.8, 1.6), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
-local headB = kit:wedge(V(1.1, 1.8, 1.6), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
+local stem = kit:block(V(0.6, 1.2, 0.6), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
+local headA = kit:wedge(V(0.6, 1, 0.9), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
+local headB = kit:wedge(V(0.6, 1, 0.9), V(0, 0, 0), YELLOW, { mat = Enum.Material.Neon, shadow = false })
 
 local function drawGuide()
 	local character = Players.LocalPlayer.Character
@@ -47,11 +47,14 @@ local function drawGuide()
 	end
 	kit.model.Parent = Workspace
 	local t = os.clock()
-	local top = target + V(0, 7.5 + math.sin(t * 5) * 0.8, 0)
-	stem.CFrame = CFrame.new(top + V(0, 2.4, 0)) * CFrame.Angles(0, t * 2, 0)
+	for _, part in { stem, headA, headB } do -- 도착하면 화면을 가리지 않게 숨김
+		part.Transparency = if arrived then 1 else 0
+	end
+	local top = target + V(0, 3.4 + math.sin(t * 5) * 0.4, 0)
+	stem.CFrame = CFrame.new(top + V(0, 1.1, 0)) * CFrame.Angles(0, t * 2, 0)
 	local spin = CFrame.new(top) * CFrame.Angles(0, t * 2, 0) * CFrame.Angles(math.rad(180), 0, 0)
-	headA.CFrame = spin * CFrame.new(0, 0, -0.8)
-	headB.CFrame = spin * CFrame.Angles(0, math.rad(180), 0) * CFrame.new(0, 0, -0.8)
+	headA.CFrame = spin * CFrame.new(0, 0, -0.45)
+	headB.CFrame = spin * CFrame.Angles(0, math.rad(180), 0) * CFrame.new(0, 0, -0.45)
 	local from = V(root.Position.X, 0.5, root.Position.Z)
 	local to = V(target.X, 0.5, target.Z)
 	local delta = to - from
@@ -147,13 +150,13 @@ end
 local function shopping(s)
 	local anvil, trail, hammer = Config.Anvils[s.anvil + 1], Config.Trails[s.trailOwned + 1], Config.Hammers[s.hammerOwned + 1]
 	if s.placedCount >= s.slotsTotal and s.slots < Config.MaxSlots and s.cash >= Formulas.slotCost(s.slots) and s.petCount > s.placedCount then
-		return "목장이 좁다! 초록 발판에서 넓혀!", `${Format.short(Formulas.slotCost(s.slots))} · 펫을 한 마리 더 놓을 수 있어요`, marker("SlotPad")
+		return "목장이 좁다! 초록 발판에서 넓혀!", `${Format.short(Formulas.slotCost(s.slots))} · 펫을 한 마리 더 놓을 수 있어요`, marker("SlotPad"), "목장 자리를 넓히세요!"
 	elseif hammer and s.cash >= hammer.cost then
-		return `돈 모았네! {Format.josa(hammer.name, "을", "를")} 사 와!`, `망치 공방 ${Format.short(hammer.cost)} · 행운 약 ×{Formulas.luckText(hammer.dice)}`, pad("HammerPad")
+		return `돈 모았네! {Format.josa(hammer.name, "을", "를")} 사 와!`, `망치 공방 ${Format.short(hammer.cost)} · 행운 약 ×{Formulas.luckText(hammer.dice)}`, pad("HammerPad"), `{Format.josa(hammer.name, "을", "를")} 사세요!`
 	elseif trail and s.cash >= trail.cost then
-		return `꼬리빛 가게 가서 '{trail.name}' 사 와!`, `${Format.short(trail.cost)} · 훈련 경험치 ×{trail.mult}`, pad("TrailPad")
+		return `꼬리빛 가게 가서 '{trail.name}' 사 와!`, `${Format.short(trail.cost)} · 훈련 경험치 ×{trail.mult}`, pad("TrailPad"), "꼬리빛을 사세요!"
 	elseif anvil and s.cash >= anvil.cost then
-		return `{Format.josa(anvil.name, "을", "를")} 들여놓자! 노란 발판이야!`, `${Format.short(anvil.cost)} · 들 때마다 경험치 +{Format.short(anvil.xp)}`, marker("AnvilPad")
+		return `{Format.josa(anvil.name, "을", "를")} 들여놓자! 노란 발판이야!`, `${Format.short(anvil.cost)} · 들 때마다 경험치 +{Format.short(anvil.xp)}`, marker("AnvilPad"), "모루를 바꾸세요!"
 	end
 	return nil
 end
@@ -161,13 +164,18 @@ end
 local function nextGoal(s)
 	if s.held then
 		Tutorial.target = marker("Ranch")
-		Hud.goal("펫 들고 어디 가! 목장에 내려놔!", "목장 앞에서 '펫 놓기'를 누르세요 · 놓은 펫만 돈을 벌어요")
+		Hud.goal("펫 들고 어디 가! 목장에 내려놔!", "목장 앞에서 '펫 놓기'를 누르세요 · 놓은 펫만 돈을 벌어요", nil, false, nil)
 		return
 	end
-	local title, sub, target = shopping(s)
+	local title, sub, target, short = shopping(s)
 	if title then
 		Tutorial.target = target
-		Hud.goal(title, sub)
+		Hud.goal(title, sub, nil, false, short)
+		-- 새 모루를 살 수 있으면 위쪽 띠에서 바로 살 수 있게
+		local anvil = Config.Anvils[s.anvil + 1]
+		if anvil and s.cash >= anvil.cost then
+			Hud.offer(anvil)
+		end
 		return
 	end
 	for i, layer in Config.Layers do
@@ -193,7 +201,7 @@ function Tutorial.refresh(s)
 	if step then
 		local def = STEPS[step]
 		Tutorial.target = if def.at then def.at() else nil
-		Hud.goal(Story.Steps[step][1], Story.Steps[step][2], if def.progress then def.progress(s) else (step - 1) / 6, true)
+		Hud.goal(Story.Steps[step][1], Story.Steps[step][2], if def.progress then def.progress(s) else (step - 1) / 6, true, Story.Steps[step][3])
 		task.spawn(advance)
 	else
 		Tutorial.target = nil

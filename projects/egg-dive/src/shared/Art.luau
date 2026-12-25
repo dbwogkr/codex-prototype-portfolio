@@ -178,6 +178,18 @@ function Art.extent(name)
 	return math.max(h, w * 0.7), h
 end
 
+-- 실제 너비와 높이
+function Art.box(name)
+	local _, h = Art.extent(name)
+	local w = 0
+	for _, p in index[name] do
+		if type(p) == "table" then
+			w = math.max(w, p[3])
+		end
+	end
+	return w, h
+end
+
 function Art.has(name)
 	return index[name] ~= nil
 end

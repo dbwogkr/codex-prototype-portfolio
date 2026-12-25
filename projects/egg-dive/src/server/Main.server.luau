@@ -152,6 +152,20 @@ local function placeAuto(s: Session, pet: any, swap: boolean): boolean
 	return false
 end
 
+-- 출근 도장: 한국 시각 자정마다 하루에 한 번
+local function today(): number
+	return (os.time() + 9 * 3600) // 86400
+end
+local function stampInfo(s: Session): any
+	local d = s.data
+	local ready = today() > d.stampDay
+	local rewards = {}
+	for i, seconds in Config.StampSeconds do
+		rewards[i] = math.max(Config.StampMinimum[i], math.floor(s.rate * seconds))
+	end
+	return { ready = ready, count = if ready and d.stampCount >= #rewards then 0 else d.stampCount, rewards = rewards }
+end
+
 local function snapshot(s: Session, withPets: boolean): any
 	local d = s.data
 	return {
@@ -160,7 +174,7 @@ local function snapshot(s: Session, withPets: boolean): any
 		slots = d.slots, slotsTotal = d.slots + s.boosts.slots, seen = d.seen, treasures = d.treasures,
 		bestDepth = d.bestDepth, bestLayer = d.bestLayer, smashes = d.smashes, tutorial = d.tutorial, introSeen = d.introSeen,
 		auto = d.auto, giftSeconds = d.giftSeconds, settings = d.settings, boosts = s.boosts, petCount = #d.pets,
-		pets = if withPets then d.pets else nil, plot = s.plot.Name, placedCount = #s.placed, held = s.held,
+		pets = if withPets then d.pets else nil, plot = s.plot.Name, placedCount = #s.placed, held = s.held, stamp = stampInfo(s),
 	}
 end
 
@@ -324,9 +338,6 @@ local SHOPS = { hammer = { Config.Hammers, "hammerOwned", "hammer" }, trail = { 
 function handlers.buy(s, arg)
 	local d = s.data
 	if arg == "anvil" then
-		if not near(s, "AnvilPad", 16) then
-			return false, "모루 앞 발판으로 가 주세요"
-		end
 		local item = Config.Anvils[d.anvil + 1]
 		if not item then
 			return false, "가장 좋은 모루예요"
@@ -490,6 +501,20 @@ function handlers.gift(s)
 	d.cash += reward
 	sync(s)
 	return true, reward
+end
+
+function handlers.stamp(s)
+	local info = stampInfo(s)
+	if not info.ready then
+		return false, "오늘은 이미 받았어요"
+	end
+	local d = s.data
+	local day = info.count + 1
+	d.stampDay = today()
+	d.stampCount = day
+	d.cash += info.rewards[day]
+	sync(s, true)
+	return true, { day = day, cash = info.rewards[day] }
 end
 
 function handlers.offline(s)

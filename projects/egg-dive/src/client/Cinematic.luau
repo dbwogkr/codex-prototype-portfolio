@@ -65,8 +65,8 @@ function Cinematic.begin(options)
 		camera.FieldOfView = cut.fov
 	end)
 	if o.bars ~= false then
-		UI.tween(top, 0.3, { Size = UDim2.new(1, 0, 0.09, 0) })
-		UI.tween(bottom, 0.3, { Size = UDim2.new(1, 0, 0.09, 0) })
+		UI.tween(top, 0.3, { Size = UDim2.new(1, 0, 0.1, 0) })
+		UI.tween(bottom, 0.3, { Size = UDim2.new(1, 0, 0.1, 0) })
 	end
 	if o.skip ~= false then
 		cut:allowSkip()
@@ -76,7 +76,7 @@ end
 
 -- 위아래 검은 띠를 걷거나 다시 칩니다.
 function Cut:bars(on)
-	local size = UDim2.new(1, 0, if on then 0.09 else 0, 0)
+	local size = UDim2.new(1, 0, if on then 0.1 else 0, 0)
 	UI.tween(top, 0.2, { Size = size })
 	UI.tween(bottom, 0.2, { Size = size })
 end
@@ -94,11 +94,11 @@ end
 
 -- 내리치기 장면에서 나가기: 알은 계속 떨어지고, 마을을 돌아다니며 기다립니다.
 function Cut:allowExit()
-	local holder = UI.autoScale(UI.group({ Name = "Exit", Position = UDim2.new(0, 18, 0, 14), Size = UDim2.fromOffset(132, 54), ZIndex = 30, Parent = screen }))
+	local holder = UI.autoScale(UI.group({ Name = "Exit", Position = UDim2.fromScale(0.007, 0.062), Size = UDim2.fromOffset(84, 38), ZIndex = 30, Parent = screen }))
 	UI.button({ Size = UDim2.fromScale(1, 1), Parent = holder }, UI.Red, "나가기", function()
 		self.skipped = true
 		self.exited = true
-	end, 24, "b_exit")
+	end, 19, "b_exit")
 	self.skipButton = holder
 end
 
@@ -264,7 +264,7 @@ function Cut:lines(seconds)
 	self:also(function()
 		local stop = os.clock() + seconds / self.speed
 		while os.clock() < stop and not self.skipped do
-			lines.ImageTransparency = 0.25
+			lines.ImageTransparency = 0.5
 			lines.Rotation = if lines.Rotation == 0 then 180 else 0
 			task.wait(0.05)
 		end
@@ -323,6 +323,39 @@ function Cut:sunburst(at, distance, size, a, b)
 	return wall
 end
 
+-- 피사체 뒤에서 퍼지는 빛살. set(투명도) 로 세기를 바꿉니다.
+function Cut:rays(at, distance, size, color)
+	local image = Art.single("burst")
+	if not image then
+		return nil
+	end
+	local part = Instance.new("Part")
+	part.Name = "Rays"
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Transparency = 1
+	part.Size = Vector3.new(size, size, 0.1)
+	local gui = UI.make("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(700, 700), LightInfluence = 0, Parent = part })
+	local rays = UI.make("ImageLabel", { BackgroundTransparency = 1, Image = image, ImageColor3 = color, ImageTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Parent = gui })
+	local halo = UI.icon("u_glow", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.5, 0.5), ImageTransparency = 1, ZIndex = 2, Parent = gui }, "")
+	local function face()
+		local eye = self.cf.Position
+		part.CFrame = CFrame.lookAt(at + (at - eye).Unit * distance, eye)
+	end
+	face()
+	part.Parent = self.folder
+	self:also(function()
+		while part.Parent do
+			face()
+			rays.Rotation = os.clock() * 16 % 360
+			task.wait()
+		end
+	end)
+	return { part = part, set = function(value)
+		UI.tween(rays, 0.2, { ImageTransparency = value })
+		UI.tween(halo, 0.2, { ImageTransparency = math.max(0, value - 0.25) })
+	end }
+end
+
 function Cut:mood(seconds, props, clock)
 	UI.tween(tint, seconds / self.speed, props)
 	if clock then
@@ -373,7 +406,7 @@ function Cut:ring(at, color, radius, seconds)
 			local r = 1 + radius * t
 			for i, p in parts do
 				local a = i / 24 * math.pi * 2
-				p.Size = Vector3.new(r * 0.28, 0.35 * (1 - t) + 0.05, 1.1 * (1 - t) + 0.05)
+				p.Size = Vector3.new(r * 0.28, 0.3 * (1 - t) + 0.05, 0.55 * (1 - t) + 0.05)
 				p.CFrame = CFrame.new(at) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, r)
 				p.Transparency = t * t
 			end

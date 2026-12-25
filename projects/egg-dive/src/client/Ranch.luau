@@ -45,7 +45,7 @@ local function rebuild(entry)
 			local scale = Config.Sizes[pet[4]].scale * 0.85
 			local model = PetBuilder.build(pet[1], pet[2], { variant = pet[3], scale = scale })
 			tagFor(pet, model, model:GetExtentsSize().Y)
-			model.Parent = folder
+			model.Parent = if entry.hidden then nil else folder
 			reuse = { key = key, pet = pet, model = model, scale = scale, pos = nil, angle = math.random() * 6, phase = math.random() * 6, rest = math.random() * 2 }
 		end
 		reuse.home = V(pet[5], 0, pet[6])
@@ -72,7 +72,7 @@ local function showTreasures(entry)
 			entry.treasures[i]:Destroy()
 			entry.treasures[i] = nil
 		end
-		local stand = entry.plot:WaitForChild(`Stand{i}`)
+		local stand = entry.back:WaitForChild(`Stand{i}`)
 		stand.Label.Text.Text = if have then "" else "?"
 		if entry.treasures[i] then
 			entry.treasures[i]:PivotTo(stand.CFrame * CFrame.new(0, stand.Size.Y / 2 + 0.6, 0))
@@ -84,7 +84,7 @@ local function watch(plot)
 	if Ranch.plots[plot] then
 		return
 	end
-	local entry = { plot = plot, pets = {}, treasures = {}, base = plot:WaitForChild("Ranch").CFrame, tick = math.random(0, 3) }
+	local entry = { plot = plot, pets = {}, treasures = {}, hidden = false, back = plot:WaitForChild("Back"), base = plot:WaitForChild("Ranch").CFrame, tick = math.random(0, 3) }
 	Ranch.plots[plot] = entry
 	plot:GetAttributeChangedSignal("Pets"):Connect(function()
 		rebuild(entry)
@@ -193,6 +193,17 @@ function Ranch.start(plots, ownPlot)
 			end
 		end
 	end)
+end
+
+-- 내리치는 장면 동안 그 목장의 펫을 잠시 숨깁니다. (카메라와 알 사이를 지나다니지 않게)
+function Ranch.hide(plot, on)
+	local entry = Ranch.plots[plot]
+	if entry then
+		entry.hidden = on
+		for _, p in entry.pets do
+			p.model.Parent = if on then nil else folder
+		end
+	end
 end
 
 -- 목장에 놓인 특정 펫 찾기

@@ -22,7 +22,7 @@ local SCENES = {
 	new4 = { hammer = 1, power = 300, layer = 3, marks = { 3.4, 4.0, 4.5, 5.0, 5.6, 6.2, 7.2, 8.0 } },
 	deep7 = { hammer = 7, power = 6000, layer = 7, fast = true, marks = { 4.2, 5.0, 6.0, 7.0, 7.6 } },
 	legend = { hammer = 1, power = 6000, layer = 7, rarity = 5, marks = { 11, 13, 14.5, 15.6, 16.6, 17.6, 18.2, 19, 21, 23, 24, 25.5, 28, 32, 33.5 } },
-	giant = { hammer = 1, power = 30, layer = 7, size = 5, variant = 4, rarity = 3, marks = { 14.6, 15.2, 16, 16.6, 17.3, 17.8, 18.6, 19.4 } },
+	giant = { hammer = 1, power = 30, layer = 7, size = 5, variant = 4, rarity = 3, marks = { 9.6, 10.2, 11, 11.6, 12.3, 13, 13.8, 14.6, 15.4, 16.2, 17 } },
 	treasure = { hammer = 1, power = 30, layer = 7, treasure = true, marks = { 13.6, 14.6, 15.2, 15.8, 16.4 } },
 }
 local s = assert(SCENES[which], "장면 이름이 필요합니다")

@@ -114,7 +114,64 @@ def nest():
     rng = np.random.default_rng(2); cols = ['#fff3dc', '#ffd9b0', '#ffe9a8', '#c9f0ff', '#ffc9d8']
     for i in range(24): a, r = i*2.4, 4.6*math.sqrt(i/24); smooth_egg(m, (math.cos(a)*r, math.sin(a)*r, 2.6-r*.28), 1.15, cols[int(rng.integers(5))], turn=(rng.uniform(-30, 30), rng.uniform(-30, 30), 0))
     return m
+# ---------------------------------------------------------------- 마을 남쪽·동쪽의 시설 (앞면 = -Y)
+def mailbox():
+    m = Model('Mailbox', .12); m.box((0, 0, 2.4), (1.1, 1.1, 4.8), '#ff5f74', bevel=.15); m.box((0, 0, .25), (2.6, 2.6, .5), '#8a4b2c'); m.lathe([(0, 0), (2.0, .3), (2.6, 1.9), (2.2, 3.7), (1.1, 4.9), (0, 5.3)], '#4a9bff', at=(0, 0, 4.4), n=14)
+    m.box((0, -2.45, 6.9), (2.3, .5, .5), INK, bevel=.1, ink=0); m.box((0, -2.35, 6.45), (2.7, .5, .35), SUN, bevel=.1)
+    for x in (-.8, .8): m.eye((x, -2.0, 7.9), .5, look=(0, -.4))
+    for x, z, r in ((-.7, 9.6, .7), (0, 10.0, .95), (.75, 9.55, .65)): m.ball((x, .2, z), (r*.7, .5, r), '#ff3b4e')
+    m.box((2.6, .2, 7.4), (.4, .4, 2.6), '#ff5f74'); m.box((2.75, -.5, 8.3), (.4, 1.5, .9), SUN); return m
+def office():
+    m = Model('Office', .14); m.box((0, 0, 4.6), (15, 10, 9.2), '#fff3dc', bevel=.3); m.box((0, 0, .5), (15.8, 10.8, 1.0), '#ff7a59', bevel=.2)
+    for i in range(4): m.box((0, 0, 9.6+i*1.5), (17-i*3.4, 12-i*2.6, 1.6), '#ff5f74' if i % 2 == 0 else '#ffffff', bevel=.25)
+    m.box((3.6, -5.05, 3.0), (3.8, .4, 6.0), '#8a4b2c', bevel=.15); m.ball((4.9, -5.4, 3.0), .28, SUN); m.box((-3.4, -5.05, 4.7), (5.4, .4, 3.8), '#5b2f22', bevel=.15); m.box((-3.4, -5.2, 4.7), (4.6, .3, 3.1), '#fff2a0', bevel=.08, glow=True, ink=0)
+    for x in (-3.4,): m.box((x, -5.4, 4.7), (.3, .3, 3.2), '#5b2f22', ink=0); m.box((x, -5.4, 4.7), (4.7, .3, .3), '#5b2f22', ink=0)
+    smooth_egg(m, (0, 0, 15.2), 1.9, SUN)
+    for x, z, r in ((-1.0, 19.6, .8), (0, 20.1, 1.05), (1.0, 19.5, .75)): m.ball((x, 0, z), (r*.8, .6, r), '#ff3b4e')
+    for x, c, k in ((-7.6, '#63dcae', 1.9), (-5.6, '#ffc83a', 1.4), (7.4, '#a86bff', 1.7)): m.box((x, -6.6, k/2), (k, k, k), c, bevel=.12); m.box((x, -6.6, k/2), (k*1.04, k*.26, k*1.04), '#ffffff', bevel=.05, ink=0)
+    return m
+def stampboard():
+    m = Model('StampBoard', .14); m.box((0, 0, 8.4), (12.4, 3.4, 16.8), '#ff7a59', bevel=.3); m.box((0, -1.75, 8.2), (11, .3, 14.4), '#d94a4a', bevel=.1, ink=.05)
+    for r in range(5):
+        for c in range(5):
+            x, z = (c-2)*2.05, 13.0-r*2.55; m.lathe([(0, 0), (.62, .12), (.8, .75), (.45, 1.6), (0, 1.8)], ['#fff3dc', '#ffe9a8', '#c9f0ff', '#ffc9d8', '#d8c9ff'][(r+c) % 5], at=(x, -1.95, z), sq=(1, .5), n=7, seg=12, ink=.05)
+    for i in range(3): m.box((0, 0, 17.5+i*1.2), (13.6-i*3.4, 4.6-i*.9, 1.3), '#ffffff' if i % 2 == 0 else '#ff5f74', bevel=.2)
+    for i in range(7): m.ball((-5.4+i*1.8, -2.0, 16.5), .38, [SUN, MINT, '#6fd6ff'][i % 3], glow=False, ink=.05)
+    for x, z, r in ((-.9, 21.3, .7), (0, 21.8, .95), (.9, 21.2, .65)): m.ball((x, 0, z), (r*.8, .5, r), '#ff3b4e')
+    return m
+def minegate():
+    m = Model('MineGate', .16); G = '#7a7f9e'
+    for x, w, h in ((-13, 12, 17), (13, 12, 15.5), (0, 16, 21)): m.box((x, 2.5, h/2), (w, 7, h), G if w < 14 else '#8d92b2', bevel=.6)
+    m.box((0, -.9, 5.6), (10.4, 1.2, 11.2), '#120a1e', bevel=.1, ink=0)
+    for x in (-6, 6): m.box((x, -1.6, 6), (1.7, 1.7, 12), '#d98f45', bevel=.2)
+    m.box((0, -1.6, 12.4), (15, 2.0, 1.9), '#b8743a', bevel=.25)
+    for x in (-6, 6): m.ball((x, -2.9, 9.4), (.6, .6, .8), '#ffe27a', glow=True)
+    for x in (-1.7, 1.7): m.box((x, -8, .35), (.4, 14, .35), '#c3c8dc', bevel=.05)
+    for i in range(6): m.box((0, -2.6-i*2.2, .14), (5.4, .9, .28), '#8a4b2c', bevel=.06)
+    rng = np.random.default_rng(4)
+    for i in range(8): x = rng.uniform(-17, 17); m.ball((x if abs(x) > 8 else x+9, -1.4, .6), (rng.uniform(1, 1.8), 1.1, rng.uniform(.7, 1.3)), '#9aa0c0', seg=9, rings=6, smooth=False)
+    return m
+def giftbox():
+    m = Model('GiftBox', .13); m.box((0, 0, 2.7), (6, 6, 5.4), '#6fd6ff', bevel=.2); m.box((0, 0, 5.9), (6.8, 6.8, 1.5), '#8fe4ff', bevel=.2)
+    for a in (0, 90): m.box((0, 0, 3.3), (1.5, 6.95, 6.7), SUN, turn=(0, 0, a), bevel=.08, ink=.05)
+    for s_ in (-1, 1): m.tube([(0, 0, 6.7), (s_*1.6, 0, 8.4), (s_*2.7, 0, 7.6), (0, 0, 6.8)], [.4, .6, .55, .3], SUN, flat=.7)
+    m.ball((0, 0, 7.0), .7, '#ff7a59'); return m
+def tv():
+    m = Model('TV', .1); m.box((0, 0, 3.6), (7, .9, 4.4), '#1d1030', bevel=.2); m.box((0, .1, .9), (3.6, .6, 1.4), '#4a3a80'); m.box((0, 0, .2), (5, 2, .4), '#4a3a80'); m.box((0, -.42, 3.6), (6.3, .2, 3.7), '#6fd6ff', bevel=.05, ink=0); return m
+def signpost():
+    """목장 확장 표지판"""
+    m = Model('SignPost', .12)
+    for x in (-2.6, 2.6): m.box((x, .2, 1.4), (1.0, 1.0, 2.8), '#8a4b2c')
+    m.box((0, 0, 4.4), (8.4, .9, 4.0), '#ffd98a', bevel=.25)
+    for x in (-3.3, -1.1, 1.1, 3.3):
+        for z in (3.1, 5.7): m.ball((x, .5, z), (.5, .25, .5), '#e8b85a', ink=.04)
+    return m
+def infoboard():
+    """모루 안내판"""
+    m = Model('InfoBoard', .12)
+    for x in (-1.9, 1.9): m.box((x, .3, 1.4), (.6, .6, 2.8), '#b8743a')
+    m.box((0, 0, 4.4), (6.2, .6, 4.6), '#2b1a4d', bevel=.2); m.box((0, -.2, 6.2), (5.8, .5, 1.3), '#ffb03a', bevel=.15); return m
 DECOR = {f.__name__: f for f in (l1_root, l1_acorn, l1_fossil, l2_tall, l2_cluster, l2_lamp, l3_cluster, l3_cart, l3_geode, l4_coral, l4_fish, l4_wheel, l5_fall, l5_rock, l5_grill, l6_column, l6_head, l6_torch, l7_planet1, l7_planet2, l7_astro, l7_stars, nest)}
 DECOR.update({f'ledge{i}': (lambda i=i: ledge(i)) for i in range(1, 8)})
 TOWN = dict(tower1=lambda: tower(26, 9, CORAL, seed=1), tower2=lambda: tower(18, 8, '#7d6bff', '#ffd9b0', seed=2, chimney=False), tower3=lambda: tower(34, 10, '#ffb23e', '#c9f0ff', seed=3), tower4=lambda: tower(22, 8, '#ff6f91', '#ffe9a8', seed=4, chimney=False), tower5=lambda: tower(29, 9, '#35b8d6', '#ffc9d8', seed=5),
-    carton1=lambda: carton(7, seed=1), carton2=lambda: carton(7, seed=2), stall_red=lambda: stall(), stall_blue=lambda: stall(c='#3f8bff'), forge=lambda: forge(False), stump=stump, anvil_top=anvil_top, arch=arch, star_sign=star_sign, fence=lambda: fence(4), altar=altar, tree=tree, tree2=lambda: tree('#ff9ac0'), crate=crate, belt=lambda: belt(9), boss_yell=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))
+    carton1=lambda: carton(7, seed=1), carton2=lambda: carton(7, seed=2), stall_red=lambda: stall(), stall_blue=lambda: stall(c='#3f8bff'), forge=lambda: forge(False), stump=stump, anvil_top=anvil_top, arch=arch, star_sign=star_sign, mailbox=mailbox, office=office, stampboard=stampboard, minegate=minegate, giftbox=giftbox, tv=tv, signpost=signpost, infoboard=infoboard, fence=lambda: fence(4), altar=altar, tree=tree, tree2=lambda: tree('#ff9ac0'), crate=crate, belt=lambda: belt(9), boss_yell=lambda: cast.boss('yell'), boss_sleep=lambda: cast.boss('sleep'), boss_shock=lambda: cast.boss('shock'))

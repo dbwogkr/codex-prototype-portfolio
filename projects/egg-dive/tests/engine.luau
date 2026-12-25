@@ -690,7 +690,7 @@ local function makeCharacter(name)
 		local m = new("Motor6D") state[m].props.Name = s[1] .. "Shoulder" state[m].props.Part0 = ut state[m].props.Part1 = ua state[m].props.C0 = rbx.CFrame.new(1 * s[2], 0.5, 0) m.Parent = ua
 	end
 	state[ch].props.PrimaryPart = root
-	local h = new("Humanoid") h.Parent = ch
+	local h = new("Humanoid") state[h].props.HipHeight = 2 h.Parent = ch
 	local an = new("Animator") an.Parent = h
 	return ch
 end

@@ -134,25 +134,32 @@ local DECOR = {
 	end,
 }
 
--- 직접 만든 모형을 쓸 때의 배치: { 이름, x, 층 윗면에서 내려온 깊이, z, 배율, 기울기 }
+-- 층마다 같은 구도: 왼쪽에 화면을 꽉 채우는 큰 물건, 오른쪽 아래와 오른쪽 위에 작은 물건 하나씩
 local SCENERY = {
-	[1] = { { "l1_acorn", -20, 27, 3, 1.5, 12 }, { "l1_fossil", 19, 40, 4, 1.5, -8 }, { "l1_root", -14, 45, 6, 1.5, 0 }, { "l1_root", 20, 18, 6, 1.4, 180 }, { "l1_acorn", 21, 68, 4, 1.05, -16 }, { "l1_root", -22, 68, 6, 1.3, 14 }, { "l1_acorn", 6, 60, 8, 0.7, 24 } },
-	[2] = { { "l2_tall", -20, 33, 3, 1.35, 0 }, { "l2_cluster", 20, 25, 3, 1.5, 0 }, { "l2_tall", 21, 66, 4, 1.6, 4 }, { "l2_cluster", -21, 62, 3, 1.4, 0 }, { "l2_lamp", 9, 20, 5, 1.3, 0 }, { "l2_lamp", -9, 52, 6, 1.4, 0 }, { "l2_lamp", 11, 58, 7, 1, 0 } },
-	[3] = { { "l3_cluster", -23, 30, 3, 1.7, -36 }, { "l3_cart", 20, 27, 2, 1.4, 0 }, { "l3_geode", 18, 58, 5, 1.5, 0 }, { "l3_cluster", 24, 74, 3, 1.4, 20 }, { "l3_geode", -18, 57, 5, 1.3, 10 }, { "l3_cluster", -23, 76, 3, 1.3, -14 }, { "l3_cluster", 4, 40, 9, 0.8, 0 } },
-	[4] = { { "l4_coral", -21, 27, 3, 1.7, 0 }, { "l4_wheel", 20, 34, 5, 1.6, 0 }, { "l4_fish", -8, 40, 2, 1.1, 0 }, { "l4_fish", 13, 48, 1, 1.3, 180 }, { "l4_coral", 21, 70, 3, 1.8, 0 }, { "l4_fish", -14, 60, 4, 0.8, 0 }, { "l4_coral", -22, 74, 3, 1.3, 0 }, { "l4_fish", 7, 18, 5, 0.7, 180 } },
-	[5] = { { "l5_fall", -14, 26, 8, 1.4, 0 }, { "l5_fall", 25, 26, 8, 1.4, 0 }, { "l5_fall", -14, 51, 8, 1.4, 0 }, { "l5_fall", 25, 51, 8, 1.4, 0 }, { "l5_fall", -14, 76, 8, 1.4, 0 }, { "l5_fall", 25, 76, 8, 1.4, 0 }, { "l5_rock", -22, 34, 1, 1.7, 0 }, { "l5_grill", 16, 40, 1, 1.5, 0 }, { "l5_rock", 18, 72, 1, 1.6, 0 }, { "l5_rock", -21, 71, 1, 1.2, 0 } },
-	[6] = { { "l6_column", -14, 27, 7, 1.4, 0 }, { "l6_column", 14, 27, 7, 1.4, 0 }, { "l6_column", -14, 52, 7, 1.4, 0 }, { "l6_column", 14, 52, 7, 1.4, 0 }, { "l6_column", -14, 77, 7, 1.4, 0 }, { "l6_column", 14, 77, 7, 1.4, 0 }, { "l6_head", -24, 38, 2, 1.7, 0 }, { "l6_head", 24, 64, 2, 1.7, 0 }, { "l6_torch", 23, 34, 2, 1.7, 0 }, { "l6_torch", -23, 66, 2, 1.7, 0 } },
-	[7] = { { "l7_planet1", -20, 28, 5, 1.7, 0 }, { "l7_planet2", 20, 52, 5, 2, 0 }, { "l7_astro", 17, 24, 2, 1.5, 0 }, { "l7_stars", -8, 40, 8, 1.6, 0 }, { "l7_stars", 9, 70, 8, 1.8, 0 }, { "l7_astro", -19, 62, 3, 1.4, 30 }, { "l7_stars", -22, 74, 7, 1.4, 0 }, { "l7_stars", 5, 18, 9, 1.2, 0 } },
+	{ "l1_acorn", "l1_fossil", "l1_root" }, { "l2_tall", "l2_cluster", "l2_lamp" }, { "l3_cluster", "l3_geode", "l3_cart" }, { "l4_coral", "l4_wheel", "l4_fish" },
+	{ "l5_rock", "l5_grill", "l5_fall" }, { "l6_head", "l6_torch", "l6_column" }, { "l7_planet1", "l7_astro", "l7_planet2" },
 }
+-- 화면에서의 자리: { x(왼쪽이 +), 알에서의 높이, z, 최대 너비, 최대 높이 }
+local PLACES = { { 13.5, -14, 6, 21, 29 }, { -8.6, -15.5, 5, 11, 13 }, { -17.5, 1.5, 8, 14, 17 } }
+Shaft.Focus = 0.46 -- 층 안에서 알이 머무는 높이
 
 local function dress(k, i, l) -- 새 모형으로 꾸미기
-	for _, s in SCENERY[i] do
-		Art.model(s[1], { scale = s[5], origin = k.origin * CFrame.new(s[2], -s[3], s[4]) * CFrame.Angles(0, if s[6] == 180 then math.pi else 0, if s[6] == 180 then 0 else math.rad(s[6])), parent = k.model })
+	local middle = -Shaft.Height * Shaft.Focus
+	for n, place in PLACES do
+		local name = SCENERY[i][n]
+		local w, h = Art.box(name)
+		local scale = math.min(place[5] / h, place[4] / w)
+		Art.model(name, { scale = scale, origin = k.origin * CFrame.new(place[1], middle + place[2], place[3]) * CFrame.Angles(0, math.rad(if n == 1 then -14 else 10), 0), parent = k.model })
 	end
-	if i > 1 then
-		for s = -1, 1, 2 do
-			Art.model(`ledge{i}`, { scale = 1.1, origin = k.origin * CFrame.new(s * 24.2, 0, 2), parent = k.model })
-		end
+	-- 벽에 박힌 작은 돌멩이
+	local rng = Random.new(i * 7)
+	for _ = 1, 16 do
+		local size = rnd(rng, 1, 2.6)
+		k:ball(V(size * 1.3, size, size), V(rnd(rng, -26, 26), middle + rnd(rng, -18, 18), 10), l.wall:Lerp(WHITE, rnd(rng, 0.2, 0.5)), { shadow = false })
+	end
+	-- 층 천장: 위쪽 가장자리에 살짝 보임
+	for s = -1, 1, 2 do
+		Art.model(if i > 1 then `ledge{i}` else "ledge1", { scale = 1.1, origin = k.origin * CFrame.new(s * 22, middle + 19, 6), parent = k.model })
 	end
 	-- 뒷벽의 만화 점무늬
 	local wall = k:block(V(120, Shaft.Height, 0.2), V(0, -Shaft.Height / 2, 10.9), l.wall, { shadow = false })

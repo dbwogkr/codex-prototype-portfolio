@@ -233,10 +233,12 @@ function UI.button(props, color, text, onClick, textSize, word)
 	props.Text = ""
 	props.AutoButtonColor = false
 	local b = UI.make("TextButton", props)
-	skin(b, "btn", color, 0.6)
+	-- 낮은 버튼은 모서리도 작게
+	local round = if props.Size.Y.Offset > 0 then math.min(0.6, props.Size.Y.Offset / 100) else 0.6
+	skin(b, "btn", color, round)
 	local gloss = Art.sprite("u_gloss")
 	if gloss then
-		skin(UI.make("Frame", { Name = "Shine", Size = UDim2.fromScale(1, 1), Parent = b }), "gloss", WHITE, 0.6)
+		skin(UI.make("Frame", { Name = "Shine", Size = UDim2.fromScale(1, 1), Parent = b }), "gloss", WHITE, round)
 	else
 		local g = UI.make("Frame", { Name = "Gloss", BackgroundColor3 = WHITE, BackgroundTransparency = 0.72, Size = UDim2.new(1, -12, 0.42, 0), Position = UDim2.fromOffset(6, 5), Parent = b })
 		UI.corner(10).Parent = g
@@ -245,7 +247,7 @@ function UI.button(props, color, text, onClick, textSize, word)
 	if word and Art.sprite(word) then
 		label.TextTransparency = 1
 		label.UIStroke.Transparency = 1
-		UI.word(word, text, (textSize or 26) * 1.5, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -3), ZIndex = 3, Parent = b }, props.Size.X.Offset > 0 and props.Size.X.Offset * 0.86 or nil)
+		UI.word(word, text, (textSize or 26) * 1.2, { Name = "Word", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -3), ZIndex = 3, Parent = b }, props.Size.X.Offset > 0 and props.Size.X.Offset * 0.86 or nil)
 	end
 	local press = UI.make("UIScale", { Name = "Press", Parent = b })
 	b.MouseEnter:Connect(function()

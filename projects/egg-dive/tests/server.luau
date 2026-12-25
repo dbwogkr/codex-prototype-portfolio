@@ -64,7 +64,7 @@ do -- 자리가 꽉 찬 경우
 	ok(load(a).placedCount == 4, "자리 수보다 많이 놓을 수 없음") ok(select(2, call(a, "place", { x = 0, z = 0 })) == "full", "꽉 찼다고 알려 줌")
 	ok(call(a, "place", { x = 0, z = 0, swap = true }) and load(a).placedCount == 4, "약한 펫과 바꾸기")
 	ok(call(a, "best") and load(a).placedCount == 4, "잘 버는 펫으로 채우기") local top = load(a).pets ok(top[1].at ~= nil and top[1].r == 2, "가장 잘 버는 펫이 놓임")
-	d.cash = 60 a.Character:PivotTo(rbx.CFrame.new(0, 3, -90)) ok(not call(a, "buy", "anvil"), "멀리서 모루 구매 거부") stand("AnvilPad") ok(call(a, "buy", "anvil"), "발판에서 모루 구매")
+	d.cash = 60 a.Character:PivotTo(rbx.CFrame.new(0, 3, -90)) ok(call(a, "buy", "anvil"), "어디서나 모루 구매 (위쪽 띠)") d.cash = 0 ok(not call(a, "buy", "anvil"), "돈이 없으면 모루 구매 거부")
 end
 
 -- 훈련: 멀리서는 안 되고, 횟수 제한이 있음

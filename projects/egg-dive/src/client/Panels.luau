@@ -1,6 +1,7 @@
 -- 창: 망치 공방, 꼬리빛 가게, 도감, 펫 가방, 보물, 설정
 local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Art = require(Shared:WaitForChild("Art"))
 local Config = require(Shared:WaitForChild("Config"))
 local Format = require(Shared:WaitForChild("Format"))
 local Formulas = require(Shared:WaitForChild("Formulas"))
@@ -12,7 +13,11 @@ local UI = require(script.Parent:WaitForChild("UI"))
 
 local Panels = { current = nil, onReplay = nil }
 local screen = UI.screen("Panels", 20)
-local box = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53), Size = UDim2.fromOffset(1060, 560), Visible = false, Parent = screen }))
+-- 뒤의 화면은 그대로 두고 어둡게만 합니다.
+local shade = UI.make("TextButton", { Name = "Shade", Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(10, 6, 20), BackgroundTransparency = 0.55, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false, Parent = screen })
+-- 창: 제목 띠는 화면의 10.5~87.5%, 본문은 14~86.5% 너비. 높이는 14~92.5%
+local box = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.49, 0.532), Size = UDim2.fromOffset(985, 582), Visible = false, Parent = screen }))
+local hintBox = UI.autoScale(UI.group({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.965), Size = UDim2.fromOffset(700, 44), Parent = screen }))
 local BROWN = Color3.fromRGB(120, 96, 140)
 local PALE = Color3.fromRGB(214, 200, 255)
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
@@ -20,28 +25,36 @@ local body, frame
 local selected = nil
 local watching = nil -- 가게에서 다음에 살 물건: 돈이 모이면 버튼 색을 바꿉니다.
 
--- 창 하나를 엽니다: 보라색 점무늬 판, 비스듬한 제목 띠, 큰 아이콘
-local function open(title, word, icon, sub, color)
+-- 창 하나를 엽니다. native 가 아니면 본문을 1012×422 기준으로 그린 뒤 창 크기에 맞춰 줄입니다.
+local function open(title, word, icon, sub, color, native)
 	if frame then
 		frame:Destroy()
 	end
+	UI.reset(hintBox)
 	frame = UI.group({ Size = UDim2.fromScale(1, 1), Active = true, Parent = box })
-	local back = UI.panel({ Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26), Active = true, Parent = frame }, UI.Deep, 0.95)
-	local inside = UI.group({ Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 1, -30), ClipsDescendants = true, Parent = back })
+	local back = UI.panel({ Position = UDim2.fromOffset(45, 104), Size = UDim2.fromOffset(928, 478), Active = true, Parent = frame }, UI.Deep, 0.8)
+	local inside = UI.group({ Position = UDim2.fromOffset(9, 9), Size = UDim2.new(1, -18, 1, -24), ClipsDescendants = true, Parent = back })
 	UI.dots(inside, 0.86, 22)
-	local ribbon = UI.icon("u_ribbon", { Position = UDim2.fromOffset(6, -10), Size = UDim2.fromOffset(470, 108), ImageColor3 = color, Parent = frame }, "")
-	if ribbon:IsA("ImageLabel") then
-		ribbon.ScaleType = Enum.ScaleType.Stretch
+	local head = UI.panel({ Size = UDim2.fromOffset(985, 100), ZIndex = 2, Parent = frame }, color, 0.75)
+	local stripe = Art.single("stripe")
+	if stripe then
+		local cover = UI.group({ Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -22), ClipsDescendants = true, Parent = head })
+		UI.make("ImageLabel", { BackgroundTransparency = 1, Image = stripe, ImageTransparency = 0.9, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(46, 46), Size = UDim2.fromScale(1, 1), Parent = cover })
 	end
-	UI.icon(icon, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(52, 34), Size = UDim2.fromOffset(136, 136), Rotation = -8, ZIndex = 3, Parent = frame }, "")
-	UI.word(word, title, 74, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(122, 42), Rotation = -2, ZIndex = 3, Parent = frame }, 330)
-	UI.text({ Text = sub, TextSize = 21, TextColor3 = UI.Yellow, TextXAlignment = RIGHT, Size = UDim2.fromOffset(480, 40), Position = UDim2.new(1, -570, 0, 46), ZIndex = 3, Parent = frame }, 3)
-	UI.button({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -22, 0, 44), Size = UDim2.fromOffset(70, 72), ZIndex = 4, Parent = frame }, UI.Red, "✕", function()
+	UI.icon(icon, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(62, 46), Size = UDim2.fromOffset(134, 134), Rotation = -8, ZIndex = 4, Parent = frame }, "")
+	UI.word(word, title, 58, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(138, 36), ZIndex = 4, Parent = frame }, 420)
+	UI.text({ Text = sub, TextSize = 19, TextColor3 = UI.Yellow, TextXAlignment = LEFT, Size = UDim2.fromOffset(740, 24), Position = UDim2.fromOffset(142, 64), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = frame }, 3)
+	UI.button({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(938, 46), Size = UDim2.fromOffset(76, 76), ZIndex = 5, Parent = frame }, UI.Red, "✕", function()
 		Panels.close()
 	end, 34)
-	body = UI.group({ Position = UDim2.fromOffset(24, 106), Size = UDim2.new(1, -48, 1, -138), ZIndex = 2, Parent = frame })
+	body = UI.group({ Position = UDim2.fromOffset(75, 142), Size = if native then UDim2.fromOffset(872, 420) else UDim2.fromOffset(1012, 422), ZIndex = 2, Parent = frame })
+	if not native then
+		UI.make("UIScale", { Scale = 0.862, Parent = body })
+		body.Position = UDim2.fromOffset(73, 128)
+		body.Size = UDim2.fromOffset(1012, 506)
+	end
 	box.Visible = true
-	Hud.compact(true)
+	shade.Visible = true
 	return body
 end
 
@@ -97,32 +110,33 @@ local SUNS = {
 
 local function shop(kind)
 	local def, s = SHOP[kind], Net.state
-	local root = open(def.title, def.word, def.icon, def.sub, def.color)
-	local list = scroller({ Size = UDim2.fromScale(1, 1), Parent = root }, true)
-	UI.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 18), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
+	local root = open(def.title, def.word, def.icon, def.sub, def.color, true)
+	local list = scroller({ Position = UDim2.fromOffset(-8, -8), Size = UDim2.new(1, 16, 1, 10), Parent = root }, true)
+	UI.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 	local owned = s[def.owned]
 	local upcoming = def.list[owned + 1]
 	watching = if upcoming then { cost = upcoming.cost, can = s.cash >= upcoming.cost } else nil
 	for i, item in def.list do
 		local have, nextUp = i <= owned, i == owned + 1
-		local c = card({ LayoutOrder = i, Size = UDim2.fromOffset(234, 384), Parent = list }, SUNS[i][1], SUNS[i][2], not have and not nextUp)
-		UI.word(def.name .. i, item.name, 50, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), ZIndex = 3, Parent = c }, 214)
-		local icon = UI.icon(def.art .. i, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, if kind == "hammer" then 136 else 152), Size = if kind == "hammer" then UDim2.fromOffset(178, 178) else UDim2.fromOffset(204, 204), ZIndex = 3, Parent = c }, if kind == "hammer" then "🔨" else "🌠")
+		local c = card({ LayoutOrder = i, Size = UDim2.fromOffset(275, 396), Parent = list }, SUNS[i][1], SUNS[i][2], not have and not nextUp)
+		UI.word(def.name .. i, item.name, 46, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 30), ZIndex = 5, Parent = c }, 250)
+		local icon = UI.icon(def.art .. i, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, if kind == "hammer" then 188 else 172), Size = UDim2.fromOffset(222, 222), ZIndex = 3, Parent = c }, if kind == "hammer" then "🔨" else "🌠")
 		if not have and not nextUp and icon:IsA("ImageLabel") then
 			icon.ImageColor3 = Color3.fromRGB(150, 140, 170)
 		end
 		if kind == "hammer" then
 			local n = #item.dice
-			local size = math.min(42, 210 / n - 4)
+			local size = math.min(42, 236 / n - 4)
+			UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(n * (size + 4) + 16, size + 16), ZIndex = 4, Parent = c }, UI.Night, 0.5)
 			for d, kind in item.dice do
-				local die = UI.die({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, (d - (n + 1) / 2) * (size + 4), 0, 232), Size = UDim2.fromOffset(size, size + 2), ZIndex = 4, Parent = c }, kind)
+				local die = UI.die({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, (d - (n + 1) / 2) * (size + 4), 0, 78), Size = UDim2.fromOffset(size, size), ZIndex = 5, Parent = c }, kind)
 				local list = Config.Dice[kind].faces
 				UI.pips(die, list[(d * 5) % #list + 1])
 			end
-			local p = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 275), Size = UDim2.fromOffset(186, 40), ZIndex = 4, Parent = c }, UI.Night, 0.6)
+			local p = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 304), Size = UDim2.fromOffset(240, 42), ZIndex = 4, Parent = c }, UI.Night, 0.6)
 			UI.text({ Text = `행운 약 ×{Formulas.luckText(item.dice)}`, TextColor3 = Color3.fromRGB(150, 255, 130), TextSize = 23, Weight = Enum.FontWeight.Heavy, ZIndex = 5, Parent = p }, 3)
 		else
-			local p = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 266), Size = UDim2.fromOffset(180, 46), ZIndex = 4, Parent = c }, UI.Night, 0.65)
+			local p = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 304), Size = UDim2.fromOffset(240, 42), ZIndex = 4, Parent = c }, UI.Night, 0.6)
 			UI.text({ Text = `경험치 ×{item.mult}`, TextColor3 = UI.Yellow, TextSize = 27, Weight = Enum.FontWeight.Heavy, ZIndex = 5, Parent = p }, 3)
 		end
 		local text, color, click, word = nil, nil, nil, nil
@@ -143,14 +157,17 @@ local function shop(kind)
 		else
 			text, color = `${Format.short(item.cost)}`, UI.Gray
 		end
-		local buy = UI.button({ Name = "Buy", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.fromOffset(196, 62), ZIndex = 5, Parent = c }, color, text, click, 34, word)
+		local buy = UI.button({ Name = "Buy", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 354), Size = UDim2.fromOffset(240, 54), ZIndex = 5, Parent = c }, color, text, click, 31, word)
 		if not have and not nextUp then
 			UI.icon("i_lock", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(10, 28), Size = UDim2.fromOffset(52, 52), ZIndex = 6, Parent = buy }, "🔒")
 		elseif nextUp and s.cash >= item.cost then -- 지금 살 수 있는 물건은 버튼이 두근거립니다.
 			TweenService:Create(buy.Press, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.08 }):Play()
 		end
 	end
-	local start = Vector2.new(math.max(0, (owned - 1) * 252), 0)
+	if upcoming and s.cash >= upcoming.cost then
+		UI.text({ Text = `{upcoming.name} 사기!`, TextSize = 34, Weight = Enum.FontWeight.Heavy, Parent = hintBox }, 5)
+	end
+	local start = Vector2.new(math.max(0, (owned - 1) * 283), 0)
 	task.defer(function() -- 카드가 배치된 다음에 스크롤을 옮깁니다.
 		if list.Parent then
 			list.CanvasPosition = start
@@ -338,9 +355,32 @@ local function settings()
 	end, 26)
 end
 
+---------------------------------------------------------------- 출근 도장
+local function stamp()
+	local s = Net.state
+	local root = open("출근 도장", "t_stamp", "i_office", "하루 한 번! 7일을 채우면 처음부터 다시 시작해요", UI.Coral)
+	UI.make("UIGridLayout", { CellSize = UDim2.fromOffset(236, 200), CellPadding = UDim2.fromOffset(14, 14), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = root })
+	for i in Config.StampSeconds do
+		local got = i <= s.stamp.count
+		local today = i == s.stamp.count + 1 and s.stamp.ready
+		local c = card({ LayoutOrder = i, Parent = root }, if got then SUNS[1][1] elseif today then SUNS[7][1] else Color3.fromRGB(84, 72, 118), if got then SUNS[1][2] elseif today then SUNS[7][2] else Color3.fromRGB(116, 102, 156))
+		UI.text({ Text = `{i}일째`, TextSize = 27, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 8), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = c }, 3)
+		UI.icon(if got then "i_egg_moss" else "i_coin", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 84), Size = UDim2.fromOffset(100, 100), ZIndex = 3, Parent = c }, if got then "✅" else "💰")
+		if today then
+			UI.button({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(196, 54), ZIndex = 5, Parent = c }, UI.Green, "도장 받기", function()
+				act("stamp", nil, function(v)
+					return `출근 {v.day}일째! ${Format.short(v.cash)} 을 받았어요`
+				end)
+			end, 26)
+		else
+			UI.text({ Text = if got then "받았어요" else `${Format.short(s.stamp.rewards[i])}`, TextColor3 = if got then PALE else UI.Yellow, TextSize = 27, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 1, -62), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = c }, 3)
+		end
+	end
+end
+
 local DRAW = {
 	hammer = function() shop("hammer") end, trail = function() shop("trail") end,
-	index = index, bag = bag, treasure = treasure, settings = settings,
+	index = index, bag = bag, treasure = treasure, settings = settings, stamp = stamp,
 }
 
 function Panels.redraw()
@@ -384,7 +424,8 @@ end
 function Panels.close()
 	Panels.current = nil
 	box.Visible = false
-	Hud.compact(false)
+	shade.Visible = false
+	UI.reset(hintBox)
 	if frame then
 		frame:Destroy()
 		frame, body = nil, nil
@@ -421,38 +462,48 @@ function Panels.popup(title, lines, button, onClose, word, buttonWord)
 	return holder
 end
 
--- 목장이 꽉 찼을 때: 자리 넓히기 / 약한 펫과 바꾸기 / 가방에 넣기
-function Panels.full(place)
+-- 목장이 꽉 찼을 때. 화면 너비 32~68%, 높이 62~93% 자리의 작은 창
+function Panels.full(place, smash)
 	if popupScreen:FindFirstChild("Full") then
 		return
 	end
 	local s = Net.state
 	local cost = Formulas.slotCost(s.slots)
 	local max = s.slots >= Config.MaxSlots
-	local holder = UI.autoScale(UI.group({ Name = "Full", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.97, 0), Size = UDim2.fromOffset(720, 262), Parent = popupScreen }))
+	local holder = UI.autoScale(UI.group({ Name = "Full", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.775), Size = UDim2.fromOffset(461, 230), Parent = popupScreen }))
 	local g = UI.group({ Size = UDim2.fromScale(1, 1), Parent = holder })
-	local p = UI.panel({ Size = UDim2.fromScale(1, 1), Active = true, Parent = g }, UI.Cream, 0.9)
-	UI.icon("i_boss_shock", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(20, 46), Size = UDim2.fromOffset(150, 150), Rotation = -8, ZIndex = 4, Parent = p }, "🐔")
-	UI.word("t_full", "목장이 꽉 찼다!", 66, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 20, 0, 8), ZIndex = 3, Parent = p }, 520)
-	UI.text({ Text = `목장에 펫이 {s.placedCount} / {s.slotsTotal}마리 있어요`, TextColor3 = BROWN, TextSize = 21, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(20, 78), Weight = Enum.FontWeight.Bold, ZIndex = 3, Parent = p }, 0)
+	local p = UI.panel({ Size = UDim2.fromScale(1, 1), Active = true, Parent = g }, Color3.fromRGB(74, 40, 96), 0.7)
+	UI.word("t_full", "목장이 꽉 찼다!", 52, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 22), ZIndex = 3, Parent = p }, 330)
+	local chip = UI.pill({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.fromOffset(230, 30), ZIndex = 2, Parent = p }, UI.Night, 0.4)
+	UI.text({ RichText = true, Text = `목장에 펫이 <font color="#FF7A8C">{s.placedCount}/{s.slotsTotal}</font>마리 있어요`, TextSize = 17, Weight = Enum.FontWeight.Heavy, ZIndex = 3, Parent = chip }, 2)
+	Hud.block(true)
 	local function close()
+		Hud.block(false)
 		holder:Destroy()
 	end
-	UI.button({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(58, 60), ZIndex = 5, Parent = p }, UI.Red, "✕", close, 28)
-	UI.button({ Name = "Expand", Position = UDim2.fromOffset(24, 116), Size = UDim2.fromOffset(326, 72), ZIndex = 3, Parent = p }, if max or s.cash < cost then UI.Gray else UI.Green, if max then "자리 최대" else `자리 +1  ${Format.short(cost)}`, function()
+	UI.button({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 6), Size = UDim2.fromOffset(50, 50), ZIndex = 5, Parent = p }, UI.Red, "✕", function()
+		close()
+		act("stow")
+	end, 25)
+	UI.button({ Name = "Expand", Position = UDim2.fromOffset(32, 88), Size = UDim2.fromOffset(194, 76), ZIndex = 3, Parent = p }, if max or s.cash < cost then UI.Gray else UI.Green, if max then "자리 최대" else `자리 +1  ${Format.short(cost)}`, function()
 		if act("buy", "slot") then
 			close()
 			place(false)
 		end
-	end, 31)
-	UI.button({ Name = "Swap", Position = UDim2.fromOffset(364, 116), Size = UDim2.fromOffset(332, 72), ZIndex = 3, Parent = p }, UI.Orange, "약한 펫과 바꾸기", function()
-		close()
-		place(true)
-	end, 27, "b_swap")
-	UI.button({ Name = "Keep", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), Size = UDim2.fromOffset(240, 48), ZIndex = 3, Parent = p }, UI.Gray, "가방에 넣기", function()
+	end, 25)
+	local again = UI.button({ Name = "Again", Position = UDim2.fromOffset(236, 88), Size = UDim2.fromOffset(194, 76), ZIndex = 3, Parent = p }, UI.Orange, "내리쳐!", function()
 		close()
 		act("stow")
-	end, 20, "b_keep")
+		smash()
+	end, 30)
+	again.Label.Position = UDim2.fromOffset(0, -8)
+	UI.text({ Text = "펫은 가방으로 가요", TextSize = 14, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 1, -30), Weight = Enum.FontWeight.Heavy, ZIndex = 4, Parent = again }, 2)
+	local tip = UI.pill({ Position = UDim2.fromOffset(20, 174), Size = UDim2.fromOffset(421, 40), ZIndex = 2, Parent = p }, UI.Night, 0.5)
+	UI.text({ Text = "가장 약한 펫과 자리를 바꿀 수도 있어요", TextSize = 15, TextXAlignment = LEFT, Size = UDim2.new(1, -120, 1, -4), Position = UDim2.fromOffset(18, 0), Weight = Enum.FontWeight.Bold, ZIndex = 3, Parent = tip }, 0)
+	UI.button({ Name = "Swap", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, -2), Size = UDim2.fromOffset(92, 30), ZIndex = 4, Parent = tip }, UI.Green, "바꾸기", function()
+		close()
+		place(true)
+	end, 16)
 	UI.pop(g, 0.5, 0.3)
 end
 

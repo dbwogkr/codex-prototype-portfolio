@@ -16,8 +16,8 @@ Luau · Rojo · Lune · ProfileStore · Blender(Python 모델링)
 
 - 7개 층, 펫 35종(변형 5단계, 크기 5단계), 내리치기 컷신 7종, 꼬리빛 7종, 모루 7종, 보물 7종
 - 만화책 네 컷이 3D로 이어지는 오프닝, 새 층 돌파, 희귀도별 부화, 보물, 결말 컷신과 7단계 튜토리얼
-- 코드로 만든 3D 모형 119개와 그림 257개, 그림이 없을 때 쓰는 기본 도형
-- 눈을 곱하는 주사위, 그림자 룰렛 부화, 펫을 들고 와서 놓기, 장면에서 나가 부화 기다리기, 날씨 3종, 전체 순위표 3개
+- 코드로 만든 3D 모형 128개와 그림 263개, 그림이 없을 때 쓰는 기본 도형
+- 눈을 곱하는 주사위, 그림자 룰렛 부화, 펫을 들고 와서 놓기, 장면에서 나가 부화 기다리기, 날씨 3종, 출근 도장, 전체 순위표 3개
 - 보상·확률·구매를 서버에서 결정하고, 요청 값과 횟수를 검사
 - 유료 상품과 거래는 포함하지 않음
 
@@ -27,7 +27,7 @@ Luau · Rojo · Lune · ProfileStore · Blender(Python 모델링)
 
 ## 출처
 
-- 진행 방식은 로블록스 게임 *Crazy Egg Smash*(제작: and Collect Balloon Pets)를 참고했습니다. 코드, 이름, 펫, 모형, 그림, 이야기, 층 구성, 문구는 새로 만들었으며 원작의 파일은 사용하지 않았습니다.
+- 진행 방식, 화면 배치, 카메라 구도는 로블록스 게임 *Crazy Egg Smash*(제작: and Collect Balloon Pets)를 참고했습니다. 코드, 이름, 펫, 모형, 그림, 이야기, 층 구성, 문구는 새로 만들었으며 원작의 파일은 사용하지 않았습니다.
 - 저장: [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) (MAD STUDIO, Apache License 2.0). npm 패키지 `@rbxts/profile-store` 1.0.3에 든 파일을 수정 없이 사용했습니다. [라이선스](licenses/ProfileStore-LICENSE.txt)
 - 음악과 효과음: 로블록스 Creator Store의 APM Music, Pro Sound Effects 음원을 번호로 불러옵니다. 음원 파일은 이 저장소에 없으며 로블록스 안에서만 사용할 수 있습니다.
 - 글꼴: [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL Open Font License 1.1). 글자 그림을 만드는 데 사용했습니다.

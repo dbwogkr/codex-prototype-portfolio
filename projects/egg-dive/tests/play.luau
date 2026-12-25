@@ -13,7 +13,7 @@ local PLACE = process.env.PLACE -- 지정하면 원본 코드 대신 완성 파�
 if PLACE then E.loadPlace(PLACE) print("완성 파일로 시험: " .. PLACE) else E.addFolder("src/shared", E.service("ReplicatedStorage"), "Shared") end
 if process.env.ART then -- 그림과 모형을 올린 상태를 흉내 냅니다.
 	local ids = { sheets = {}, comic = {}, single = {}, palette = {}, models = {} }
-	for i = 1, 13 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
+	for i = 1, 14 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
 	for i = 1, 5 do ids.palette[i] = 9400 + i end for i, n in { "Pets", "Eggs", "Props", "World" } do ids.models[n] = 9500 + i E.assets[9500 + i] = n end
 	if process.env.ART == "broken" then E.assets[9504] = nil end -- 마을 묶음만 실패하는 상황
 	local sh = E.service("ReplicatedStorage").Shared
@@ -54,8 +54,9 @@ end
 local function follow() -- 실제 게임의 기본 시점처럼 캐릭터 뒤에서 봅니다.
 	if ws:FindFirstChild("Cut") or not me.Character then return end
 	local root = me.Character.HumanoidRootPart.Position
-	local out = V(root.X, 0, root.Z).Unit
-	ws.CurrentCamera.CFrame = rbx.CFrame.lookAt(root + out * 17 + V(6, 9, 0), root + V(0, 2, 0))
+	-- 목장 안에서는 마당 쪽을, 마당에서는 목장 쪽을 보는 기본 시점
+	local inside = root.Z > 58
+	ws.CurrentCamera.CFrame = rbx.CFrame.lookAt(root + V(if inside then 3 else -5, 8, if inside then 15 else -15), root + V(0, 2.4, 0))
 end
 local function shot(name, opts) if not (opts and opts.free) then follow() end if OUT then E.snapshot(`{OUT}/{name}.json`, opts) table.insert(shots, name) end end
 local function run(seconds) E.advance(seconds) check(`t={string.format("%.1f", E.now)}`) end
@@ -130,7 +131,7 @@ print(string.format("오프닝 종료 t=%.1f", E.now))
 run(1.5)
 shot("hud_step1")
 assert(state().tutorial == 1, "튜토리얼 1단계가 아님")
-local length = E.play.smash(0.95, { 0.2, 0.9, 1.25, 1.5, 2.2, 3, 3.8, 4.6, 5.6, 6.4, 7.2, 8, 8.6, 9.4 }, "smash1")
+local length = E.play.smash(0.95, { 0.2, 0.6, 0.88, 0.97, 1.15, 1.5, 2.1, 2.6, 3.1, 3.6, 4.3, 4.8, 5.4, 6.2, 7.0, 7.8, 8.6, 9.2 }, "smash1")
 print(string.format("첫 판 길이 %.1f초, 펫 %d마리, 최고 깊이 %.1f", length, state().petCount, state().bestDepth))
 assert(state().petCount == 1 and state().pets[1].r == 2, "첫 펫 고정 보상이 다름")
 assert(state().held == state().pets[1].id and state().rate == 0, "부화한 펫을 들고 있어야 함") run(0.5) shot("holding")
@@ -157,7 +158,7 @@ goto_(ws.Map.TrailPad.Position) run(1.2)
 shot("shop_trail")
 click("$300") run(1.2)
 assert(state().trailOwned == 1, "꼬리빛 구매 실패")
-goto_(V(0, 3, -30)) run(1.5)
+goto_(V(-20, 3, 24)) run(1.5)
 shot("tutorial_end")
 click("출근하기!") run(1.5)
 assert(state().tutorial == 8, `튜토리얼이 끝나지 않음 {state().tutorial}`)
@@ -167,11 +168,12 @@ for _, name in { "index", "bag", "treasure", "settings" } do
 	E.fire(gui.Hud:FindFirstChild(name, true), "Activated") run(0.6) shot("panel_" .. name)
 	E.fire(gui.Hud:FindFirstChild(name, true), "Activated") run(0.2)
 end
-goto_(ws.Map.HammerPad.Position) run(1) shot("shop_hammer") goto_(V(0, 3, -30)) run(0.5)
-cam().CFrame = rbx.CFrame.lookAt(V(70, 95, -150), V(0, 0, 40)) shot("map_wide", { noGui = true, free = true })
-cam().CFrame = rbx.CFrame.lookAt(V(0, 26, 40), V(0, 8, -40)) shot("map_south", { noGui = true, free = true })
-local own = E.requireAs("client", client.Smash).plot()
-cam().CFrame = rbx.CFrame.lookAt((own.Ranch.CFrame * rbx.CFrame.new(-6, 24, -66)).Position, own.Ranch.Position) shot("map_plot", { noGui = true, free = true })
+goto_(ws.Map.HammerPad.Position) run(1) shot("shop_hammer") goto_(V(-20, 3, 24)) run(0.5)
+-- 참고 영상과 같은 자리에서 본 마을
+for name, v in {
+	map_top = { V(0, 150, -70), V(0, 0, 45) }, map_west = { V(-6, 9, 38), V(-86, 5, 30) }, map_long = { V(60, 9, 30), V(-86, 6, 31) }, map_ranch = { V(66, 10, 8), V(-10, 9, 62) },
+	map_south = { V(-22, 9, 52), V(-14, 11, 0) }, map_gate = { V(-31, 8, 30), V(-34, 6.5, 60) }, map_east = { V(-6, 9, 26), V(80, 7, 24) }, map_eggs = { V(4, 9, 32), V(40, 8, 2) },
+} do cam().CFrame = rbx.CFrame.lookAt(v[1], v[2]) cam().FieldOfView = if name == "map_top" then 60 else 70 shot(name, { noGui = true, free = true }) end
 E.leave(me) run(1)
 check("퇴장")
 for w in E.warnings do print("경고:", w) end

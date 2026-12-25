@@ -54,8 +54,8 @@ end
 local Specs: { [string]: (k: any) -> () } = {}
 
 ---------------------------------------------------------------- 1층 이끼 동산
-Specs["1-1"] = function(k) -- 콩새
-	bird(k, { body = C(150, 205, 95), belly = C(245, 245, 205), wing = C(110, 170, 70) })
+Specs["1-1"] = function(k) -- 멍새
+	bird(k, { body = C(77, 164, 255), belly = C(255, 238, 214), wing = C(44, 116, 230) })
 	k:ball(V(0.25, 0.9, 0.25), V(0, 3.6, 0), C(90, 140, 60))
 	k:pair(function(s)
 		k:ball(V(0.9, 0.22, 0.55), V(s * 0.42, 4.02, 0), C(120, 200, 80), { rot = V(0, 0, s * 25) })
@@ -81,7 +81,7 @@ Specs["1-2"] = function(k) -- 무당벌레
 	end)
 end
 Specs["1-3"] = function(k) -- 클로버 토끼
-	quad(k, { body = C(250, 240, 222), belly = WHITE, nose = PINK })
+	quad(k, { body = C(246, 238, 244), belly = WHITE, nose = PINK })
 	k:pair(function(s)
 		k:ball(V(0.75, 2.3, 0.45), V(s * 0.62, 5, -0.55), C(250, 240, 222), { rot = V(8, 0, s * -10), tag = if s > 0 then "earR" else "earL" })
 		k:ball(V(0.42, 1.6, 0.25), V(s * 0.62, 4.98, -0.75), PINK, { rot = V(8, 0, s * -10) })

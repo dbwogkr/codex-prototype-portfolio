@@ -40,7 +40,7 @@ def scene(name, out):
         for i in range(24): a, r = i*2.4, 4.6*math.sqrt(i/24); smooth_egg(pile, (math.cos(a)*r, math.sin(a)*r, 2.6-r*.28), 1.15, cols[int(rng.integers(5))], turn=(rng.uniform(-30, 30), rng.uniform(-30, 30), 0))
         pile.build((0, 22, 0)); boss('yell').build((0, 21.4, 3.9), (0, 0, 6), 1.55)
         f = fence(4).build((0, 0, -500)); copies(f, [((-28, 6, 500), (0, 0, 0), 1), ((-28, -8, 500), (0, 0, 90), 1), ((15.4, 6, 500), (0, 0, 0), 1), ((28.2, -8, 500), (0, 0, 90), 1)])
-        pets_new.dopey_bird().build((-20, 1.5, 0), (0, 0, 22), 1.0); buff_mushroom().build((-14.6, 3.2, 0), (0, 0, 8), 1.0); pets_new.dopey_bird().build((-24.6, 3.4, 0), (0, 0, 46), .72); star_dragon().build((-10.5, 8.5, 0), (0, 0, 10), .92)
+        pets_new.dopey_bird().build((-20, 1.5, 0), (0, 0, 22), 1.0); pets_new.buff_mushroom().build((-14.6, 3.2, 0), (0, 0, 8), 1.0); pets_new.dopey_bird().build((-24.6, 3.4, 0), (0, 0, 46), .72); star_dragon().build((-10.5, 8.5, 0), (0, 0, 10), .92)
         forge().build((25, 7, 0), (0, 0, -24), .95); altar().build((11.5, 2.5, 0), (0, 0, 0), .92); egg('moss').build((11.5, 2.5, 1.0), (0, 0, -12), .82); crate().build((27, -3.5, 0), (0, 0, -30)); crate().build((-12.5, -3.5, 0), (0, 0, 18), .85)
         worker().build((.8, -4.5, 0), (0, 0, 172), 1.0); camera((-.5, -35, 15.5), (.4, 12, 7.2), 58)
     elif name == 'hatch':

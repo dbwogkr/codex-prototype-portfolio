@@ -14,7 +14,7 @@ TOOL = dict(hammer=1, pan=2, bowling=3, piano=4, rocket=5, whale=6, finger=7); i
 def clean(im, white=False):
     a = np.array(im.convert('RGBA')); a[a[..., 3] == 0] = (255, 255, 255, 0) if white else (29, 16, 48, 0); return Image.fromarray(a)
 def trim(im): b = im.getchannel('A').getbbox(); return im.crop(b) if b else im
-for f in glob.glob(ico+'/i_*.png'):
+for f in sorted(glob.glob(ico+'/i_*.png'))+sorted(glob.glob(HERE+'/gpt/i_*.png')):  # art/gpt 의 확정 그림이 있으면 그것을 씁니다
     n = os.path.basename(f)[2:-4]; n = f'tool{TOOL[n]}' if n in TOOL else n.replace('-', '_'); items['i_'+n] = clean(Image.open(f))
 for f in glob.glob(spr+'/*.png'):
     n = os.path.basename(f)[:-4]

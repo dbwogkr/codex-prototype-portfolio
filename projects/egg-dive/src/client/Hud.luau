@@ -75,7 +75,7 @@ local mainButton, _ = UI.button({ Name = "Big", Size = UDim2.fromOffset(352, 111
 		Hud.onMain()
 	end
 end, 44, "b_smash")
-local mainIcon = UI.icon("i_egg_moss_shock", { Name = "Icon", AnchorPoint = MID, Position = UDim2.fromOffset(44, 50), Size = UDim2.fromOffset(122, 122), Rotation = -8, ZIndex = 5, Parent = mainButton }, "🥚")
+local mainIcon = UI.icon("i_smash", { Name = "Icon", AnchorPoint = MID, Position = UDim2.fromOffset(44, 50), Size = UDim2.fromOffset(122, 122), Rotation = -8, ZIndex = 5, Parent = mainButton }, "🥚")
 local keyChip = UI.panel({ AnchorPoint = MID, Position = UDim2.new(1, -34, 0.5, -3), Size = UDim2.fromOffset(44, 44), ZIndex = 6, Parent = mainButton }, Color3.fromRGB(92, 70, 60), 0.4)
 UI.text({ Text = "E", TextSize = 23, Weight = HEAVY, ZIndex = 7, Parent = keyChip }, 0)
 keyChip.Visible = UserInputService.KeyboardEnabled
@@ -165,16 +165,16 @@ petButton.Activated:Connect(function()
 	end
 end)
 local sky = UI.autoScale(UI.group({ Name = "Weather", AnchorPoint = Vector2.new(1, 0.5), Position = at(98.6, 78.6), Size = UDim2.fromOffset(150, 126), Parent = screen }))
-local skyIcon = UI.icon("i_egg_plain", { AnchorPoint = MID, Position = UDim2.fromOffset(108, 30), Size = UDim2.fromOffset(62, 62), Parent = sky }, "🌦️")
+local skyIcon = UI.icon("i_rain", { AnchorPoint = MID, Position = UDim2.fromOffset(108, 30), Size = UDim2.fromOffset(62, 62), Parent = sky }, "🌦️")
 local skyName = UI.text({ Name = "Name", TextSize = 20, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, -4, 0, 26), Position = UDim2.fromOffset(0, 66), Weight = HEAVY, Parent = sky }, 3)
 local skyTime = UI.text({ Name = "Time", TextSize = 22, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, -4, 0, 28), Position = UDim2.fromOffset(0, 92), Weight = HEAVY, Parent = sky }, 3)
-local WEATHER_ICON = { "i_egg_plain", "i_coin", "u_star5" }
+local WEATHER_ICON = { "i_rain", "i_wind", "i_meteor" }
 local shownWeather = nil
 function Hud.weather(name, index, seconds, active)
 	if shownWeather ~= name then
 		shownWeather = name
 		skyIcon:Destroy()
-		skyIcon = UI.icon(WEATHER_ICON[index], { AnchorPoint = MID, Position = UDim2.fromOffset(108, 30), Size = UDim2.fromOffset(62, 62), ImageColor3 = if index == 3 then UI.Yellow else WHITE, Parent = sky }, "🌦️")
+		skyIcon = UI.icon(WEATHER_ICON[index], { AnchorPoint = MID, Position = UDim2.fromOffset(108, 30), Size = UDim2.fromOffset(62, 62), Parent = sky }, "🌦️")
 		skyName.Text = name
 		skyName.TextColor3 = if active then UI.Yellow else Color3.fromRGB(190, 225, 255)
 	end

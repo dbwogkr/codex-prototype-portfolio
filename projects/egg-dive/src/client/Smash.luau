@@ -133,7 +133,7 @@ function Smash.start(guide)
 		local index = Net.state.hammer
 		local tool = st:tool(if index <= 2 then index else 1, 1.18)
 		st:egg(0, 0.57)
-		st:hold(tool)
+		st:hold(tool, 0, index == 2)
 		st:blur(17)
 		Sound.scene("tense")
 		st:shot("aim")
@@ -157,7 +157,7 @@ function Smash.start(guide)
 				if hint then
 					hint.Rotation = math.sin(os.clock() * 9) * 4
 				end
-				st:hold(tool, math.sin(os.clock() * 3) * 2)
+				st:hold(tool, math.sin(os.clock() * 3) * 2, index == 2)
 				if math.abs(pos - lastTick) > 0.12 then
 					lastTick = pos
 					Sound.play("click", 0.7 + pos * 0.8, 0.45)

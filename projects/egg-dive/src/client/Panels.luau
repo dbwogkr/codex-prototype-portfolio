@@ -120,7 +120,7 @@ local function shop(kind)
 		local have, nextUp = i <= owned, i == owned + 1
 		local c = card({ LayoutOrder = i, Size = UDim2.fromOffset(275, 396), Parent = list }, SUNS[i][1], SUNS[i][2], not have and not nextUp)
 		UI.word(def.name .. i, item.name, 46, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 30), ZIndex = 5, Parent = c }, 250)
-		local icon = UI.icon(def.art .. i, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, if kind == "hammer" then 188 else 172), Size = UDim2.fromOffset(222, 222), ZIndex = 3, Parent = c }, if kind == "hammer" then "🔨" else "🌠")
+		local icon = UI.icon(def.art .. i, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, if kind == "hammer" then 188 else 170), Size = UDim2.fromOffset(if kind == "hammer" then 222 else 246, if kind == "hammer" then 222 else 246), ZIndex = 3, Parent = c }, if kind == "hammer" then "🔨" else "🌠")
 		if not have and not nextUp and icon:IsA("ImageLabel") then
 			icon.ImageColor3 = Color3.fromRGB(150, 140, 170)
 		end

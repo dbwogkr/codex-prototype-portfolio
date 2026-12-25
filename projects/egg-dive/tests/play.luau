@@ -13,7 +13,7 @@ local PLACE = process.env.PLACE -- 지정하면 원본 코드 대신 완성 파�
 if PLACE then E.loadPlace(PLACE) print("완성 파일로 시험: " .. PLACE) else E.addFolder("src/shared", E.service("ReplicatedStorage"), "Shared") end
 if process.env.ART then -- 그림과 모형을 올린 상태를 흉내 냅니다.
 	local ids = { sheets = {}, comic = {}, single = {}, palette = {}, models = {} }
-	for i = 1, 14 do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
+	local last = 0 for _, p in E.requireAs("server", E.service("ReplicatedStorage").Shared.ArtSprites) do last = math.max(last, p[1]) end for i = 1, last do ids.sheets[i] = 9100 + i end for i = 1, 4 do ids.comic[i] = 9200 + i end for i, n in { "burst", "dots", "speed", "stripe", "stud", "vignette" } do ids.single[n] = 9300 + i end
 	for i = 1, 5 do ids.palette[i] = 9400 + i end for i, n in { "Pets", "Eggs", "Props", "World" } do ids.models[n] = 9500 + i E.assets[9500 + i] = n end
 	if process.env.ART == "broken" then E.assets[9504] = nil end -- 마을 묶음만 실패하는 상황
 	local sh = E.service("ReplicatedStorage").Shared

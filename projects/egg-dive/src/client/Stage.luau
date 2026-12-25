@@ -127,9 +127,9 @@ function Stage:tool(index, scale)
 	return tool
 end
 
--- 조준할 때: 망치 머리가 화면 왼쪽 위로 가게 비스듬히 들고 있습니다.
-function Stage:hold(tool, sway)
-	tool:PivotTo(self.A * CFrame.new(-0.2, 2.9, self.z - 1.2) * CFrame.Angles(math.rad(4), 0, math.rad(-41 + (sway or 0))) * CFrame.Angles(0, math.rad(90), 0))
+-- 조준할 때: 도구의 머리가 화면 왼쪽 위로 가게 비스듬히 들고 있습니다. flat: 프라이팬처럼 넓은 면을 화면 쪽으로
+function Stage:hold(tool, sway, flat)
+	tool:PivotTo(self.A * CFrame.new(-0.2, 2.9, self.z - 1.2) * CFrame.Angles(math.rad(4), 0, math.rad(-41 + (sway or 0))) * CFrame.Angles(0, math.rad(if flat then 0 else 90), 0))
 	self:arms(70)
 end
 

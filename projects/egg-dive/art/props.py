@@ -26,9 +26,9 @@ def pan(solo=False):
     for x in () if solo else (-1.6, -.4, .8): m.tube([(x, .2, 4.6), (x+.25, .2, 5.0), (x-.05, .2, 5.4), (x+.2, .2, 5.8)], [.06, .1, .1, .03], '#ffffff', n=16)
     return m
 def bowling(solo=False):
-    m = Model('Bowling', .07); m.ball((-.4, 0, 2.4), 2.0, '#5a45e0', seg=30, rings=20)
-    for x, z in ((-.9, 3.4), (-.1, 3.55), (-.35, 2.75)): m.ball((x, -1.62 if z > 3 else -1.94, z), (.27, .14, .3), INK, ink=0)
-    m.ball((-1.35, -1.25, 3.1), (.24, .12, .42), '#cfc8ff', turn=(0, 32, 30), ink=0)
+    m = Model('Bowling', .07); m.ball((-.4, 0, 2.4), 2.0, '#1f5ae6', seg=30, rings=20)
+    for x, z in ((-.75, 3.2), (.1, 3.25), (-.28, 2.4)): m.ball((x, -math.sqrt(max(0, 4-(x+.4)**2-(z-2.4)**2))+.05, z), (.33, .14, .33), '#0d1d55', ink=0)
+    m.ball((-1.35, -1.25, 3.1), (.24, .12, .42), '#cfe4ff', turn=(0, 32, 30), ink=0)
     for x, t, z in () if solo else ((2.0, 24, 2.9), (2.7, 52, 1.2), (-2.9, -36, 1.6)):
         T = (0, t, 0); m.lathe([(0, 0), (.36, .02), (.52, .6), (.44, 1.1), (.22, 1.5), (.24, 1.75), (.32, 2.0), (.2, 2.3), (0, 2.36)], '#fff8ee', at=(x, .4, z), turn=T, n=26); m.lathe([(.235, 0), (.25, .08), (.235, .16)], '#e8283c', at=tuple(np.array([x, .4, z])+rot(T)@np.array([0, 0, 1.5])), turn=T, n=6, ink=0)
     if not solo: m.slab(star_pts(3.3, 2.2, 11), .1, '#ff8a3a', at=(0, 1.8, 2.6), glow=True)
@@ -69,13 +69,86 @@ def finger(solo=False):
     m.lathe([(1.7, 0), (1.9, .3), (1.7, .9)], '#ffffff', at=(1.0, .2, 7.4), sq=(1.25, .8), n=8); m.lathe([(1.55, 0), (1.6, 1.4)], '#5f8fff', at=(1.0, .2, 8.1), sq=(1.25, .8), n=5)
     for i in range(0 if solo else 9): a = i*TAU/9; m.tube([(math.cos(a)*1.5, .3, .4+math.sin(a)*1.1), (math.cos(a)*2.4, .3, .4+math.sin(a)*1.8)], [.13, .04], '#ffd84a', n=3, glow=True)
     return m
+# ---- 게임에서 쓰는 3D 도구. 확정한 그림(art/gpt/i_hammer.png 등)과 같은 모양
+def g_hammer():
+    """나무통 망치. 손잡이 끝이 원점, 위로 뻗고 머리는 앞뒤로 길다"""
+    m = Model('GHammer', .07); H = 4.25; W, D, ST, GOLD, RED = '#e08c34', '#8a4a1c', '#5b638a', '#ffc027', '#e8283c'; F = (90, 0, 0)
+    m.lathe([(.25, .4), (.24, 2.4), (.28, 3.4)], '#c9762c', n=5, seg=16); m.ball((0, 0, .22), (.42, .42, .36), GOLD)
+    for i in range(4): m.lathe([(.33, 0), (.4, .17), (.33, .34)], RED, at=(0, 0, .48+i*.33), n=5, seg=16, ink=.045)
+    m.lathe([(.36, 0), (.4, .1), (.36, .2)], GOLD, at=(0, 0, 1.82), n=4, seg=16)
+    m.lathe([(1.06, -1.62), (1.22, -.9), (1.28, 0), (1.22, .9), (1.06, 1.62)], W, at=(0, 0, H), turn=F, n=12, seg=28)
+    for d in (-1, 1): m.lathe([(0, 0), (.9, .02), (.92, .05), (0, .07)], '#f6b45e', at=(0, -d*1.6, H), turn=(90*d, 0, 0), n=6, seg=24, ink=0)
+    for i in range(12):
+        q = i*TAU/12; c, z = math.cos(q), math.sin(q); m.tube([(c*1.09, -1.6, H+z*1.09), (c*1.25, -.9, H+z*1.25), (c*1.31, 0, H+z*1.31), (c*1.25, .9, H+z*1.25), (c*1.09, 1.6, H+z*1.09)], [.03]*5, D, ink=0, n=9, seg=5)
+    for y in (-.92, .92):
+        m.lathe([(1.25, -.24), (1.34, -.22), (1.36, .22), (1.27, .24)], ST, at=(0, y, H), turn=F, n=6, seg=28)
+        for i in range(8): q = (i+.5)*TAU/8; m.ball((math.cos(q)*1.37, y, H+math.sin(q)*1.37), .13, GOLD, ink=.03)
+    return m
+def g_pan():
+    """웃는 달걀프라이가 붙은 프라이팬. 손잡이 끝이 원점, 앞(-y)을 봄"""
+    m = Model('GPan', .07); Z, ST, RED = 4.75, '#474a63', '#e8283c'; F = (90, 0, 0)
+    m.tube([(0, 0, .1), (0, 0, 1.1), (0, 0, 2.2)], [.36, .33, .27], RED, n=8); m.ball((0, 0, .2), (.4, .34, .36), RED); m.ball((0, -.3, .3), (.13, .1, .15), '#4a0f1c', ink=0); m.lathe([(.27, 0), (.24, .7)], '#9aa3bd', at=(0, 0, 2.15), n=4, seg=14)
+    m.lathe([(0, 0), (1.8, .02), (2.1, .3), (2.18, .66), (2.02, .66), (1.84, .24), (0, .2)], ST, at=(0, .3, Z), turn=F, n=26, seg=32)
+    w = lambda x, y, z: (x*(1+.13*math.sin(6*math.atan2(z, x))), y, z*(1+.13*math.sin(6*math.atan2(z, x)))); m.ball((0, -.02, Z), (1.42, .17, 1.3), '#fff8ef', warp=w, seg=30); m.ball((0, -.2, Z+.05), (.74, .3, .64), '#ffb81e')
+    for x in (-.24, .24): m.ball((x, -.49, Z+.17), (.075, .05, .12), INK, ink=0); m.ball((x*1.75, -.42, Z-.03), (.12, .05, .07), '#ff8a5a', ink=0)
+    m.ball((0, -.5, Z-.08), (.16, .05, .13), '#c2243a', ink=0); return m
+def g_piano():
+    """그랜드 피아노. 바닥이 원점, 건반이 앞"""
+    m = Model('GPiano', .07); B, B2, GOLD = '#2c2440', '#433760', '#f0ad2c'
+    plan = [(-2.4, -1.5), (2.4, -1.5), (2.4, 0), (2.05, .7), (1.2, 1.15), (.7, 1.8), (.2, 2.6), (-.7, 3.0), (-1.7, 2.9), (-2.4, 2.3)]
+    def plate(pts, f, up, c, **k):  # 위에서 본 다각형을 자리 함수 f 로 놓은 판
+        n = len(pts); v = [np.array(f(x, y), float)-np.array(up)*.5 for x, y in pts]+[np.array(f(x, y), float)+np.array(up)*.5 for x, y in pts]
+        m.add(v, [tuple(range(n)), tuple(range(2*n-1, n-1, -1))]+[(i, n+i, n+(i+1) % n, (i+1) % n) for i in range(n)], c, smooth=False, **k)
+    plate(plan, lambda x, y: (x, y, 2.45), (0, 0, 1.3), B); plate([(x*.88, y*.9+.12) for x, y in plan[2:]]+[(-2.1, -.7), (2.1, -.7)], lambda x, y: (x, y, 3.12), (0, 0, .1), GOLD, ink=.03)
+    for i in range(6): m.tube([(-1.7+i*.62, -.55, 3.22), (-1.8+i*.42, 1.6-.12*i, 3.22)], [.035, .035], '#fff0b8', ink=0, n=3, seg=5)
+    th = math.radians(58); L = lambda x, y, o=0: (-2.4+math.cos(th)*(x+2.4)+math.sin(th)*o, y, 3.25+math.sin(th)*(x+2.4)-math.cos(th)*o); N = (math.sin(th)*.2, 0, -math.cos(th)*.2)
+    plate(plan, lambda x, y: L(x, y), N, B2); plate([(x*.93-.05, y*.93+.04) for x, y in plan], lambda x, y: L(x, y, .14), tuple(q*.4 for q in N), GOLD, ink=0); plate([(x*.84-.1, y*.84+.1) for x, y in plan], lambda x, y: L(x, y, .2), tuple(q*.4 for q in N), B, ink=0)
+    m.tube([(1.9, .2, 3.1), L(3.9*.62-.3, .2, .2)], [.09, .09], B2, n=3, seg=8)
+    m.box((0, -2.0, 2.05), (4.8, 1.2, .5), B, bevel=.1)
+    for x in (-2.22, 2.22): m.box((x, -1.95, 2.5), (.42, 1.3, .8), B, bevel=.12)
+    for i in range(11): m.box((-1.8+i*.36, -2.12, 2.4), (.33, .95, .22), '#fffaf0', bevel=.04, ink=.03)
+    for i in range(10):
+        if i % 7 not in (2, 6): m.box((-1.62+i*.36, -1.92, 2.56), (.19, .6, .2), INK, bevel=.03, ink=0)
+    for x, y in ((-1.95, -1.3), (1.95, -1.3), (-1.1, 2.2)): m.lathe([(.2, .3), (.24, .8), (.42, 1.9)], B2, at=(x, y, 0), n=6, seg=12); m.ball((x, y, .28), .29, GOLD)
+    return m
+def g_rocket():
+    """로켓 주먹. 바닥이 원점, 주먹이 아래, 불꽃이 위"""
+    m = Model('GRocket', .07); R1, R2, ST, GOLD = '#d81c2c', '#ff3a48', '#666c88', '#ffc027'
+    m.box((0, .1, 2.0), (2.7, 2.1, 2.1), R1, bevel=.5); m.box((0, -.55, 2.72), (2.5, 1.35, .7), R2, bevel=.3)
+    for i in range(4): x = -1.02+i*.68; m.box((x, -.75, 1.75), (.66, .95, 1.25), R2, bevel=.15); m.box((x, -.62, .7), (.66, 1.25, 1.0), R2, bevel=.2)
+    m.box((1.52, -.62, 1.55), (.7, 1.1, 1.75), R2, turn=(0, 14, 0), bevel=.2); m.box((-1.42, .1, 2.1), (.4, 1.4, 1.5), R1, bevel=.18)
+    m.lathe([(1.0, 0), (1.05, .3), (1.0, .6)], ST, at=(0, 0, 3.0), n=5, seg=24); m.lathe([(1.12, 0), (1.18, .5), (1.12, 1.0)], R1, at=(0, 0, 3.55), n=5, seg=24)
+    for z in (3.6, 4.4): m.lathe([(1.22, 0), (1.3, .13), (1.22, .26)], GOLD, at=(0, 0, z), n=4, seg=24)
+    for i in range(4): q = i*TAU/4+TAU/8; m.box((math.cos(q)*1.2, math.sin(q)*1.2, 4.1), (.42, .42, 1.15), GOLD, turn=(0, 0, math.degrees(q)), bevel=.1); m.ball((math.cos(q)*1.44, math.sin(q)*1.44, 4.1), .13, '#fff0b0', ink=.03)
+    m.lathe([(1.0, 0), (1.12, .35), (.92, .8)], ST, at=(0, 0, 4.6), n=5, seg=24)
+    m.lathe([(.7, 0), (1.15, .6), (.95, 1.5), (.35, 2.7), (0, 3.5)], '#ff5a1c', at=(0, 0, 5.3), n=12, seg=16, glow=True)
+    for q, h in ((.6, 2.1), (2.7, 2.4), (4.6, 1.9)): m.lathe([(.5, 0), (.5, .7), (0, h)], '#ff5a1c', at=(math.cos(q)*.65, math.sin(q)*.65, 5.4), turn=(-math.sin(q)*16, math.cos(q)*16, 0), n=7, seg=10, glow=True)
+    m.lathe([(.5, 0), (.8, .5), (.55, 1.2), (0, 2.3)], '#ffd23a', at=(0, -.5, 5.35), n=9, seg=14, glow=True, ink=0); return m
+def g_whale():
+    """배치기 하는 고래. 바닥이 원점, 얼굴이 앞(-y)"""
+    m = Model('GWhale', .07); C, B, SK = '#2558dc', '#fbeadb', '#7fe4ff'
+    m.ball((0, .2, 2.5), (2.35, 2.75, 2.1), C, seg=30, rings=20); m.ball((0, -.32, 1.85), (2.2, 2.42, 1.62), B, seg=30, rings=18, ink=.045)
+    for i in range(-3, 4): x = i*.52; k = math.sqrt(max(.05, 1-(x/2.25)**2)); m.tube([(x, -.32-2.44*k*.93, 2.4), (x*.98, -.32-2.44*k*.97, 1.6), (x*.92, -.32-2.44*k*.74, .74)], [.035, .045, .03], '#d9b8a4', ink=0, n=8, seg=5)
+    m.tube([(-2.18, -.55, 2.72), (-1.5, -2.0, 2.52), (0, -2.68, 2.45), (1.5, -2.0, 2.52), (2.18, -.55, 2.72)], [.05, .07, .07, .07, .05], '#16276e', ink=0, n=22, seg=6)
+    for d in (-1, 1):
+        m.tube([(d*1.62, -1.72, 3.12), (d*1.34, -1.98, 3.4), (d*1.0, -2.1, 3.18)], [.06, .085, .06], INK, ink=0, n=9, seg=7); m.ball((d*1.86, -1.62, 2.84), (.24, .1, .14), '#ff9fb0', ink=0, turn=(0, 0, d*48))
+        m.tube([(d*2.0, -.3, 2.3), (d*3.0, -.7, 1.9), (d*3.5, -.9, 1.1)], [.5, .62, .12], C, flat=.42, side=(0, 1, 0), n=10); m.tube([(0, 2.95, 5.1), (d*.95, 3.0, 5.9), (d*2.0, 3.0, 5.75)], [.42, .55, .06], C, flat=.42, side=(0, 0, 1), n=11)
+    m.tube([(0, 1.9, 2.9), (0, 2.8, 3.7), (0, 2.95, 5.1)], [1.25, .72, .4], C, n=10)
+    for q in range(5): a = q*TAU/5+.3; m.tube([(0, .1, 4.5), (math.cos(a)*.35, .1+math.sin(a)*.35, 5.5), (math.cos(a)*1.15, .1+math.sin(a)*1.15, 5.35)], [.16, .22, .13], SK, n=9, seg=8); m.ball((math.cos(a)*1.2, .1+math.sin(a)*1.2, 5.1), .2, SK, seg=10, rings=7)
+    return m
+def g_finger():
+    """구름에서 내려온 손가락. 바닥이 원점, 손톱이 앞"""
+    m = Model('GFinger', .08); SK, D, GOLD = '#ffc79c', '#e59b6c', '#ffcf4a'
+    m.tube([(0, 0, 6.0), (0, 0, 4.4), (0, 0, 2.4), (0, 0, .95)], [1.02, .98, .9, .8], SK, n=12); m.ball((0, 0, .92), (.84, .84, .84), SK, ink=.05); m.ball((0, -.66, 1.15), (.5, .24, .64), '#ffe6d6', ink=.04)
+    for z in (3.2, 3.5): m.tube([(-.55, -.8, z), (0, -.97, z-.06), (.55, -.8, z)], [.035]*3, D, ink=0, n=6)
+    m.ball((.95, .25, 6.3), (2.2, 1.5, 1.5), SK)
+    for i in range(3): m.ball((1.15+.85*i, -.55, 5.55+.1*i), (.55, .95, .8), SK, ink=.05)
+    for x, y, z, r in ((-1.7, .2, 7.4, 1.35), (-.2, -.5, 7.7, 1.5), (1.5, -.5, 7.6, 1.5), (3.0, .1, 7.3, 1.3), (.6, .4, 8.7, 1.7), (-1.0, .5, 8.4, 1.3), (2.3, .5, 8.4, 1.35), (-2.8, .5, 7.1, .9), (4.0, .5, 7.0, .85)): m.ball((x, y+.35, z-.12), r*1.06, GOLD, ink=.05); m.ball((x, y, z), r, '#f3efff', ink=.03, grad=(-.24, .05))
+    return m
 def game_tools():
     """게임에서 쓰는 자세. 손에 드는 1·2번은 손잡이 끝이 원점이고 위로 뻗고, 나머지는 바닥이 원점"""
-    h = hammer(False).move((-.5, 0, -2.5)).move(turn=(0, -38, 0)).move(turn=(0, 0, 90)).move((0, 0, 2.7))
-    p = pan(True); d = np.array([3.6, -.4, 4.5])-np.array([-.4, 0, 2.4]); p.move((-3.6, .4, -4.5)).move(turn=(0, 90+math.degrees(math.atan2(d[2], d[0])), 0)).move((0, 0, -.3))
-    b = bowling(True).move((.4, 0, 0), scale=1).floor().move(scale=1.5); q = piano(True).floor().move(scale=1.5)
-    r = rocket(True).move((-.3, 0, -3.2)).move(turn=(0, 52, 0)).floor().move(scale=1.3); w = whale(True).move(turn=(0, 0, 90)).floor().move(scale=2.5); f = finger(True).floor().move(scale=4.2)
-    return dict(tool1=h, tool2=p, tool3=b, tool4=q, tool5=r, tool6=w, tool7=f)
+    b = bowling(True).move((.4, 0, 0), scale=1).floor().move(scale=1.5)
+    return dict(tool1=g_hammer(), tool2=g_pan(), tool3=b, tool4=g_piano().floor().move(scale=1.5), tool5=g_rocket().floor().move(scale=1.12), tool6=g_whale().floor().move(scale=2.5), tool7=g_finger().floor().move(scale=3.5))
 TOOLS = dict(hammer=hammer, pan=pan, bowling=bowling, piano=piano, rocket=rocket, whale=whale, finger=finger)
 
 # ---------------------------------------------------------------- 메뉴 아이콘

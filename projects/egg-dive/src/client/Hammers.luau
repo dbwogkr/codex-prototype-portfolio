@@ -50,35 +50,43 @@ Hammers[2] = function(cut, st, tool)
 	cut:say(nil)
 end
 
--- 하늘에서 떨어지는 공통 동작
+-- 떨어지는 도구를 바로 앞에서 따라가는 카메라. size 는 도구의 키
+local function chase(cut, st, tool, o)
+	cut:lines(o.time)
+	cut:anim(o.time, function(t)
+		local y = o.from + (o.to - o.from) * t
+		tool:PivotTo(st.A * CFrame.new(0, y, 0) * CFrame.Angles(0, (o.spin or 0) * t, math.sin(t * 14) * (o.wobble or 0)))
+		local d = o.size * (2.5 - 0.45 * t)
+		cut.cf = CFrame.lookAt(st:at(d * 0.32, y + o.size * (0.15 + 0.5 * t), -d), st:at(0, y + o.size * 0.5, 0))
+		cut.fov = 50
+	end)
+end
+
+-- 하늘에서 떨어지는 공통 동작: 그림자 → 따라가기 → 떨어짐
 local function fromSky(cut, st, tool, o)
 	local grow = st:shadow(o.radius)
 	st:arms(20)
-	cut:look(st:at(4, 1.4, -8), st:at(0, 5, 2), 72)
 	cut:say(o.line)
-	if o.sfx then
-		cut:sfx(o.sfx[1], o.sfx[2], { x = 0.36, y = 0.3, h = o.sfx[3], rot = -6, time = 1.1 })
-	end
-	cut:pan(0.45, st:at(4, 1.4, -8), st:at(0, 40, 4), 74)
+	cut:anim(0.4, function(t)
+		grow(t * 0.6)
+	end)
 	Sound.play("riser", o.pitch or 1)
-	local spin = o.spin or 0
-	cut:anim(o.time, function(t)
-		local y = o.from + (o.near - o.from) * t
-		tool:PivotTo(st.A * CFrame.new(0, y, 0) * CFrame.Angles(0, spin * t, math.sin(t * 14) * (o.wobble or 0)))
-		grow(t * 0.7)
-	end, E.Quad, IN)
-	cut:look(st:at(0, 7.5, -24), st:at(0, 7, 6), 48)
+	if o.sfx then
+		cut:sfx(o.sfx[1], o.sfx[2], { x = 0.27, y = 0.24, h = o.sfx[3], rot = -6, time = o.time - 0.1 })
+	end
+	chase(cut, st, tool, { size = o.size, from = 74, to = 34, time = o.time, spin = o.spin, wobble = o.wobble })
+	cut:look(st:at(0, 6.6, -23), st:at(0, 6, 6), 48)
 	st:arms(165)
-	cut:anim(0.26, function(t)
-		tool:PivotTo(st.A * CFrame.new(0, o.near + (o.land - o.near) * t, 0) * CFrame.Angles(0, spin * (1 + t * 0.3), 0))
-		grow(0.7 + 0.3 * t)
+	cut:anim(0.24, function(t)
+		tool:PivotTo(st.A * CFrame.new(0, 24 + (o.land - 24) * t, 0) * CFrame.Angles(0, (o.spin or 0) * (1 + t * 0.3), 0))
+		grow(0.6 + 0.4 * t)
 	end, E.Quad, IN)
 	cut:say(nil)
 end
 
 -- 3. 볼링공
 Hammers[3] = function(cut, st, tool)
-	fromSky(cut, st, tool, { radius = 3.4, from = 130, near = 34, land = 1.5, time = 0.95, wide = 17, spin = 6, line = "어디서 휘파람 소리가…" })
+	fromSky(cut, st, tool, { radius = 3.4, size = 6, land = 1.5, time = 0.95, spin = 6, line = "어디서 휘파람 소리가…" })
 	cut:sfx("x_strike", "스트라이크!!", { x = 0.5, y = 0.66, h = 150, rot = 4, time = 0.8 })
 	cut:burst(st:at(0, 3, 0), { count = 10, colors = { Color3.new(1, 1, 1), Color3.fromRGB(235, 60, 70) }, size = 1.7, speed = 30, up = 30, round = true, life = 1.3 })
 end
@@ -88,7 +96,7 @@ Hammers[4] = function(cut, st, tool)
 	for i = 1, 5 do
 		task.delay(i * 0.16 / cut.speed, Sound.play, "chime", 0.8 + i * 0.15, 0.7)
 	end
-	fromSky(cut, st, tool, { radius = 5, from = 140, near = 38, land = 1, time = 1.1, wide = 20, wobble = 0.16, sfx = { "x_piano", "♪ 도레미파…솔?", 110 } })
+	fromSky(cut, st, tool, { radius = 5, size = 10, land = 1, time = 1.15, wobble = 0.16, sfx = { "x_piano", "♪ 도레미파…솔?", 110 } })
 	cut:burst(st:at(0, 4, 0), { count = 26, colors = { Color3.new(1, 1, 1), Color3.fromRGB(40, 34, 48), Color3.fromRGB(255, 205, 90) }, size = 1.4, speed = 32, up = 36, life = 1.4 })
 	for i = 1, 4 do
 		Sound.play("chime", 0.5 + i * 0.37)
@@ -140,10 +148,11 @@ Hammers[5] = function(cut, st, tool)
 	small:Destroy()
 	cut:say(nil)
 	cut:lines(0.4)
-	cut:look(st:at(0, 7.5, -24), st:at(0, 8, 6), 50)
 	Sound.play("whoosh", 1.2)
-	cut:anim(0.3, function(t)
-		tool:PivotTo(st.A * CFrame.new(14 * (1 - t), 46 * (1 - t) + 2, 20 * (1 - t)))
+	chase(cut, st, tool, { size = 9, from = 80, to = 40, time = 0.6, wobble = 0.08 })
+	cut:look(st:at(0, 6.6, -23), st:at(0, 6, 6), 48)
+	cut:anim(0.18, function(t)
+		tool:PivotTo(st.A * CFrame.new(0, 24 - 22 * t, 0))
 		for _, f in flames do
 			f.Transparency = math.random() * 0.4
 		end
@@ -155,22 +164,16 @@ end
 Hammers[6] = function(cut, st, tool)
 	local grow = st:shadow(8)
 	cut:mood(0.4, { Brightness = -0.12, TintColor = Color3.fromRGB(190, 220, 255) })
-	cut:look(st:at(5, 1.4, -9), st:at(0, 5, 2), 72)
 	st:arms(20)
 	cut:say("갑자기 어두워졌어요")
-	cut:pan(0.7, st:at(5, 1.4, -9), st:at(0, 40, 0), 76)
 	Sound.play("riser", 0.7)
-	cut:anim(0.9, function(t)
-		tool:PivotTo(st.A * CFrame.new(0, 120 - 66 * t, 0) * CFrame.Angles(math.rad(-20 + 20 * t), 0, math.sin(t * 5) * 0.1))
-		grow(t * 0.6)
+	cut:anim(0.6, function(t)
+		grow(t * 0.7)
 	end)
-	cut:look(st:at(-6, 11, -30), st:at(0, 15, 0), 62)
 	cut:say(nil)
-	cut:sfx("x_whale", "고래다아아!!", { x = 0.33, y = 0.27, h = 150, rot = -7, time = 0.9 })
-	cut:anim(0.75, function(t) -- 느리게
-		tool:PivotTo(st.A * CFrame.new(0, 54 - 26 * t, 0) * CFrame.Angles(math.sin(t * 9) * 0.05, 0, 0))
-		grow(0.6 + 0.2 * t)
-	end)
+	cut:sfx("x_whale", "고래다아아!!", { x = 0.25, y = 0.2, h = 130, rot = -7, time = 1.2 })
+	chase(cut, st, tool, { size = 15, from = 90, to = 58, time = 1.35, wobble = 0.07 }) -- 느리게
+	cut:look(st:at(0, 9, -27), st:at(0, 11, 0), 62)
 	Sound.play("whoosh", 0.6)
 	cut:anim(0.22, function(t)
 		tool:PivotTo(st.A * CFrame.new(0, 28 - 27.4 * t, 0))

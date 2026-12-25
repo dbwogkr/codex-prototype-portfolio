@@ -525,15 +525,25 @@ Specs["7-4"] = function(k) -- 은하 고래
 	k:cyl(V(0.3, 0.8, 0.3), V(0, 4.3, -0.3), C(140, 200, 255), { mat = NEON, trans = 0.2 })
 	k:ball(V(1.2, 0.5, 1.2), V(0, 4.8, -0.3), C(140, 200, 255), { mat = NEON, trans = 0.2 })
 end
-Specs["7-5"] = function(k) -- 별의 용
-	dragon(k, { body = C(48, 34, 108), belly = C(255, 200, 245), horn = C(255, 230, 120), hornMat = NEON, wing = C(190, 100, 255), wingMat = NEON, eyeColor = C(120, 20, 120) })
-	for i = 0, 9 do
-		local a = math.rad(i * 36)
-		k:ball(V(0.34, 0.34, 0.34), V(math.cos(a) * 1.7, 5.1 + math.sin(a) * 0.35, -0.7 + math.sin(a) * 1.6), if i % 2 == 0 then C(255, 235, 150) else C(255, 140, 230), { mat = NEON })
-	end
-	for _, p in { V(0.55, 2.3, 0.6), V(-0.6, 2.25, 1.2), V(0.8, 3.7, -0.3), V(-0.9, 3.75, -0.4) } do
-		k:ball(V(0.24, 0.18, 0.24), p, C(255, 245, 200), { mat = NEON })
-	end
+Specs["7-5"] = function(k) -- 별의 용: 꼬 사장을 닮은 볏, 깃털 날개, 병아리 솜털
+	local NAVY, CREAM, SKY, GOLD = C(41, 49, 158), C(255, 236, 203), C(79, 220, 255), C(255, 192, 39)
+	quad(k, { body = NAVY, belly = CREAM, muzzle = false, eyeColor = C(20, 150, 160), angry = true })
+	k:ball(V(0.7, 0.45, 0.9), V(0, 2.72, -2.05), GOLD, { rot = V(-12, 0, 0), keep = true })
+	k:ball(V(2, 1.7, 1.1), V(0, 1.75, -0.75), CREAM)
+	k:ball(V(1.05, 1.25, 1), V(0, 4.55, -0.8), GOLD)
+	k:ball(V(0.5, 0.5, 0.3), V(0, 4.55, -1.35), C(255, 246, 200), { mat = NEON })
+	k:pair(function(s)
+		k:ball(V(0.85, 1, 0.85), V(s * 0.72, 4.3, -0.75), GOLD, { rot = V(0, 0, s * -24) })
+		for i = 0, 3 do
+			k:ball(V(0.75, 1.9 - i * 0.18, 0.28), V(s * (1.75 + i * 0.42), 4.5 - i * 0.62, 0.85), SKY, { rot = V(0, 0, s * (-18 - i * 24)), tag = if s > 0 then "wingR" else "wingL" })
+			k:ball(V(0.6, 1.3 - i * 0.12, 0.3), V(s * (1.45 + i * 0.26), 3.8 - i * 0.45, 0.7), CREAM, { rot = V(0, 0, s * (-18 - i * 24)), tag = if s > 0 then "wingR" else "wingL" })
+		end
+		k:ball(V(0.22, 0.22, 0.22), V(s * 1.1, 1.75, 0.3), C(255, 245, 200), { mat = NEON })
+		k:ball(V(0.16, 0.16, 0.16), V(s * 1.08, 1.2, 0.9), C(255, 245, 200), { mat = NEON })
+	end)
+	k:ball(V(0.9, 0.9, 2), V(0, 1.4, 2.4), NAVY, { rot = V(18, 0, 0), tag = "tail" })
+	k:ball(V(0.6, 0.6, 1.5), V(0, 2, 3.5), NAVY, { rot = V(42, 0, 0), tag = "tail" })
+	k:ball(V(0.8, 0.7, 1.4), V(0, 2.85, 4.1), SKY, { rot = V(62, 0, 0), tag = "tail" })
 end
 
 return Specs

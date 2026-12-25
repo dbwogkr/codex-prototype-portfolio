@@ -90,43 +90,54 @@ def buff_mushroom():
     return m
 
 def star_dragon():
-    """별의 용 (전설): 은하 몸, 황금 뿔, 거대한 날개"""
-    m = Model('StarDragon', .07); B, P, GOLD, L = '#4a2fc4', '#b04cff', '#ffc93a', '#ffb7ee'
-    for sx in (-1, 1):  # 날개: 뼈와 막
-        o = np.array([sx*.8, .75, 3.6]); tips = [np.array([sx*3.0, 1.2, 7.2]), np.array([sx*4.9, 1.35, 6.0]), np.array([sx*5.2, 1.3, 4.1]), np.array([sx*4.2, 1.2, 2.5])]; el = np.array([sx*2.2, 1.0, 5.6])
-        for i in range(3):
-            a, b = tips[i], tips[i+1]; mid = (a+b)/2*.86+el*.14; v = [o, el, a, mid, b]
-            pts = []
-            for d in (-.05, .05): pts += [tuple(q+np.array([0, d, 0])) for q in v]
-            f = [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)]+[(j, 5+j, 5+(j+1) % 5, (j+1) % 5) for j in range(5)]
-            if sx < 0: f = [tuple(reversed(x)) for x in f]
-            m.add(pts, f, ['#ff5fd0', '#c74bff', '#7f5bff'][i], smooth=False, grad=(-.4, .35), ink=.05)
-        m.tube([o, el*.6+o*.4+np.array([0, 0, .4]), el, tips[0]], [.3, .24, .2, .05], GOLD)
-        for t in tips[1:]: m.tube([el, (el+t)/2+np.array([0, 0, .25]), t], [.17, .13, .04], GOLD)
-        m.lathe([(.16, 0), (.1, .4), (0, .75)], '#fff2b0', at=tuple(el), turn=(0, sx*20, 0), n=8, glow=True)
-    m.tube([(0, .9, 1.3), (.4, 2.2, .8), (1.7, 2.7, .7), (2.9, 1.7, .9), (3.1, .3, 1.7), (2.6, -.3, 2.6)], [.95, .75, .56, .42, .28, .1], B, n=34, seg=14)
-    star = [(math.cos(i*TAU/10+TAU/4)*(.72 if i % 2 == 0 else .32), math.sin(i*TAU/10+TAU/4)*(.72 if i % 2 == 0 else .32)) for i in range(10)]
-    m.slab(star, .26, '#fff0a0', at=(2.55, -.35, 3.05), glow=True)
-    m.lathe([(0, .25), (1.05, .35), (1.5, 1.2), (1.32, 2.4), (.9, 3.4), (.78, 4.0)], B, sq=(1, .95)); m.ball((0, -.62, 1.72), (1.0, .9, 1.42), L, ink=0, grad=(-.35, .1))
-    for k in range(4): m.tube([(-.62+.05*k, -1.36+.05*k, 1.0+k*.45), (0, -1.55+.06*k, .94+k*.45), (.62-.05*k, -1.36+.05*k, 1.0+k*.45)], [.03, .045, .03], '#e07ad0', ink=0, n=8)
+    """별의 용 (전설): 밤하늘 몸, 꼬 사장을 닮은 별 볏, 별빛 깃털 날개, 병아리 솜털"""
+    m = Model('StarDragon', .07); N, DK, CR, PEACH, CY, LAV, GOLD = '#29319e', '#1a1f70', '#ffeccb', '#ffdcc4', '#4fdcff', '#d6ccff', '#ffc027'
+    star = lambda R, r: [(math.cos(i*TAU/10+TAU/4)*(R if i % 2 == 0 else r), math.sin(i*TAU/10+TAU/4)*(R if i % 2 == 0 else r)) for i in range(10)]
+    def feather(b, d, L, w, c, tip=None, side=None, flat=.26, ink=.045):
+        b, d = np.array(b, float), np.array(d, float); d /= np.linalg.norm(d); sd = np.cross(d, (0, 1., 0)) if side is None else np.array(side, float)
+        m.tube([b, b+d*L*.3, b+d*L*.7, b+d*L], [w*.55, w*.95, w, .05], c, flat=flat, side=sd, seg=9, n=7, ink=ink)
+        if tip: m.tube([b+d*L*.5, b+d*L*.76, b+d*L*1.03], [w*.9, w*1.1, .05], tip, flat=flat*1.12, side=sd, seg=9, n=5, ink=ink)
+    # 날개: 위로 활짝 편 깃털
     for sx in (-1, 1):
-        m.ball((sx*1.12, -.1, 1.0), (.66, .92, .86), B); m.tube([(sx*.95, -.7, 1.0), (sx*1.0, -1.25, .3)], [.42, .4], B, n=6); m.tube([(sx*.92, -.7, 2.5), (sx*1.15, -1.25, 1.9), (sx*.85, -1.6, 1.5)], [.34, .3, .24], B)
-        for a in (-.28, 0, .28): m.lathe([(.11, 0), (.07, .2), (0, .38)], GOLD, at=(sx*1.0+a, -1.52, .22), turn=(98, 0, 0), n=6, ink=.035); m.lathe([(.07, 0), (0, .26)], GOLD, at=(sx*.85+a*.6, -1.72, 1.42), turn=(100, 0, 0), n=5, ink=.03)
-    # 머리
-    m.ball((0, -.35, 4.75), (1.28, 1.16, 1.08), B); m.ball((0, -1.28, 4.42), (.82, .72, .54), '#6a48e6'); m.ball((0, -1.2, 4.12), (.7, .62, .3), L, ink=.04)
+        arm = curve([(sx*.75, .75, 3.1), (sx*1.75, 1.0, 4.0), (sx*2.45, 1.1, 5.3), (sx*2.85, 1.1, 6.5)], 24)
+        for i in range(8):
+            t = i/7; b = arm[int(3+t*20)]; a = math.radians(-28+t*104); feather(b+np.array([0, .1+.02*i, 0]), (sx*math.cos(a), .04, math.sin(a)), 1.85+1.15*math.sin(t*2.3), .52, LAV, CY)
+        for i in range(8):
+            t = i/7; b = arm[int(1+t*20)]; a = math.radians(-46+t*104); feather(b+np.array([0, -.16-.015*i, 0]), (sx*math.cos(a), -.02, math.sin(a)), 1.25+.45*math.sin(t*2.4), .42, CR if i % 2 else '#fff5e0')
+        m.tube([(sx*.6, .7, 2.9), *[tuple(p+np.array([0, -.12, 0])) for p in arm[4::6]], tuple(arm[-1])], [.44, .4, .34, .28, .2, .1], N)
+    # 꼬리와 깃털 술
+    m.tube([(0, .8, 1.0), (.9, 2.0, .62), (2.3, 1.9, .55), (3.2, .8, .8), (3.25, -.1, 1.6), (2.85, -.35, 2.5)], [.85, .72, .55, .43, .33, .2], N, n=30, seg=14)
+    m.tube([(1.5, 1.4, 1.2), (2.5, 1.2, 1.12), (3.0, .35, 1.4), (2.98, -.35, 1.95)], [.05, .09, .08, .03], '#b7a6ff', ink=0, glow=True, n=16)
+    for a, L, c in ((-.75, 1.0, CR), (-.3, 1.35, CR), (.2, 1.5, LAV), (.7, 1.1, LAV)): feather((2.86, -.35, 2.3), (math.sin(a), -.05, math.cos(a)), L, .26, c, CY, flat=.4)
+    # 몸과 다리
+    m.lathe([(0, .25), (1.1, .35), (1.55, 1.2), (1.32, 2.3), (.92, 3.3), (.8, 4.1)], N, sq=(1, .95))
     for sx in (-1, 1):
-        m.ball((sx*.3, -1.9, 4.62), (.1, .08, .08), '#1c0f3a', ink=0)
-        m.eye((sx*.66, -1.12, 4.98), .42, look=(-sx*.2, -.12), pupil=.34, iris='#ffd23a', turn=(0, 0, sx*20))
-        m.tube([(sx*.16, -1.62, 5.02), (sx*.6, -1.58, 5.24), (sx*1.12, -1.12, 5.62), (sx*1.4, -.7, 5.95)], [.13, .22, .2, .04], '#38209c'); m.tube([(sx*.2, -1.76, 5.06), (sx*.62, -1.74, 5.3), (sx*1.1, -1.3, 5.66)], [.05, .08, .03], GOLD, ink=0, n=10)
-        m.tube([(sx*.55, -.2, 5.5), (sx*1.15, .1, 6.2), (sx*1.1, .5, 7.1), (sx*.7, .55, 7.6)], [.28, .24, .15, .03], GOLD, n=20); m.tube([(sx*1.05, -.1, 5.1), (sx*1.7, .1, 5.5), (sx*2.0, .3, 6.0)], [.22, .15, .03], GOLD, n=12)
-        m.tube([(sx*1.05, -.1, 4.7), (sx*1.75, .15, 4.75), (sx*2.2, .4, 5.05)], [.34, .24, .03], P, flat=.4)
-        m.lathe([(.08, 0), (0, .22)], '#ffffff', at=(sx*.42, -1.78, 4.14), turn=(180, 0, 0), n=5, ink=.025)
-    m.lathe([(.26, 0), (.2, .4), (0, 1.05)], '#fff2b0', at=(0, -.75, 5.6), turn=(-14, 0, 0), n=8, glow=True)
-    for k in range(6): m.lathe([(.2, 0), (.13, .3), (0, .72)], '#ff7fe0', at=(0, .62+.13*k, 5.2-.62*k), turn=(-58-6*k, 0, 0), n=7, sq=(.6, 1))
-    rng = np.random.default_rng(4)
-    for _ in range(26):
-        a, z = rng.uniform(-2.6, 2.6), rng.uniform(.7, 3.6); r = 1.5-.22*max(0, z-1.2); q = rng.uniform(.035, .085)
-        m.ball((math.sin(a)*r, -math.cos(a)*r*.95+.02, z), q, ['#fff6c0', '#9fe8ff', '#ffc4f4'][int(rng.integers(3))], glow=True, ink=0, seg=8, rings=6)
+        m.ball((sx*1.22, .05, 1.05), (.7, 1.05, .98), N); m.ball((sx*1.42, -.95, .3), (.5, .72, .32), N); m.tube([(sx*.62, -.75, 2.4), (sx*.68, -1.12, 1.3), (sx*.62, -1.3, .4)], [.42, .37, .36], N, n=8); m.ball((sx*.6, -1.5, .3), (.44, .52, .31), N)
+        for x, y, w in ((1.42, -1.6, .3), (.6, -1.95, .27)):
+            for a in (-w, 0, w): m.lathe([(.13, 0), (.1, .16), (0, .36)], GOLD, at=(sx*x+a, y+abs(a)*.3, .3), turn=(112, 0, 0), n=6, ink=.035)
+        m.tube([(sx*1.72, -.45, .75), (sx*1.86, -.1, 1.25), (sx*1.66, .1, 1.8)], [.03, .075, .02], '#b7a6ff', ink=0, glow=True, n=10)
+    # 가슴 솜털: 아래로 갈수록 좁아지는 깃털 네 줄
+    for z, n, w, r, L in ((2.2, 1, 0, 1.4, 1.15), (2.75, 2, .3, 1.3, 1.15), (3.25, 3, .62, 1.14, 1.15), (3.75, 4, .95, 1.0, 1.1), (4.15, 5, 1.25, .92, .95)):
+        for i in range(n):
+            a = (i/max(n-1, 1)-.5)*2*w if n > 1 else 0; o = np.array([math.sin(a), -math.cos(a), 0]); feather(o*r*np.array([1, .95, 1])+np.array([0, 0, z]), o*.3+np.array([o[0]*.2, 0, -1]), L*1.15, .47, CR if (i+n) % 2 else '#fff5e0', side=(math.cos(a), math.sin(a), 0), flat=.42)
+    # 머리: 꼬 사장을 닮은 부리와 볏
+    m.ball((0, -.35, 5.0), (1.3, 1.16, 1.08), N); m.ball((0, -.98, 4.55), (.84, .62, .52), PEACH, ink=.04)
+    for sx in (-1, 1):
+        for d, L in (((sx*.9, .1, .35), .8), ((sx*.95, .1, -.15), .9), ((sx*.75, .05, -.65), .85)): feather((sx*.98, -.25, 4.72), d, L, .24, PEACH if L > .82 else CR, side=(0, 1, 0), flat=.5)
+        m.eye((sx*.56, -1.14, 5.12), .5, look=(-sx*.22, .02), pupil=.4, iris='#18c4c8', turn=(0, 0, sx*16))
+        m.tube([(sx*.12, -1.5, 5.42), (sx*.55, -1.54, 5.6), (sx*1.1, -1.12, 5.82)], [.06, .12, .04], DK)
+        m.tube([(sx*.92, -1.24, 5.22), (sx*1.16, -1.02, 5.42)], [.07, .02], DK, ink=0, n=6)
+    m.lathe([(.4, 0), (.32, .36), (.13, .74), (0, .86)], '#ffb31a', at=(0, -1.38, 4.78), turn=(98, 0, 0), sq=(1, .66)); m.lathe([(.3, 0), (.22, .28), (0, .5)], '#f08a14', at=(0, -1.38, 4.6), turn=(104, 0, 0), sq=(1, .5))
+    for x, y, z, r, t in ((0, -.3, 6.42, .66, 0), (-.74, -.25, 6.12, .52, -24), (.74, -.25, 6.12, .52, 24), (0, .5, 6.1, .56, 0), (-1.12, -.1, 5.72, .36, -50), (1.12, -.1, 5.72, .36, 50)): m.ball((x, y, z), (r*.9, r*.86, r*1.08), GOLD, turn=(0, t, 0), seg=12, rings=8, smooth=False, grad=(-.28, .3))
+    m.slab(star(.46, .22), .26, '#fff4b8', at=(0, -.92, 6.32), turn=(-10, 0, 0), glow=True)
+    for sx in (-1, 1): m.slab(star(.32, .15), .22, '#eef0ff', at=(sx*.62, -.8, 5.98), turn=(-8, sx*12, sx*14), glow=True)
+    # 은하수처럼 흩어진 별
+    rng = np.random.default_rng(11)
+    for _ in range(34):
+        a, z = rng.uniform(1.0, 5.3), rng.uniform(.8, 3.6); r = 1.52-.27*max(0, z-1.2); m.ball((math.sin(a)*r, -math.cos(a)*r*.95, z), rng.uniform(.035, .08), ['#fff6c0', '#cfe8ff', '#ffffff'][int(rng.integers(3))], glow=True, ink=0, seg=8, rings=6)
+    for sx in (-1, 1):  # 앞에서 보이는 허벅지와 앞다리, 꼬리에는 별 모양으로
+        for x, y, z, k, t in ((1.5, -.88, 1.45, .2, 20), (1.86, -.5, 1.0, .14, 50), (1.2, -.98, 1.05, .11, 10), (.72, -1.52, 1.55, .13, 6), (.6, -1.66, .95, .09, 0), (1.72, -.55, 1.82, .1, 40)): m.slab(star(k, k*.45), .1, '#fff6c8', at=(sx*x, y, z), turn=(-8, 0, sx*t), glow=True, ink=0)
+    for x, y, z, k in ((2.6, .95, 1.02, .18), (3.35, .15, 1.75, .14), (2.0, 1.25, 1.15, .11)): m.slab(star(k, k*.45), .1, '#fff6c8', at=(x, y-.12, z+.05), turn=(-30, 0, 20), glow=True, ink=0)
     return m
 
 EGGS = {
